@@ -55,7 +55,7 @@ local tostring = tostring
 local tonumber = tonumber
 
 local RULE_FILE = 'combo.jsonl'
-local BODY_SCAN_LIMIT = 2097152
+local DEFAULT_BODY_SCAN_LIMIT = 2097152
 local HEADER_TEXT_MIN = 256
 local HEADER_READ_MAX_CAP = 4096
 
@@ -152,8 +152,11 @@ local function get_body()
         return nil, false
     end
     if body then
-        local complete = #body <= BODY_SCAN_LIMIT
-        if not complete then body = string_sub(body, 1, BODY_SCAN_LIMIT) end
+        -- combo body 上限跟随 config post_body_scan_limit (与 post.rule 扫描上限一致, 默认 8MB)
+        local body_limit = tonumber(ctx._cfg and ctx._cfg['post_body_scan_limit']) or DEFAULT_BODY_SCAN_LIMIT
+        if body_limit <= 0 then body_limit = DEFAULT_BODY_SCAN_LIMIT end
+        local complete = #body <= body_limit
+        if not complete then body = string_sub(body, 1, body_limit) end
         ctx._waf_body = { value = body, complete = complete }
         return body, complete
     end
@@ -172,7 +175,7 @@ local function get_body()
         ctx._waf_body = { value = nil, complete = false }
         return nil, false
     end
-    local data, read_err = f:read(BODY_SCAN_LIMIT)
+    local data, read_err = f:read(body_limit)
     if not data and read_err then
         f:close()
         ctx._waf_body = { value = nil, complete = false }

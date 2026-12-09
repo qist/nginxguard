@@ -68,7 +68,7 @@ config_bodyless = "on"
 config_match_cache = "on"
 --enable/disable multipart temp-file body streaming scan (post.rule)
 --when off, keep filename extension checks enabled and only skip multipart temp-file body streaming scans
-config_multipart_streaming_check = "off"
+config_multipart_streaming_check = "on"
 --multipart upload filename scan limit in bytes
 --0 = scan the entire multipart temp file; positive integer = scan only the first N bytes
 config_upload_filename_scan_limit = 0
@@ -76,13 +76,13 @@ config_upload_filename_scan_limit = 0
 --requests larger than this limit are denied to avoid partial scans that fail open
 --applies to BOTH non-multipart bodies and multipart streaming scans
 --(multipart bodies exceeding this limit are denied, never partially scanned)
-config_post_body_scan_limit = 2097152
+config_post_body_scan_limit = 8388608
 --组合规则 SCORE 动作的累计拦截阈值: 同一请求内分值累计 >= 该值时拦截
 --0 (默认) = 只记分不拦截, 避免误配导致全站拦截
 -->0 = 开启拦截; =1 表示任意一次 SCORE 命中(累计>=1)即拦截, 等价于拦截开关
 -->1 时建议配合更精确的条件, 否则单条 SCORE 规则误报就会直接 403
 --域名级可通过 domain.json 的 score_block_threshold 覆盖
-config_score_block_threshold = 0
+config_score_block_threshold = 30
 --config waf output redirect/html
 config_waf_output = "html"
 --if config_waf_output ,setting url

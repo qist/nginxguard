@@ -180,10 +180,10 @@ waf/
 | `post_check` | POST 检测（表单 + JSON body） | `config_post_check` |
 | `referer_check` | Referer 检测 | `config_referer_check` |
 | `file_upload_check` | 文件上传扩展名检测 | `config_file_upload_check` |
-| `multipart_streaming_check` | 是否启用 multipart 临时文件 body 的流式内容扫描（`post.rule`）。默认 `off`；关闭时仍保留文件名扩展名检查 | `config_multipart_streaming_check` |
+| `multipart_streaming_check` | 是否启用 multipart 临时文件 body 的流式内容扫描（`post.rule`）。默认 `on`；关闭时仍保留文件名扩展名检查 | `config_multipart_streaming_check` |
 | `upload_filename_scan_limit` | multipart 文件名提取扫描上限（字节）。`0`=读取整个 multipart 临时文件内容来提取 `filename`；正整数=只读取前 N 字节 | `config_upload_filename_scan_limit` |
 | `post_body_scan_limit` | 大文本 body 落盘后的检查上限（字节）。超过该值直接拦截，避免部分扫描后误放行 | `config_post_body_scan_limit` |
-| `score_block_threshold` | 组合规则 `SCORE` 累计拦截阈值：`0`=只记分不拦截；`1`=开启拦截（任意 SCORE 命中即拦）；`>1`=累计达到该分值才拦。域名级可覆盖 | `config_score_block_threshold` |
+| `score_block_threshold` | 组合规则 `SCORE` 累计拦截阈值：默认 `30`（默认分 10，同一请求约 3 个独立弱信号聚合才拦）；`0`=只记分不拦截；`1`=任意 SCORE 命中即拦；`>1`=累计达到该分值才拦。域名级可覆盖 | `config_score_block_threshold` |
 | `waf_output` | 拦截输出方式（`"html"` 或 `"redirect"`） | `config_waf_output` |
 | `waf_redirect_url` | 跳转 URL（`waf_output="redirect"` 时生效） | `config_waf_redirect_url` |
 
@@ -207,7 +207,7 @@ CC 计数 key 与自动拉黑 key 的粒度跟随 `cc_mode`：
 ### multipart 与大 body 相关配置
 
 - `multipart_streaming_check`
-  默认 `off`。控制 **multipart 临时文件 body** 是否继续走 `post.rule` 的流式内容扫描。关闭后，危险文件名仍会被 `fileext.rule` 检测，但不会对 multipart 大 body 做那条更重的流式正文扫描。
+  默认 `on`。控制 **multipart 临时文件 body** 是否继续走 `post.rule` 的流式内容扫描。关闭后，危险文件名仍会被 `fileext.rule` 检测，但不会对 multipart 大 body 做那条更重的流式正文扫描。
 - `upload_filename_scan_limit`
   只影响 **multipart 文件名提取**。`0` 表示读取整个 multipart 临时文件内容来提取 `filename=...`；正整数表示只读取前 N 字节，性能更好，但如果文件名被放在更靠后的位置，可能降低检出率。
 - `post_body_scan_limit`
@@ -839,9 +839,9 @@ config_header_check = "on"
 {"id":"sqli-plus-rce","if":["AND","url_args","post"],"action":"SCORE","score":30}
 ```
 
-- `SCORE` 累计到 `config_score_block_threshold` 时拦截：`0`（默认）= 只记分不拦截；`1` = **开启拦截**（任意一次 SCORE 命中，累计 ≥1 即拦，等价于开关）；`>1` = 累计达到该分值才拦。域名级可用 `score_block_threshold` 覆盖。建议不要长期用 `1`，按业务容忍度设置 20/30 等阈值，避免单条 SCORE 误报直接 403。
+- `SCORE` 累计到 `config_score_block_threshold` 时拦截：默认 `30`（默认分 10，同一请求约 3 个独立弱信号聚合才拦）；`0` = 只记分不拦截；`1` = **开启拦截**（任意一次 SCORE 命中，累计 ≥1 即拦，等价于开关）；`>1` = 累计达到该分值才拦。域名级可用 `score_block_threshold` 覆盖。建议不要长期用 `1`，按业务容忍度设置 20/30 等阈值，避免单条 SCORE 误报直接 403。
 - 内联条件**默认忽略大小写**：`re` 默认 `joi`，`contains`/`prefix` 默认忽略，`eq` 除 `method`/`protocol` 外默认忽略。需要精确匹配时，`re` 用 `"flags":"jo"` 或 `"case_sensitive":true`，其余用 `"icase":false`。
-- 阻断规则遇到无法判定的条件（检测器异常、请求头读取失败、请求体超过 2 MiB 等）采取 **fail-closed**，记录 `Combo_INDETERMINATE` 并拦截；因此 **大于 2 MiB 的 POST/上传会被组合规则拦截**，这是当前设计行为。引擎的 body 上限固定为 2 MiB，不随 `config_post_body_scan_limit` 变化。
+- 阻断规则遇到无法判定的条件（检测器异常、请求头读取失败、请求体超过 `post_body_scan_limit` 等）采取 **fail-closed**，记录 `Combo_INDETERMINATE` 并拦截；因此 **大于 `post_body_scan_limit`（默认 8MB）的 POST/上传会被组合规则拦截**，这是当前设计行为。组合引擎的 body 上限随 `config_post_body_scan_limit` 变化，与 `post.rule` 的扫描上限一致。
 - 内联 `re` 正则在加载期预编译，正则或 `flags` 无效的整条规则会被记录错误并忽略，不会在运行期变成全站 403。
 - `NOT` 子树不允许包含 L1 检测器，避免“检查被关闭/跳过”被取反成命中。
 - 升级时**必须同时部署 `engine.lua` 和 `rule-config/combo.jsonl`**；缺少 `engine.lua` 会导致 `require 'engine'` 失败，WAF 无法正常工作。

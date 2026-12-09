@@ -58,7 +58,9 @@
 # CVE-2026-125812: WP Rocket < 3.24.2 路径穿越写文件 RCE (未认证, 在野批量利用)
 # 拦截注入步: 未认证 beacon 提交携带 preload_fonts, 其 URL 内嵌双斜杠伪 Google Fonts 标记
 # (非 scheme 位置的 //fonts.googleapis.com) 是绕过 is_google_font_url() 的必需成分
-{"id":"CVE-2026-125812 WP Rocket beacon","if":["AND",{"cond":"method","op":"eq","value":"POST"},{"cond":"uri","op":"re","value":"(?i)/wp-admin/admin-ajax\\.php(?:/|$)"},{"cond":"body","op":"re","value":"(?i)(?:^|&)action=rocket_beacon(?:&|$)"},{"cond":"body","op":"contains","value":"preload_fonts"},{"cond":"body","op":"re","value":"(?i)(?<!:)//fonts\\.googleapis\\.com|(?<!%3a)%2f%2ffonts\\.googleapis\\.com"}],"action":"BLOCK"}
+# 注: RE2 (CaddyGuard) 无 lookbehind, 用消费字符等价式保持双引擎单一规则源:
+#     [^:] 排除 scheme 位置的 "//fonts", 编码形态 [^aA] 排除合法 "%3a%2f%2ffonts" 的尾巴
+{"id":"CVE-2026-125812 WP Rocket beacon","if":["AND",{"cond":"method","op":"eq","value":"POST"},{"cond":"uri","op":"re","value":"(?i)/wp-admin/admin-ajax\\.php(?:/|$)"},{"cond":"body","op":"re","value":"(?i)(?:^|&)action=rocket_beacon(?:&|$)"},{"cond":"body","op":"contains","value":"preload_fonts"},{"cond":"body","op":"re","value":"(?i)(?:^|[^:])//fonts\\.googleapis\\.com|(?:^|[^aA])%2f%2ffonts\\.googleapis\\.com"}],"action":"BLOCK"}
 
 # ===== 组合规则示例 (默认注释, 取消注释即启用) =====
 # 示例 1: 扫描器 UA 命中且访问 /api/ 前缀 -> 拦截
