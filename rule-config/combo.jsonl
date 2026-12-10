@@ -68,7 +68,7 @@
 # 注: URI 条件取自 nginx $uri / Go r.URL.Path (均已解码), 编码与字面形态一并覆盖
 {"id":"CVE-2026-142748 NemesIIS aspx multidot traversal","if":["AND",{"cond":"uri","op":"contains","value":".aspx"},{"cond":"uri","op":"contains","value":"/.../"}],"action":"BLOCK"}
 {"id":"CVE-2026-142748 NemesIIS cookieless token","if":["AND",{"cond":"uri","op":"re","value":"(?i)/\\(x\\("},{"cond":"uri","op":"contains","value":"..."}],"action":"BLOCK"}
-{"id":"CVE-2026-142748 NemesIIS encoded breakout","if":["AND",{"cond":"uri","op":"contains","value":".aspx"},{"cond":"uri","op":"re","value":"(?i)%22|%27|%0a|%0d|%2522|%250a|%250d|\\n|\\r"}],"action":"BLOCK"}
+{"id":"CVE-2026-142748 NemesIIS encoded breakout","if":["AND",{"cond":"uri","op":"contains","value":".aspx"},{"cond":"uri","op":"re","value":"(?i)%22|%27|%0a|%0d|%2522|%250a|%250d|\\n|\\r|\"|'"}],"action":"BLOCK"}
 
 # ===== 组合规则示例 (默认注释, 取消注释即启用) =====
 # 示例 1: 扫描器 UA 命中且访问 /api/ 前缀 -> 拦截
