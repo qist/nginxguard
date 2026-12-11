@@ -69,6 +69,10 @@
 {"id":"CVE-2026-142748 NemesIIS aspx multidot traversal","if":["AND",{"cond":"uri","op":"contains","value":".aspx"},{"cond":"uri","op":"contains","value":"/.../"}],"action":"BLOCK"}
 {"id":"CVE-2026-142748 NemesIIS cookieless token","if":["AND",{"cond":"uri","op":"re","value":"(?i)/\\(x\\("},{"cond":"uri","op":"contains","value":"..."}],"action":"BLOCK"}
 {"id":"CVE-2026-142748 NemesIIS encoded breakout","if":["AND",{"cond":"uri","op":"contains","value":".aspx"},{"cond":"uri","op":"re","value":"(?i)%22|%27|%0a|%0d|%2522|%250a|%250d|\\n|\\r|\"|'"}],"action":"BLOCK"}
+# ===== 2026-12-10 CVE-2026-105519 (IIS Forms Authentication 绕过, Critical, 在野零日利用, OOB 补丁) =====
+# 签名取自微软官方 Azure WAF 缓解规则: URL 路径含 cookieless 会话 token /(x( 与 ../? 穿越序列
+# (UrlDecode+Lowercase 变换; 本引擎 uri cond 已是解码后路径, (?i) 等价)
+{"id":"CVE-2026-105519 IIS auth bypass","if":["AND",{"cond":"uri","op":"re","value":"(?i)^[^?]*[/\\\\][(][a-z][(][^?]*[/\\\\][.][.][?]"}],"action":"BLOCK"}
 
 # ===== 组合规则示例 (默认注释, 取消注释即启用) =====
 # 示例 1: 扫描器 UA 命中且访问 /api/ 前缀 -> 拦截
