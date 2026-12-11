@@ -73,6 +73,11 @@
 # 签名取自微软官方 Azure WAF 缓解规则: URL 路径含 cookieless 会话 token /(x( 与 ../? 穿越序列
 # (UrlDecode+Lowercase 变换; 本引擎 uri cond 已是解码后路径, (?i) 等价)
 {"id":"CVE-2026-105519 IIS auth bypass","if":["AND",{"cond":"uri","op":"re","value":"(?i)^[^?]*[/\\\\][(][a-z][(][^?]*[/\\\\][.][.][?]"}],"action":"BLOCK"}
+# ===== 2026-12-09 CVE-2026-89283 WP Posts Password Batch Manager <=1.1 (未认证批量改密, 无修复版本) =====
+# 签名取自 WPScan 官方 PoC: 未认证 POST admin-post.php 批量覆写全站文章密码
+# 注意: 该操作与插件管理员合法的批量设置功能请求相同, 无法区分, 拦截会使该插件的管理功能失效
+# (插件无修复版本, 虚拟补丁为唯一缓解; 使用该插件正常功能的站点需升级插件或接受此限制)
+{"id":"CVE-2026-89283 wppbm bulk password rewrite","if":["AND",{"cond":"uri","op":"contains","value":"/wp-admin/admin-post.php"},{"cond":"body","op":"contains","value":"option_page=wppbm_general"},{"cond":"body","op":"contains","value":"wppbm_general[add_to_all]=on"}],"action":"BLOCK"}
 
 # ===== 组合规则示例 (默认注释, 取消注释即启用) =====
 # 示例 1: 扫描器 UA 命中且访问 /api/ 前缀 -> 拦截
