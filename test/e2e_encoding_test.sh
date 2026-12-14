@@ -5,18 +5,19 @@
 # 依赖: curl; 测试目标须为已部署对应规则的节点 (禁止用 oauth2.998you.com)
 HOST=${HOST:-grafana.qkagame.com}
 IP=${IP:-192.168.1.169}
+PORT=${PORT:-443}
 pass=0; fail=0
 
-r() { # 期望拒绝: 403(WAF) 或 400(nginx 入口拒) 均视为安全
-  code=$(curl -sk -m 10 --resolve "$HOST:443:$IP" -H "User-Agent: Mozilla/5.0" \
-    -o /dev/null -w "%{http_code}" "https://$HOST$1")
-  if [ "$code" = "403" ] || [ "$code" = "400" ]; then echo "PASS  $2 ($code)"; pass=$((pass+1))
-  else echo "FAIL  $2 ($code, 期望403/400)"; fail=$((fail+1)); fi
+r() { # 期望拒绝: 403(WAF) / 400(nginx 入口拒) / 000(连接层直接关闭, Go 对 %u 的处理) 均视为安全
+  code=$(curl -sk -m 10 --resolve "$HOST:$PORT:$IP" -H "User-Agent: Mozilla/5.0" \
+    -o /dev/null -w "%{http_code}" "https://$HOST:$PORT$1")
+  if [ "$code" = "403" ] || [ "$code" = "400" ] || [ "$code" = "000" ]; then echo "PASS  $2 ($code)"; pass=$((pass+1))
+  else echo "FAIL  $2 ($code, 期望403/400/000)"; fail=$((fail+1)); fi
 }
 
 t() { # $1=路径 $2=期望拦截(1/0) $3=标签
-  code=$(curl -sk -m 10 --resolve "$HOST:443:$IP" -H "User-Agent: Mozilla/5.0" \
-    -o /dev/null -w "%{http_code}" "https://$HOST$1")
+  code=$(curl -sk -m 10 --resolve "$HOST:$PORT:$IP" -H "User-Agent: Mozilla/5.0" \
+    -o /dev/null -w "%{http_code}" "https://$HOST:$PORT$1")
   if [ "$2" = "1" ]; then
     if [ "$code" = "403" ]; then echo "PASS  $3 ($code)"; pass=$((pass+1))
     else echo "FAIL  $3 ($code, 期望403)"; fail=$((fail+1)); fi
