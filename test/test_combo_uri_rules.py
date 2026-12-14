@@ -111,6 +111,22 @@ CASES = [
 ]
 
 
+def test_crmeb_146604(rules):
+    """CVE-2026-146604 CRMEB 规则含 args 条件, 单独模拟 (args = 查询串)。"""
+    conds = rules['CVE-2026-146604 CRMEB store_list sqli']
+    reval = [c['value'] for c in conds[1:] if c.get('cond') == 'args'][0]
+    p = re.compile(reval)
+    cases = [
+        ('latitude=1)+updatexml(1,concat(0x7e,md5(1)),1)+(1', True),
+        ('latitude=1)+extractvalue(1,concat(0x7e,user()))+(1', True),
+        ('latitude=31.23&longitude=121.47', False),
+        ('latitude=1)+(1', False),
+    ]
+    bad = [(q[:40], w, bool(p.search(q))) for q, w in cases if bool(p.search(q)) != w]
+    print('%-4s CRMEB 146604 args 语义 (%d 例)' % ('PASS' if not bad else 'FAIL', len(cases)))
+    return 0 if not bad else 1
+
+
 def main():
     rules = load_rules()
     passed = failed = 0
@@ -128,6 +144,7 @@ def main():
         else:
             failed += 1
         print('%-4s %s' % (tag, label))
+    failed += test_crmeb_146604(rules)
     print('----')
     print('pass=%d fail=%d' % (passed, failed))
     return 1 if failed else 0
