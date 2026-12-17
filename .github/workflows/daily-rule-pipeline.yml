@@ -2,6 +2,7 @@
 # 原则: 检测主路径不接 LLM; LLM 仅旁路 (后续接入); PR 是人工审核卡点,
 #       草稿规则必须人工确认后才转入 rule-config/combo.jsonl, 本流水线不直接改检测规则。
 # 时区: UTC 18:00 = 北京时间 02:00
+# 防重: main 无基线 state 且已有未合并的 daily-cve PR 时跳过本轮, 避免重复基线 PR 积累
 name: daily-rule-pipeline
 
 on:
@@ -28,28 +29,50 @@ jobs:
       - id: date
         run: echo "date=$(date +%F)" >> "$GITHUB_OUTPUT"
 
+      - name: 基线 PR 防重 (main 无 state 且已有未合并 daily-cve PR 时跳过本轮)
+        id: dedup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f state/seen_nuclei.txt ]; then
+            n=$(gh pr list -R "$GITHUB_REPOSITORY" --state open --json headRefName \
+                --jq '[.[] | select(.headRefName | startswith("daily-cve-"))] | length')
+            echo "open_daily_pr=$n" >> "$GITHUB_OUTPUT"
+            if [ "$n" -gt 0 ]; then
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              echo "::notice::main 无基线 state 且已有 $n 个未合并的 daily-cve PR, 跳过本轮 (请先 merge 基线 PR)"
+            fi
+          fi
+
       - uses: actions/setup-python@v5
+        if: steps.dedup.outputs.skip != 'true'
         with:
           python-version: "3.11"
 
       - name: 安装依赖
+        if: steps.dedup.outputs.skip != 'true'
         run: pip install pyyaml
 
       - name: 拉取 nuclei-templates 最新
+        if: steps.dedup.outputs.skip != 'true'
         run: git clone --depth 1 https://github.com/projectdiscovery/nuclei-templates /tmp/nuclei-templates
 
       - name: 采集每日 CVE 情报 (nuclei diff + CISA KEV + NVD)
+        if: steps.dedup.outputs.skip != 'true'
         run: python3 tools/cve_collect.py --nuclei-repo /tmp/nuclei-templates --state state --out report
 
-      - name: 新增模板转换为 combo 草稿
+      - name: 新增模板转换为 combo 草稿 (基线模式清单为空时 xargs -r 自动跳过)
+        if: steps.dedup.outputs.skip != 'true'
         run: |
           mkdir -p report/draft
           xargs -r -a report/new_templates.txt python3 tools/nuclei2combo.py --outdir report/draft
 
       - name: 回归单测
-        run: python3 test/test_combo_uri_rules.py
+        if: steps.dedup.outputs.skip != 'true'
+        run: python3 test/test_combo_uri_rules.py && python3 test/test_cve_collect.py
 
       - name: 开 PR (人工 Review + Merge)
+        if: steps.dedup.outputs.skip != 'true'
         uses: peter-evans/create-pull-request@v6
         with:
           branch: daily-cve-${{ steps.date.outputs.date }}

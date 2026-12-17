@@ -95,7 +95,7 @@ def collect_payload_parts(tpl: dict):
         first = lines[0].split()
         method = first[0].upper()
         raw_path = first[1]
-        target = strip_vars(first[1])
+        target = strip_vars(first[1]).strip()
         headers = {}
         body_lines, in_body = [], False
         for ln in lines[1:]:

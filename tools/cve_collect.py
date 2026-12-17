@@ -36,17 +36,28 @@ def http_json(url, timeout=60):
 
 def load_state(state_dir: pathlib.Path):
     seen_p = state_dir / "seen_nuclei.txt"
+    corrupted = []
 
     def rj(name, default):
         p = state_dir / name
-        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else default
+        if not p.exists():
+            return default
+        try:
+            return json.loads(p.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError) as e:
+            corrupted.append(name)
+            sys.stderr.write("state/%s 损坏 (%s), 降级为基线模式重建\n" % (name, e))
+            return default
 
+    kev = rj("kev_cves.json", [])
+    nvd = rj("nvd_cves.json", {})
     return {
-        "bootstrap": not seen_p.exists(),
+        # 任一 state 损坏 → 整体降级 bootstrap: 基线重建幂等, 自愈安全且避免增量误倾倒
+        "bootstrap": (not seen_p.exists()) or bool(corrupted),
         "seen_nuclei": ({l.strip() for l in seen_p.read_text(encoding="utf-8").splitlines() if l.strip()}
                         if seen_p.exists() else set()),
-        "kev": set(rj("kev_cves.json", [])),
-        "nvd": dict(rj("nvd_cves.json", {})),  # {cve: 首见日期}
+        "kev": set(kev),
+        "nvd": dict(nvd),  # {cve: 首见日期}
     }
 
 
@@ -80,9 +91,11 @@ def scan_nuclei(repo_root: pathlib.Path):
 
 
 def fetch_kev(st):
-    """返回 (新增 KEV 列表, feed 总量)"""
+    """返回 (新增 KEV 列表, feed 总量); 结构异常显式报错, 避免静默当 0 新增"""
     data = http_json(KEV_URL)
-    vulns = data.get("vulnerabilities") or []
+    vulns = data.get("vulnerabilities")
+    if not isinstance(vulns, list) or not vulns:
+        raise ValueError("KEV feed 结构异常 (vulnerabilities 缺失或为空)")
     known = st["kev"]
     new = []
     for v in vulns:
@@ -98,50 +111,69 @@ def fetch_kev(st):
     return new, len(vulns)
 
 
+def _parse_nvd_items(vulns, sev):
+    """解析一页 NVD CVE 记录"""
+    out = []
+    for it in vulns:
+        c = it.get("cve") or {}
+        cid = (c.get("id") or "").upper()
+        if not cid:
+            continue
+        desc = ""
+        for d in c.get("descriptions") or []:
+            if d.get("lang") == "en":
+                desc = d.get("value") or ""
+                break
+        score = ""
+        mets = c.get("metrics") or {}
+        for mk in ("cvssMetricV31", "cvssMetricV30"):
+            arr = mets.get(mk) or []
+            if arr:
+                score = arr[0].get("cvssData", {}).get("baseScore", "")
+                break
+        out.append({"cve": cid, "sev": sev, "score": score,
+                    "published": (c.get("published") or "")[:10], "desc": desc[:100]})
+    return out
+
+
 def fetch_nvd(days: int):
-    """近 N 天新增/修改的 CRITICAL/HIGH CVE (无 key 限速 5 req/30s)"""
+    """近 N 天新增/修改的 CRITICAL/HIGH CVE; 按 totalResults 分页拉全 (无 key 限速 5 req/30s)"""
     end = datetime.now(timezone.utc)
     start = end - timedelta(days=max(days, 1))
     iso = lambda t: t.strftime("%Y-%m-%dT%H:%M:%S.000+00:00")
     items = []
     for sev in ("CRITICAL", "HIGH"):
-        q = urllib.parse.urlencode({
-            "lastModStartDate": iso(start),
-            "lastModEndDate": iso(end),
-            "cvssV3Severity": sev,
-            "resultsPerPage": 2000,
-        })
-        data = None
-        for attempt in range(2):
-            try:
-                data = http_json(NVD_URL + "?" + q)
+        start_index, page, total = 0, 0, 1
+        while start_index < total and page < 25:  # 25 页(5万条)上限, 防御异常响应
+            q = urllib.parse.urlencode({
+                "lastModStartDate": iso(start),
+                "lastModEndDate": iso(end),
+                "cvssV3Severity": sev,
+                "startIndex": start_index,
+                "resultsPerPage": 2000,
+            })
+            data = None
+            for attempt in range(2):
+                try:
+                    data = http_json(NVD_URL + "?" + q)
+                    break
+                except Exception as e:
+                    if attempt == 0:
+                        time.sleep(12)
+                    else:
+                        sys.stderr.write("NVD %s startIndex=%d 获取失败: %s\n" % (sev, start_index, e))
+            if not data:
                 break
-            except Exception as e:
-                if attempt == 0:
-                    time.sleep(12)
-                else:
-                    sys.stderr.write("NVD %s 获取失败: %s\n" % (sev, e))
-        if not data:
-            continue
-        for it in data.get("vulnerabilities") or []:
-            c = it.get("cve") or {}
-            cid = (c.get("id") or "").upper()
-            if not cid:
-                continue
-            desc = ""
-            for d in c.get("descriptions") or []:
-                if d.get("lang") == "en":
-                    desc = d.get("value") or ""
-                    break
-            score = ""
-            mets = c.get("metrics") or {}
-            for mk in ("cvssMetricV31", "cvssMetricV30"):
-                arr = mets.get(mk) or []
-                if arr:
-                    score = arr[0].get("cvssData", {}).get("baseScore", "")
-                    break
-            items.append({"cve": cid, "sev": sev, "score": score,
-                          "published": (c.get("published") or "")[:10], "desc": desc[:100]})
+            total = data.get("totalResults") or 0
+            vulns = data.get("vulnerabilities") or []
+            if not vulns:
+                break
+            items.extend(_parse_nvd_items(vulns, sev))
+            start_index += len(vulns)
+            page += 1
+            time.sleep(7)
+        if start_index < total:
+            sys.stderr.write("NVD %s 分页未拉全: %d/%d\n" % (sev, start_index, total))
         time.sleep(7)
     return items
 
@@ -171,8 +203,14 @@ def main():
     tpl_paths, cve_map = scan_nuclei(pathlib.Path(args.nuclei_repo))
     all_new = sorted(t for t in tpl_paths if t not in st["seen_nuclei"])
     truncated = len(all_new) > MAX_NEW_TPL
-    new_tpls = all_new[:MAX_NEW_TPL]
-    st["seen_nuclei"] = set(tpl_paths)
+    if st["bootstrap"]:
+        # 基线: 全部存量记为已见, 不产出转换清单 (new_templates.txt 写空, xargs -r 自动跳过)
+        new_tpls = []
+        st["seen_nuclei"] = set(tpl_paths)
+    else:
+        # 增量: 已见 = 当前清单 - 截断未处理部分; 超出 200 的模板下轮继续消化, 不永久丢失
+        new_tpls = all_new[:MAX_NEW_TPL]
+        st["seen_nuclei"] = set(tpl_paths) - set(all_new[len(new_tpls):])
     rep += ["## 1. nuclei 新增模板 (规则生成主源): %d 条" % len(all_new), ""]
     if st["bootstrap"]:
         rep += ["首次运行: %d 个存量模板记为基线, 不转换。" % len(tpl_paths), ""]
@@ -182,8 +220,8 @@ def main():
         rep += ["", "CI 已执行转换, 草稿见 `report/draft/`;", "人工审核后转入 `rule-config/combo.jsonl`(HIGH 先行, MEDIUM 评估误伤面, SKIP 不转)。", ""]
     else:
         rep += ["无新增。", ""]
-    if truncated:
-        rep += ["> 警告: 单日新增超 %d 已截断, 人工检查是否仓库结构性变更。" % MAX_NEW_TPL, ""]
+    if truncated and not st["bootstrap"]:
+        rep += ["> 警告: 单日新增超 %d, 本轮转换 %d 条, 其余留待下轮继续消化; 若长期未排空请检查仓库是否结构性变更。" % (len(all_new), MAX_NEW_TPL), ""]
     new_abs = [str(pathlib.Path(args.nuclei_repo) / t) for t in new_tpls]
     (out_dir / "new_templates.txt").write_text(
         "\n".join(new_abs) + ("\n" if new_abs else ""), encoding="utf-8")
@@ -205,6 +243,8 @@ def main():
         for k in kev_new:
             rep.append("| [%s](https://nvd.nist.gov/vuln/detail/%s) | %s %s | %s | %s | %s |" % (
                 k["cve"], k["cve"], k["vendor"], k["product"], k["name"], k["date"], tpl_col(k["cve"], cve_map)))
+        if not st["bootstrap"] and len(kev_new) > 100:
+            rep += ["> 警告: 单次 KEV 新增 %d 条异常偏多, 疑似基线缺失或 feed 批量更新, 请人工核对。" % len(kev_new), ""]
         rep += [""]
         st["kev"] |= {k["cve"] for k in kev_new}
     elif not kev_err:
@@ -225,10 +265,12 @@ def main():
     if nvd_err:
         rep += ["获取失败: `%s`" % nvd_err, ""]
     if nvd_new:
+        kev_ids = {k["cve"] for k in kev_new}
         rep += ["| CVE | 等级 | CVSS | 发布日 | nuclei 模板 |", "|---|---|---|---|---|"]
         for i in nvd_new:
-            rep.append("| [%s](https://nvd.nist.gov/vuln/detail/%s) | %s | %s | %s | %s |" % (
-                i["cve"], i["cve"], i["sev"], i["score"], i["published"], tpl_col(i["cve"], cve_map)))
+            dup = " (与KEV重复)" if i["cve"] in kev_ids else ""
+            rep.append("| [%s](https://nvd.nist.gov/vuln/detail/%s) | %s | %s | %s | %s%s |" % (
+                i["cve"], i["cve"], i["sev"], i["score"], i["published"], tpl_col(i["cve"], cve_map), dup))
         rep += [""]
 
     # ---- 行动项汇总 ----
@@ -248,8 +290,8 @@ def main():
     (out_dir / ("daily_%s.md" % today)).write_text(text, encoding="utf-8")
     (out_dir / "daily_report.md").write_text(text, encoding="utf-8")
     save_state(state_dir, st)
-    print("cve_collect 完成: 模式=%s | 新增模板 %d | KEV 新增 %d | NVD 新增高危 %d" % (
-        "bootstrap" if st["bootstrap"] else "incremental", len(new_tpls), len(kev_new), len(nvd_new)))
+    print("cve_collect 完成: 模式=%s | 新增 diff %d | 转换清单 %d | KEV 新增 %d | NVD 新增高危 %d" % (
+        "bootstrap" if st["bootstrap"] else "incremental", len(all_new), len(new_tpls), len(kev_new), len(nvd_new)))
 
 
 if __name__ == "__main__":
