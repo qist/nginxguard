@@ -1,0 +1,62 @@
+# 每日 CVE 规则流水线 (P1): 采集 → 确定性转换 → 单测 → 自动 PR
+# 原则: 检测主路径不接 LLM; LLM 仅旁路 (后续接入); PR 是人工审核卡点,
+#       草稿规则必须人工确认后才转入 rule-config/combo.jsonl, 本流水线不直接改检测规则。
+# 时区: UTC 18:00 = 北京时间 02:00
+name: daily-rule-pipeline
+
+on:
+  schedule:
+    - cron: "0 18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: daily-rule-pipeline
+  cancel-in-progress: false
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - id: date
+        run: echo "date=$(date +%F)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 安装依赖
+        run: pip install pyyaml
+
+      - name: 拉取 nuclei-templates 最新
+        run: git clone --depth 1 https://github.com/projectdiscovery/nuclei-templates /tmp/nuclei-templates
+
+      - name: 采集每日 CVE 情报 (nuclei diff + CISA KEV + NVD)
+        run: python3 tools/cve_collect.py --nuclei-repo /tmp/nuclei-templates --state state --out report
+
+      - name: 新增模板转换为 combo 草稿
+        run: |
+          mkdir -p report/draft
+          xargs -r -a report/new_templates.txt python3 tools/nuclei2combo.py --outdir report/draft
+
+      - name: 回归单测
+        run: python3 test/test_combo_uri_rules.py
+
+      - name: 开 PR (人工 Review + Merge)
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: daily-cve-${{ steps.date.outputs.date }}
+          title: "daily-cve: ${{ steps.date.outputs.date }} 情报报告与规则草稿"
+          body-path: report/daily_report.md
+          add-paths: |
+            state/**
+            report/**
+          commit-message: "daily-cve: 每日情报采集与规则草稿 (自动生成, 待人工审核)"
+          delete-branch: true

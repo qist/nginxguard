@@ -252,9 +252,14 @@ def main():
 
     rules, report, skipped, all_tests = [], [], [], []
     for tp in args.templates:
-        tpl = yaml.safe_load(pathlib.Path(tp).read_text(encoding="utf-8"))
-        status, rule, note, tests = convert(tpl or {})
-        cid = (tpl or {}).get("id", pathlib.Path(tp).stem)
+        try:
+            tpl = yaml.safe_load(pathlib.Path(tp).read_text(encoding="utf-8"))
+            status, rule, note, tests = convert(tpl or {})
+            cid = (tpl or {}).get("id", pathlib.Path(tp).stem)
+        except Exception as e:
+            # 单模板失败不炸整批 (流水线批量转换场景)
+            report.append("| `%s` | ERROR | 解析/转换失败: %s |" % (pathlib.Path(tp).stem, str(e)[:60]))
+            continue
         if rule:
             rules.append(rule)
             all_tests.append({"id": cid, "cases": tests})
