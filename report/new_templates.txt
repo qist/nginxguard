@@ -1,0 +1,3 @@
+/tmp/nuclei-templates/http/cves/2021/CVE-2021-45788.yaml
+/tmp/nuclei-templates/http/cves/2026/CVE-2026-137189.yaml
+/tmp/nuclei-templates/http/cves/2026/CVE-2026-145179.yaml
