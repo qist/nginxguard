@@ -1,0 +1,279 @@
+#!/usr/bin/env python3
+"""nuclei2combo: nuclei CVE 模板 → NginxGuard combo 规则草稿转换器 (P1 原型, 确定性转换无 LLM)
+
+核心逻辑 = 请求侧攻击指纹检测:
+- 模板利用请求中含攻击指纹 (SQLi 函数/穿越/SSTI/JNDI/反序列化...) → 生成 combo 草稿 + 测试用例
+- 利用请求与正常流量无差异 (信息泄露/逻辑漏洞) → SKIP + 理由 (即人工判定"不可拦截"的自动化)
+
+置信度分级:
+  HIGH   = 指纹命中 + 端点路径可锚定 (直接可用, 人工复核后入库)
+  MEDIUM = 指纹命中但端点为通用路径 (仅指纹条件, 需人工评估误伤面)
+  SKIP   = 无请求侧指纹 (利用请求与正常流量不可区分), 输出理由
+
+LLM 定位 (P1 后续): 仅处理本工具 SKIP 但公告/PoC 显示可拦的场景 (非结构化输入),
+以及利用链跨多请求的模板; 输出仍需人工审核 + 引擎归一化语义测试把关。
+
+用法: python3 nuclei2combo.py <模板.yaml>... [--outdir DIR]
+"""
+import sys, re, json, pathlib, argparse
+
+try:
+    import yaml
+except ImportError:
+    sys.exit("需要 pyyaml: pip3 install pyyaml")
+
+from urllib.parse import unquote_plus, unquote
+
+# ---------------------------------------------------------------------------
+# 攻击指纹库: (名称, 解码后正则)。位置 (query/path/body/header) 由 payload 所在
+# 部分决定 cond 字段: query→args, path→uri, body→body, header→header(见 NOTES)。
+# 变量免疫: 指纹锚定函数名/结构, 与 nuclei 变量取值无关。
+# traversal 特殊: 同时覆盖解码与编码形态 (nginx $uri 不解码 %2f, Go r.URL.Path 解码)
+FINGERPRINTS = [
+    ("sqli-updatexml",      r"updatexml\s*\("),
+    ("sqli-extractvalue",   r"extractvalue\s*\("),
+    ("sqli-concat0x",       r"concat\s*\(\s*0x[0-9a-fA-F]"),
+    ("sqli-union",          r"union\s+(?:all\s+)?select"),
+    ("sqli-sleep",          r"sleep\s*\(\s*\d"),
+    ("sqli-benchmark",      r"benchmark\s*\("),
+    ("sqli-loadfile",       r"load_file\s*\("),
+    ("sqli-schema",         r"information_schema\."),
+    ("sqli-bool",           r"(?:'|%27)\s*(?:or|and)\s*'?1'?\s*=\s*'?1"),
+    ("traversal",           r"(?:\.\./|\.\.\\|\.\.%2f|%2e%2e%2f|\.\.%5c|%2e%2e/)"),
+    ("ssti",                r"\{\{\s*[^{}\s][^{}]*\}\}"),
+    ("cmdi-nl",             r"[\r\n]\s*[a-z][\w-]*\s"),
+    ("xxe",                 r"<!DOCTYPE|<!ENTITY\s"),
+    ("deser-java",          r"rO0AB[a-zA-Z0-9+/=]{8,}"),
+    ("deser-php",           r"O:\d+:\"[^\"]+\":\d+:"),
+    ("php-wrapper",         r"(?:php|data|expect|zip|phar)://"),
+    ("jndi",                r"\$\{\s*jndi[:\s]"),
+    ("el-injection",        r"\$\{(?:jndi|env|system|file|java)\b[^}]*\}"),
+]
+# el-injection 覆盖 jndi/env 等表达式注入; SSTI 与 EL 的 {{}}/$() 形态分开
+
+NUCLEI_VAR = re.compile(r"\{\{\s*(?:BaseURL|Hostname|RootURL|HostPort|interactsh-url|[a-zA-Z_][\w-]*|rand_[a-z_]+\([^)]*\)|base64(?:_decode|_encode)?\([^)]*\)|url_encode\([^)]*\)|trim(?:_prefix|_suffix)?\([^)]*\)|regex\([^)]*\)|reverse\([^)]*\)|md5\([^)]*\)|upper\([^)]*\)|lower\([^)]*\)|date\([^)]*\)|to_lower\([^)]*\))\s*\}\}")
+
+SKIP_HINT = {
+    "exposure": "信息泄露类: 漏洞在响应内容, 利用请求通常与正常流量无差异",
+    "wordpress": "WP 插件类需看 payload 位置: 有指纹可拦, 纯枚举类不可",
+    "logic": "逻辑漏洞: 请求形态与正常业务相同",
+    "bruteforce": "爆破类走 CC 防护, 不走 combo",
+}
+
+def strip_vars(s: str) -> str:
+    """剥离 nuclei 占位符 (含 variables 定义的变量与内联表达式), 供指纹匹配与测试实例化"""
+    return NUCLEI_VAR.sub(" ", s or "")
+
+def split_tpl_path(tpl: str):
+    """'{{BaseURL}}/api/x?a=1' -> ('/api/x', 'a=1') (按第一个裸 ? 分割)"""
+    p = strip_vars(tpl)
+    p = p.replace("{{BaseURL}}", "").strip()
+    if "?" in p:
+        path, query = p.split("?", 1)
+    else:
+        path, query = p, ""
+    return path or "/", query
+
+def fingerprints_in(decoded: str):
+    """返回命中的 [(fname, regex)]; 指纹正则本身大小写不敏感由编译方保证"""
+    hits = []
+    for fname, rx in FINGERPRINTS:
+        if re.search(rx, decoded, re.I):
+            hits.append((fname, rx))
+    return hits
+
+def collect_payload_parts(tpl: dict):
+    """从模板提取 (method, path, query, body, headers, variables, raw_path)
+    支持 method+path 结构与 raw 原始请求两种格式"""
+    http = tpl.get("http") or []
+    if not http or not isinstance(http, list):
+        return None
+    h = http[0]
+    if isinstance(h.get("raw"), list) and h["raw"]:
+        # raw 格式: 第一行 "GET /path HTTP/1.1", 后续 headers, 空行后 body
+        lines = h["raw"][0].split("\n")
+        first = lines[0].split()
+        method = first[0].upper()
+        raw_path = first[1]
+        target = strip_vars(first[1])
+        headers = {}
+        body_lines, in_body = [], False
+        for ln in lines[1:]:
+            if in_body:
+                body_lines.append(ln); continue
+            if not ln.strip():
+                in_body = True; continue
+            if ":" in ln:
+                k, v = ln.split(":", 1); headers[k.strip()] = v.strip()
+        body = "\n".join(body_lines)
+        if target.startswith("http"):
+            target = "/" + target.split("/", 3)[-1] if target.count("/") > 2 else "/"
+        if "?" in target:
+            path, query = target.split("?", 1)
+        else:
+            path, query = target, ""
+        return method, path or "/", query, body, headers, tpl.get("variables") or {}, raw_path
+    method = (h.get("method") or "GET").upper()
+    paths = h.get("path") or []
+    if not paths:
+        return None
+    path, query = split_tpl_path(paths[0])
+    body = h.get("body") or ""
+    headers = h.get("headers") or {}
+    return method, path, query, body, headers, tpl.get("variables") or {}, paths[0]
+
+def convert(tpl: dict):
+    """单个模板 -> (状态, 规则 dict|None, 说明, 测试用例)"""
+    cid = tpl.get("id", "unknown")
+    info = tpl.get("info") or {}
+    name = info.get("name", "")
+    severity = info.get("severity", "")
+    tags = set((info.get("tags") or "").split(",") if isinstance(info.get("tags"), str) else info.get("tags") or [])
+
+    parts = collect_payload_parts(tpl)
+    if parts is None:
+        return ("SKIP", None, "无 http 请求块 (网络类/文件类模板)", [])
+    method, path, query, body, headers, variables, raw_path = parts
+    # variables 定义并入占位符剥离集
+    if variables:
+        global_vars = "|".join(re.escape(v) for v in variables)
+        extra = re.compile(r"\{\{\s*(?:%s)\s*\}\}" % global_vars)
+        path, query, body = extra.sub(" ", path), extra.sub(" ", query), extra.sub(" ", body)
+        raw_path = extra.sub(" ", raw_path)
+        headers = {k: extra.sub(" ", v) for k, v in headers.items()}
+
+    # 逐部分解码并找指纹
+    q_dec = unquote_plus(query)
+    p_dec = unquote(path)
+    b_dec = unquote_plus(strip_vars(body))
+    hits_args = fingerprints_in(q_dec)
+    hits_path = fingerprints_in(p_dec)
+    hits_body = fingerprints_in(b_dec)
+    hits_header = fingerprints_in(strip_vars(" ".join(str(v) for v in headers.values())))
+
+    all_hits = hits_args + hits_path + hits_body + hits_header
+    if not all_hits:
+        reasons = [SKIP_HINT.get(t, "") for t in tags if t in SKIP_HINT]
+        return ("SKIP", None, "利用请求无请求侧指纹 (%s) — %s" % (
+            "响应侧判定型漏洞", "; ".join(r for r in reasons if r) or "纯逻辑/信息泄露"), [])
+
+    # 端点锚定: 取 payload 之前的固定路径前缀
+    anchor = ""
+    if hits_path:
+        # payload 在路径内 (穿越类): 锚点 = 最早指纹命中位置之前的目录前缀
+        p_clean = p_dec.replace(" ", "")
+        starts = [m.start() for _, rx in fingerprints_in(p_dec) for m in re.finditer(rx, p_clean, re.I)]
+        if "{{" in p_clean:
+            starts.append(p_clean.find("{{"))
+        start = min(starts) if starts else len(p_clean)
+        pre = p_clean[:start]
+        if "/" in pre:
+            anchor = pre[:pre.rfind("/") + 1].rstrip("/")
+    else:
+        seg = path.split("?")[0]
+        # 端点 = 去掉明显 payload 的最后段 (含指纹/变量), 保留目录 + 文件名若无指纹
+        if not fingerprints_in(seg.split("/")[-1]) and "{{" not in seg.split("/")[-1]:
+            anchor = seg
+        else:
+            anchor = "/".join(seg.split("/")[:-1])
+    if anchor and anchor != "/":
+        anchor = anchor.rstrip("/")
+
+    # 组合条件
+    conds = []
+    if method != "GET":
+        conds.append({"cond": "method", "op": "eq", "value": method})
+    if anchor and anchor != "/":
+        conds.append({"cond": "uri", "op": "contains", "value": anchor})
+    for field, hits in (("args", hits_args), ("body", hits_body), ("header", hits_header), ("uri", hits_path)):
+        if not hits:
+            continue
+        if field == "header":
+            # combo cond:header 语义按扫描全部头实现, 原型标注人工确认
+            rx = "(?i)" + "|".join(h[1] for h in hits)
+            conds.append({"cond": "header", "op": "re", "value": rx, "_note": "确认 cond:header 扫描语义"})
+            continue
+        if field == "uri":
+            rx = "(?i)" + "|".join(h[1] for h in hits)
+            conds.append({"cond": "uri", "op": "re", "value": rx})
+            continue
+        rx = "(?i)" + "|".join(h[1] for h in hits)
+        conds.append({"cond": field, "op": "re", "value": rx})
+
+    conf = "HIGH" if (anchor and anchor != "/") else "MEDIUM"
+    http0 = (tpl.get("http") or [{}])[0]
+    n_raw = len(http0.get("raw") or []) if isinstance(http0, dict) else 0
+    meta = {
+        "name": name, "severity": severity, "confidence": conf,
+        "fingerprints": sorted({h[0] for h in all_hits}),
+        "endpoint_anchor": anchor,
+    }
+    if n_raw > 1:
+        meta["note"] = "模板含 %d 个 raw 变体, 规则仅基于 raw[0], 其余变体需人工复核" % n_raw
+    rule = {
+        "id": "%s (nuclei2combo draft)" % cid,
+        "if": ["AND"] + conds,
+        "action": "BLOCK",
+    }
+    rule["_meta"] = meta
+
+    # 测试用例: 攻击 = 原始 payload (变量实例化为样例值); 正常 = 同端点参数值置换为 1
+    def inst(s):
+        s = s.replace("{{BaseURL}}", "")
+        for var in variables.values():
+            s = s.replace(var, "123")
+        s = NUCLEI_VAR.sub("123", s)
+        return s
+    attack_url = inst(raw_path)
+    if hits_path:
+        # payload 在路径内: 正常用例取锚点目录本身 (路径置换参数无意义)
+        normal_url = (anchor or "/") + "/"
+    else:
+        normal_url = attack_url.split("?")[0]
+        if "?" in attack_url:
+            qs = attack_url.split("?", 1)[1]
+            normal_qs = re.sub(r"=[^&]*", "=1", qs)
+            normal_url += "?" + normal_qs
+    tests = {
+        "attack": {"method": method, "url": attack_url, "body": inst(body) or None,
+                   "expect": "BLOCK", "reason": "payload 含指纹: %s" % sorted({h[0] for h in all_hits})},
+        "normal": {"method": method, "url": normal_url, "body": None,
+                   "expect": "PASS", "reason": "同端点无指纹"},
+    }
+    note = "端点锚定: %s | 指纹: %s" % (anchor or "(无)", ", ".join(sorted({h[0] for h in all_hits})))
+    return (conf, rule, note, [tests])
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("templates", nargs="+")
+    ap.add_argument("--outdir", default=".")
+    args = ap.parse_args()
+    out = pathlib.Path(args.outdir); out.mkdir(parents=True, exist_ok=True)
+
+    rules, report, skipped, all_tests = [], [], [], []
+    for tp in args.templates:
+        tpl = yaml.safe_load(pathlib.Path(tp).read_text(encoding="utf-8"))
+        status, rule, note, tests = convert(tpl or {})
+        cid = (tpl or {}).get("id", pathlib.Path(tp).stem)
+        if rule:
+            rules.append(rule)
+            all_tests.append({"id": cid, "cases": tests})
+            report.append("| `%s` | **%s** | %s |" % (cid, status, note))
+        else:
+            skipped.append((cid, note))
+            report.append("| `%s` | SKIP | %s |" % (cid, note))
+
+    draft = out / "draft_combo.jsonl"
+    draft.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rules) + "\n", encoding="utf-8")
+    tests_f = out / "draft_tests.json"
+    tests_f.write_text(json.dumps(all_tests, ensure_ascii=False, indent=2), encoding="utf-8")
+    md = out / "convert_report.md"
+    md.write_text("# nuclei2combo 转换报告\n\n| 模板 | 状态 | 说明 |\n|---|---|---|\n" +
+                  "\n".join(report) + "\n", encoding="utf-8")
+    print("草稿规则: %d 条 -> %s" % (len(rules), draft))
+    print("SKIP: %d 个 -> 见 %s" % (len(skipped), md))
+    for cid, note in skipped:
+        print("  SKIP %s: %s" % (cid, note[:80]))
+
+if __name__ == "__main__":
+    main()
