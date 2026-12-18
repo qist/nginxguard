@@ -140,6 +140,12 @@ local function get_body()
         return cached.value, cached.complete
     end
 
+    -- combo body 上限跟随 config post_body_scan_limit (与 post.rule 扫描上限一致, 默认 8MB)
+    -- 注意必须在此处定义: 下方 body 落盘分支 (body 超过 client_body_buffer_size 时) 也需要它,
+    -- 若声明在 if body 块内, file 分支拿到 nil, f:read(nil) 抛异常 → fact 未知 → fail-closed 误拦正常大 body POST
+    local body_limit = tonumber(ctx._cfg and ctx._cfg['post_body_scan_limit']) or DEFAULT_BODY_SCAN_LIMIT
+    if body_limit <= 0 then body_limit = DEFAULT_BODY_SCAN_LIMIT end
+
     local ok = pcall(req_read_body)
     if not ok then
         ctx._waf_body = { value = nil, complete = false }
@@ -152,9 +158,6 @@ local function get_body()
         return nil, false
     end
     if body then
-        -- combo body 上限跟随 config post_body_scan_limit (与 post.rule 扫描上限一致, 默认 8MB)
-        local body_limit = tonumber(ctx._cfg and ctx._cfg['post_body_scan_limit']) or DEFAULT_BODY_SCAN_LIMIT
-        if body_limit <= 0 then body_limit = DEFAULT_BODY_SCAN_LIMIT end
         local complete = #body <= body_limit
         if not complete then body = string_sub(body, 1, body_limit) end
         ctx._waf_body = { value = body, complete = complete }
