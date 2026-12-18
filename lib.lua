@@ -248,6 +248,53 @@ local function ipv6_to_chunks(s)
     local c3 = bit.tobit(tonumber(g[7], 16) * 65536 + tonumber(g[8], 16))
     return c0, c1, c2, c3
 end
+--非公网地址判定辅助: 私网/回环/链路本地/CGNAT/文档/组播/保留地址均视为非公网
+--用于代理头 (CF-Connecting-IP / X-Real-IP / X-Forwarded-For) 提取结果校验:
+--取出的 IP 若为非公网则丢弃回落 remote_addr, 防止伪造内网 IP 命中 whiteip 穿透全部检测
+local function ipv4_is_public(a, b, c, d)
+    if a == 0 then return false end                              -- 0.0.0.0/8
+    if a == 10 then return false end                             -- 10.0.0.0/8 私网
+    if a == 100 and b >= 64 and b <= 127 then return false end   -- 100.64.0.0/10 CGNAT
+    if a == 127 then return false end                            -- 127.0.0.0/8 回环
+    if a == 169 and b == 254 then return false end               -- 169.254.0.0/16 链路本地
+    if a == 172 and b >= 16 and b <= 31 then return false end    -- 172.16.0.0/12 私网
+    if a == 192 and b == 0 and c == 0 then return false end      -- 192.0.0.0/24 IETF 保留
+    if a == 192 and b == 0 and c == 2 then return false end      -- 192.0.2.0/24 TEST-NET-1
+    if a == 192 and b == 88 and c == 99 then return false end    -- 192.88.99.0/24 6to4 relay
+    if a == 192 and b == 168 then return false end               -- 192.168.0.0/16 私网
+    if a == 198 and (b == 18 or b == 19) then return false end   -- 198.18.0.0/15 benchmark
+    if a == 198 and b == 51 and c == 100 then return false end   -- 198.51.100.0/24 TEST-NET-2
+    if a == 203 and b == 0 and c == 113 then return false end    -- 203.0.113.0/24 TEST-NET-3
+    if a >= 224 then return false end                            -- 224.0.0.0/4 组播, 240.0.0.0/4 保留 + 广播
+    return true
+end
+
+local function is_public_ip(s)
+    if s == nil or type(s) ~= "string" then return false end
+    local a, b, c, d = s:match("^(%d+)%.(%d+)%.(%d+)%.(%d+)$")
+    if a then
+        a, b, c, d = tonumber(a), tonumber(b), tonumber(c), tonumber(d)
+        if not (a and b and c and d) or a > 255 or b > 255 or c > 255 or d > 255 then
+            return false
+        end
+        return ipv4_is_public(a, b, c, d)
+    end
+    local g = ipv6_expand(s)
+    if g == nil then return false end
+    local n1, n2 = tonumber(g[1], 16), tonumber(g[2], 16)
+    -- IPv4-mapped ::ffff:a.b.c.d (十六进制写法) 按内嵌 IPv4 判定
+    if tonumber(g[1], 16) == 0 and tonumber(g[2], 16) == 0 and tonumber(g[3], 16) == 0
+        and tonumber(g[4], 16) == 0 and tonumber(g[5], 16) == 0 and tonumber(g[6], 16) == 0xffff then
+        local hi, lo = tonumber(g[7], 16), tonumber(g[8], 16)
+        return ipv4_is_public(math.floor(hi / 256), hi % 256, math.floor(lo / 256), lo % 256)
+    end
+    -- 仅接受全球单播 2000::/3; ::, ::1, fc00::/7, fe80::/10, ff00::/8 等均为非公网
+    if n1 < 0x2000 or n1 > 0x3fff then return false end
+    -- 2001:db8::/32 文档地址
+    if n1 == 0x2001 and n2 == 0x0db8 then return false end
+    return true
+end
+
 --IPv4: 192.168.0.* → ^192\.168\.0\.\d+$
 --IPv4: 192.168.*.1  → ^192\.168\.\d+\.1$
 --IPv6: 2001:db8::*  → ^2001\:db8\::[\da-fA-F:]+$
@@ -329,6 +376,11 @@ function get_client_ip()
             -- 3. X-Forwarded-For (take first valid IP if multiple)
             if ip == nil then
                 ip = extract_first_valid_ip_from_xff(var.http_x_forwarded_for)
+            end
+            -- 代理头取出的 IP 若为私网/回环/保留地址则丢弃, 回落 remote_addr
+            -- (防伪造内网 IP 命中 whiteip 直接穿透全部检测)
+            if ip ~= nil and not is_public_ip(ip) then
+                ip = nil
             end
         end
     end
