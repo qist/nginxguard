@@ -30,24 +30,30 @@ from urllib.parse import unquote_plus, unquote
 # 变量免疫: 指纹锚定函数名/结构, 与 nuclei 变量取值无关。
 # traversal 特殊: 同时覆盖解码与编码形态 (nginx $uri 不解码 %2f, Go r.URL.Path 解码)
 FINGERPRINTS = [
-    ("sqli-updatexml",      r"updatexml\s*\("),
-    ("sqli-extractvalue",   r"extractvalue\s*\("),
-    ("sqli-concat0x",       r"concat\s*\(\s*0x[0-9a-fA-F]"),
-    ("sqli-union",          r"union\s+(?:all\s+)?select"),
-    ("sqli-sleep",          r"sleep\s*\(\s*\d"),
-    ("sqli-benchmark",      r"benchmark\s*\("),
-    ("sqli-loadfile",       r"load_file\s*\("),
+    ("sqli-updatexml",      r"updatexml\s*(?:\(|%28)"),
+    ("sqli-extractvalue",   r"extractvalue\s*(?:\(|%28)"),
+    ("sqli-concat0x",       r"concat\s*(?:\(|%28)\s*0x[0-9a-fA-F]"),
+    ("sqli-union",          r"union(?:\s|%20|\+)+(?:all(?:\s|%20|\+)+)?select"),
+    ("sqli-sleep",          r"sleep\s*(?:\(|%28)\s*\d"),
+    ("sqli-benchmark",      r"benchmark\s*(?:\(|%28)"),
+    ("sqli-loadfile",       r"load_file\s*(?:\(|%28)"),
     ("sqli-schema",         r"information_schema\."),
     ("sqli-bool",           r"(?:'|%27)\s*(?:or|and)\s*'?1'?\s*=\s*'?1"),
     ("traversal",           r"(?:\.\./|\.\.\\|\.\.%2f|%2e%2e%2f|\.\.%5c|%2e%2e/)"),
     ("ssti",                r"\{\{\s*[^{}\s][^{}]*\}\}"),
-    ("cmdi-nl",             r"[\r\n]\s*[a-z][\w-]*\s"),
+    ("xss-event",           r"\bon(?:click|focus|mouseover|mouseout|submit|change|keyup|keydown|keypress|error|load|unload|abort|resize|scroll|select|blur|dblclick|animationstart|animationend|transitionend|pointerover|pointerenter|pointerdown|pointerup|focusin|focusout|toggle|input)\s*(?:=|%3d)"),
+    ("cmdi-nl",             r"[\r\n]\s*(?:ls|cat|whoami|id|uname|ifconfig|netstat|wget|curl|nc|ncat|bash|sh|chmod|chown|kill|rm|sudo|su|sleep|ping|echo)\b"),
     ("xxe",                 r"<!DOCTYPE|<!ENTITY\s"),
     ("deser-java",          r"rO0AB[a-zA-Z0-9+/=]{8,}"),
     ("deser-php",           r"O:\d+:\"[^\"]+\":\d+:"),
     ("php-wrapper",         r"(?:php|data|expect|zip|phar)://"),
     ("jndi",                r"\$\{\s*jndi[:\s]"),
     ("el-injection",        r"\$\{(?:jndi|env|system|file|java)\b[^}]*\}"),
+    ("lfi-passwd",          r"(?:/|%2f)(?:etc|proc)(?:/|%2f)(?:passwd|shadow|self(?:/|%2f)environ)"),
+    ("psql-meta",           r"(?:^|[\r\n;])\s*\\!\s*[a-z]"),
+    ("groovy-ast",          r"@(?:ASTTest|Grab)\b"),
+    ("hql-injection",       r"(?:^|[\s,+]|%20|%2c)(?:BaseObject|StringProperty)(?:\s|%20|\+)+as(?:\s|%20|\+)+[a-z_]\w*"),
+    ("parse-schema",        r"/_SCHEMA/"),
 ]
 # el-injection 覆盖 jndi/env 等表达式注入; SSTI 与 EL 的 {{}}/$() 形态分开
 
@@ -82,45 +88,90 @@ def fingerprints_in(decoded: str):
             hits.append((fname, rx))
     return hits
 
-def collect_payload_parts(tpl: dict):
-    """从模板提取 (method, path, query, body, headers, variables, raw_path)
-    支持 method+path 结构与 raw 原始请求两种格式"""
+RAW_ANNOTATION = re.compile(r"^@[a-z0-9_-]+(?::|\s)", re.I)
+
+def parse_raw_request(raw: str):
+    """解析单条 raw 请求 (跳过前导 @timeout 等注解行) -> 请求 dict | None"""
+    lines = raw.split("\n")
+    i = 0
+    while i < len(lines) and (not lines[i].strip() or RAW_ANNOTATION.match(lines[i].strip())):
+        i += 1
+    if i >= len(lines):
+        return None
+    first = lines[i].split()
+    if len(first) < 2:
+        return None
+    method = first[0].upper()
+    raw_path = first[1]
+    target = strip_vars(raw_path).strip()
+    headers = {}
+    body_lines, in_body = [], False
+    for ln in lines[i + 1:]:
+        if in_body:
+            body_lines.append(ln); continue
+        if not ln.strip():
+            in_body = True; continue
+        if ":" in ln:
+            k, v = ln.split(":", 1); headers[k.strip()] = v.strip()
+    body = "\n".join(body_lines)
+    if target.startswith("http"):
+        rest = target.split("://", 1)[-1]
+        target = "/" + rest.split("/", 1)[1] if "/" in rest else "/"
+    if "?" in target:
+        path, query = target.split("?", 1)
+    else:
+        path, query = target, ""
+    return {"method": method, "path": path or "/", "query": query, "body": body,
+            "headers": headers, "raw_path": raw_path}
+
+def collect_requests(tpl: dict):
+    """枚举模板中所有 http 请求 (多 http 块 / 多 raw 变体 / 多 path 变体)"""
     http = tpl.get("http") or []
-    if not http or not isinstance(http, list):
-        return None
-    h = http[0]
-    if isinstance(h.get("raw"), list) and h["raw"]:
-        # raw 格式: 第一行 "GET /path HTTP/1.1", 后续 headers, 空行后 body
-        lines = h["raw"][0].split("\n")
-        first = lines[0].split()
-        method = first[0].upper()
-        raw_path = first[1]
-        target = strip_vars(first[1]).strip()
-        headers = {}
-        body_lines, in_body = [], False
-        for ln in lines[1:]:
-            if in_body:
-                body_lines.append(ln); continue
-            if not ln.strip():
-                in_body = True; continue
-            if ":" in ln:
-                k, v = ln.split(":", 1); headers[k.strip()] = v.strip()
-        body = "\n".join(body_lines)
-        if target.startswith("http"):
-            target = "/" + target.split("/", 3)[-1] if target.count("/") > 2 else "/"
-        if "?" in target:
-            path, query = target.split("?", 1)
-        else:
-            path, query = target, ""
-        return method, path or "/", query, body, headers, tpl.get("variables") or {}, raw_path
-    method = (h.get("method") or "GET").upper()
-    paths = h.get("path") or []
-    if not paths:
-        return None
-    path, query = split_tpl_path(paths[0])
-    body = h.get("body") or ""
-    headers = h.get("headers") or {}
-    return method, path, query, body, headers, tpl.get("variables") or {}, paths[0]
+    if not isinstance(http, list):
+        return []
+    reqs = []
+    for bi, h in enumerate(http):
+        if not isinstance(h, dict):
+            continue
+        if isinstance(h.get("raw"), list) and h["raw"]:
+            for ri, raw in enumerate(h["raw"]):
+                req = parse_raw_request(raw)
+                if req:
+                    req.update(block=bi, index=ri)
+                    reqs.append(req)
+            continue
+        method = (h.get("method") or "GET").upper()
+        body = h.get("body") or ""
+        headers = h.get("headers") or {}
+        for pi, tpl_path in enumerate(h.get("path") or []):
+            path, query = split_tpl_path(tpl_path)
+            reqs.append({"method": method, "path": path, "query": query, "body": body,
+                         "headers": headers, "raw_path": tpl_path, "block": bi, "index": pi})
+    return reqs
+
+def strip_defined_vars(req: dict, variables: dict):
+    """剥离模板 variables 定义的占位符 (指纹匹配与测试实例化均基于剥离后文本)"""
+    if not variables:
+        return req
+    extra = re.compile(r"\{\{\s*(?:%s)\s*\}\}" % "|".join(re.escape(v) for v in variables))
+    return {
+        **req,
+        "path": extra.sub(" ", req["path"]),
+        "query": extra.sub(" ", req["query"]),
+        "body": extra.sub(" ", req["body"]),
+        "headers": {k: extra.sub(" ", v) for k, v in req["headers"].items()},
+    }
+
+def fingerprint_hits(req: dict):
+    """逐部分解码并找指纹 -> (hits_args, hits_path, hits_body, hits_header)"""
+    q_dec = unquote_plus(req["query"])
+    p_dec = unquote(req["path"])
+    b_dec = unquote_plus(strip_vars(req["body"]))
+    hits_args = fingerprints_in(q_dec)
+    hits_path = fingerprints_in(p_dec)
+    hits_body = fingerprints_in(b_dec)
+    hits_header = fingerprints_in(strip_vars(" ".join(str(v) for v in req["headers"].values())))
+    return hits_args, hits_path, hits_body, hits_header
 
 def convert(tpl: dict):
     """单个模板 -> (状态, 规则 dict|None, 说明, 测试用例)"""
@@ -130,32 +181,27 @@ def convert(tpl: dict):
     severity = info.get("severity", "")
     tags = set((info.get("tags") or "").split(",") if isinstance(info.get("tags"), str) else info.get("tags") or [])
 
-    parts = collect_payload_parts(tpl)
-    if parts is None:
+    reqs = collect_requests(tpl)
+    if not reqs:
         return ("SKIP", None, "无 http 请求块 (网络类/文件类模板)", [])
-    method, path, query, body, headers, variables, raw_path = parts
-    # variables 定义并入占位符剥离集
-    if variables:
-        global_vars = "|".join(re.escape(v) for v in variables)
-        extra = re.compile(r"\{\{\s*(?:%s)\s*\}\}" % global_vars)
-        path, query, body = extra.sub(" ", path), extra.sub(" ", query), extra.sub(" ", body)
-        raw_path = extra.sub(" ", raw_path)
-        headers = {k: extra.sub(" ", v) for k, v in headers.items()}
-
-    # 逐部分解码并找指纹
-    q_dec = unquote_plus(query)
-    p_dec = unquote(path)
-    b_dec = unquote_plus(strip_vars(body))
-    hits_args = fingerprints_in(q_dec)
-    hits_path = fingerprints_in(p_dec)
-    hits_body = fingerprints_in(b_dec)
-    hits_header = fingerprints_in(strip_vars(" ".join(str(v) for v in headers.values())))
-
-    all_hits = hits_args + hits_path + hits_body + hits_header
-    if not all_hits:
+    variables = tpl.get("variables") or {}
+    # 多请求模板 (登录/探测在前, 利用请求在后) 取指纹命中最多的请求, 同分取靠后的利用步
+    best = None
+    for req in reqs:
+        req = strip_defined_vars(req, variables)
+        hits = fingerprint_hits(req)
+        n = sum(len(h) for h in hits)
+        if n and (best is None or n >= best[0]):
+            best = (n, req, hits)
+    if best is None:
         reasons = [SKIP_HINT.get(t, "") for t in tags if t in SKIP_HINT]
         return ("SKIP", None, "利用请求无请求侧指纹 (%s) — %s" % (
             "响应侧判定型漏洞", "; ".join(r for r in reasons if r) or "纯逻辑/信息泄露"), [])
+    _, req, (hits_args, hits_path, hits_body, hits_header) = best
+    method, path, query, body, headers, raw_path = (req[k] for k in
+        ("method", "path", "query", "body", "headers", "raw_path"))
+    p_dec = unquote(path)
+    all_hits = hits_args + hits_path + hits_body + hits_header
 
     # 端点锚定: 取 payload 之前的固定路径前缀
     anchor = ""
@@ -170,7 +216,7 @@ def convert(tpl: dict):
         if "/" in pre:
             anchor = pre[:pre.rfind("/") + 1].rstrip("/")
     else:
-        seg = path.split("?")[0]
+        seg = path.split("?")[0].replace(" ", "")
         # 端点 = 去掉明显 payload 的最后段 (含指纹/变量), 保留目录 + 文件名若无指纹
         if not fingerprints_in(seg.split("/")[-1]) and "{{" not in seg.split("/")[-1]:
             anchor = seg
@@ -201,15 +247,14 @@ def convert(tpl: dict):
         conds.append({"cond": field, "op": "re", "value": rx})
 
     conf = "HIGH" if (anchor and anchor != "/") else "MEDIUM"
-    http0 = (tpl.get("http") or [{}])[0]
-    n_raw = len(http0.get("raw") or []) if isinstance(http0, dict) else 0
     meta = {
         "name": name, "severity": severity, "confidence": conf,
         "fingerprints": sorted({h[0] for h in all_hits}),
         "endpoint_anchor": anchor,
     }
-    if n_raw > 1:
-        meta["note"] = "模板含 %d 个 raw 变体, 规则仅基于 raw[0], 其余变体需人工复核" % n_raw
+    if len(reqs) > 1:
+        meta["note"] = "多请求模板 (共 %d 个请求), 规则基于 http[%d] 第 %d 个请求, 其余请求需人工复核" % (
+            len(reqs), req["block"], req["index"])
     rule = {
         "id": "%s (nuclei2combo draft)" % cid,
         "if": ["AND"] + conds,
@@ -241,6 +286,8 @@ def convert(tpl: dict):
                    "expect": "PASS", "reason": "同端点无指纹"},
     }
     note = "端点锚定: %s | 指纹: %s" % (anchor or "(无)", ", ".join(sorted({h[0] for h in all_hits})))
+    if len(reqs) > 1:
+        note += " | 请求: http[%d]#%d/%d" % (req["block"], req["index"], len(reqs))
     return (conf, rule, note, [tests])
 
 def main():

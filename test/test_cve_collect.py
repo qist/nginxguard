@@ -137,6 +137,67 @@ uri_vals = [c.get("value") for c in rule["if"]
 check("F4 raw 前导空格已剥", uri_vals == ["/api/login"], repr(uri_vals))
 check("F4 死规则不再误标 HIGH", status == "HIGH" and rule["action"] == "BLOCK")
 
+# ---- F8: 多请求模板: 从后续 http 块选取利用请求 (不再只看 http[0]) ----
+tpl = {"id": "cve-multi", "info": {"name": "multi", "severity": "high"},
+       "flow": "http(1) && http(2)",
+       "http": [
+           {"raw": ["POST /login HTTP/1.1\nHost: {{Hostname}}\n"
+                    "Content-Type: application/x-www-form-urlencoded\n\nuser=a&pass=b"]},
+           {"raw": ["POST /api/items/1 HTTP/1.1\nHost: {{Hostname}}\n"
+                    "Content-Type: application/json\n\n{\"id\":\"1 or sleep(5)\"}"]},
+       ]}
+status, rule, note, tests = nc.convert(tpl)
+body_vals = [c.get("value") for c in rule["if"] if isinstance(c, dict) and c.get("cond") == "body"]
+uri_vals = [c.get("value") for c in rule["if"] if isinstance(c, dict) and c.get("cond") == "uri"]
+check("F8 多请求模板选中利用请求",
+      status == "HIGH" and uri_vals == ["/api/items/1"] and body_vals and "sleep" in body_vals[0],
+      repr(rule))
+
+# ---- F9: raw 前导 @timeout 注解行 ----
+tpl = {"id": "cve-anno", "info": {"name": "anno", "severity": "high"},
+       "http": [{"raw": ["@timeout: 30s\nGET /api/x?q=1+union+select+1 HTTP/1.1\nHost: {{Hostname}}"]}]}
+status, rule, note, tests = nc.convert(tpl)
+uri_vals = [c.get("value") for c in rule["if"] if isinstance(c, dict) and c.get("cond") == "uri"]
+args_vals = [c.get("value") for c in rule["if"] if isinstance(c, dict) and c.get("cond") == "args"]
+check("F9 @timeout 注解行已跳过",
+      status == "HIGH" and uri_vals == ["/api/x"] and args_vals and "union" in args_vals[0],
+      repr(rule))
+
+# ---- F10: cmdi-nl 不再误报多行普通文本 (multipart/普通多行 body) ----
+tpl = {"id": "cve-ml", "info": {"name": "ml", "severity": "low"},
+       "http": [{"raw": ["POST /api/note HTTP/1.1\nHost: {{Hostname}}\n"
+                         "Content-Type: text/plain\n\nline one\nSELECT something"]}]}
+status, rule, note, tests = nc.convert(tpl)
+check("F10 多行普通 body 不触发 cmdi-nl", status == "SKIP", repr(note))
+
+# ---- F11: 路径变量剥离后锚点不带残留空格 ----
+tpl = {"id": "cve-anchor", "info": {"name": "anchor", "severity": "high"},
+       "http": [{"raw": ["POST /file_manager/filemanager/{{trans}}/ HTTP/1.1\n"
+                         "Host: {{Hostname}}\nContent-Type: multipart/form-data\n\n"
+                         "SELECT 1;{{cr}}\\! echo x"]}]}
+status, rule, note, tests = nc.convert(tpl)
+uri_vals = [c.get("value") for c in rule["if"] if isinstance(c, dict) and c.get("cond") == "uri"]
+check("F11 路径变量锚点无残留空格",
+      status == "HIGH" and uri_vals == ["/file_manager/filemanager"], repr(uri_vals))
+
+# ---- F12: 编码容忍: 生成正则须同时命中引擎看到的原始 args (未解码) ----
+import re as _re
+xss_rx = dict(nc.FINGERPRINTS)["xss-event"]
+hql_rx = dict(nc.FINGERPRINTS)["hql-injection"]
+check("F12 xss-event 命中 %3D 编码形态",
+      bool(_re.search(xss_rx, 'd="+style%3Danimation-name%3Arotation+onanimationstart%3Dalert(1)', _re.I)))
+check("F12 hql-injection 命中 %20 编码形态",
+      bool(_re.search(hql_rx, 'q=%2C%20BaseObject%20as%20obj%2C%20StringProperty%20as%20prop', _re.I)))
+
+# ---- F13: variables 定义的占位符在测试 URL 中正确实例化 (不被剥离成空格) ----
+tpl = {"id": "cve-var", "info": {"name": "var", "severity": "high"},
+       "variables": {"marker": "{{randstr}}"},
+       "http": [{"raw": ["GET /api/check?value=@ASTTest({{marker}}) HTTP/1.1\nHost: {{Hostname}}"]}]}
+status, rule, note, tests = nc.convert(tpl)
+url = tests[0]["attack"]["url"]
+check("F13 测试 URL 占位符已实例化且无空格",
+      status == "HIGH" and " " not in url and "123" in url, repr(url))
+
 cc.time.sleep = real_sleep
 print("----")
 print("pass=%d fail=%d" % (passed, failed))
