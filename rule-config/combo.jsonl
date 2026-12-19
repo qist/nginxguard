@@ -83,6 +83,27 @@
 # (插件无修复版本, 虚拟补丁为唯一缓解; 使用该插件正常功能的站点需升级插件或接受此限制)
 {"id":"CVE-2026-89283 wppbm bulk password rewrite","if":["AND",{"cond":"uri","op":"contains","value":"/wp-admin/admin-post.php"},{"cond":"body","op":"contains","value":"option_page=wppbm_general"},{"cond":"body","op":"contains","value":"wppbm_general[add_to_all]=on"}],"action":"BLOCK"}
 
+
+# ===== 2026-12-18 daily-cve nuclei2combo 生成规则 (nuclei 模板来源, 已复核并实测) =====
+# CVE-2017-16651: Roundcube Webmail 时区参数路径写入 -> upload-display 任意文件读取 (MEDIUM: 全局 body 指纹)
+{"id":"CVE-2017-16651 Roundcube timezone LFI","if":["AND",{"cond":"method","op":"eq","value":"POST"},{"cond":"body","op":"re","value":"(?i)(?:/|%2f)(?:etc|proc)(?:/|%2f)(?:passwd|shadow|self(?:/|%2f)environ)"}],"action":"BLOCK"}
+# CVE-2019-1003005: Jenkins Script Security <= 1.50 Groovy AST 注解沙箱绕过, checkScript 提交 @ASTTest/@Grab
+{"id":"CVE-2019-1003005 Jenkins checkScript groovy AST","if":["AND",{"cond":"uri","op":"contains","value":"/descriptorByName/org.jenkinsci.plugins.scriptsecurity.sandbox.groovy.SecureGroovyScript/checkScript"},{"cond":"args","op":"re","value":"(?i)@(?:ASTTest|Grab)\\b"}],"action":"BLOCK"}
+# CVE-2021-24908: Check & Log Email < 1.0.4 d 参数反射型 XSS (HTML 事件属性注入)
+{"id":"CVE-2021-24908 Check & Log Email logs xss","if":["AND",{"cond":"uri","op":"contains","value":"/wp-admin/admin.php"},{"cond":"args","op":"re","value":"(?i)\\bon(?:click|focus|mouseover|mouseout|submit|change|keyup|keydown|keypress|error|load|unload|abort|resize|scroll|select|blur|dblclick|animationstart|animationend|transitionend|pointerover|pointerenter|pointerdown|pointerup|focusin|focusout|toggle|input)\\s*(?:=|%3d)"}],"action":"BLOCK"}
+# CVE-2021-45788: MeterSphere <= 1.15.4 orders.type 时间盲注 sleep()
+{"id":"CVE-2021-45788 MeterSphere orders sqli","if":["AND",{"cond":"method","op":"eq","value":"POST"},{"cond":"uri","op":"contains","value":"/test/case/list/1/10"},{"cond":"body","op":"re","value":"(?i)sleep\\s*(?:\\(|%28)\\s*\\d"}],"action":"BLOCK"}
+# CVE-2022-1547: Check & Log Email < 1.0.6 tab 参数反射型 XSS (HTML 事件属性注入)
+{"id":"CVE-2022-1547 Check & Log Email settings xss","if":["AND",{"cond":"uri","op":"contains","value":"/wp-admin/admin.php"},{"cond":"args","op":"re","value":"(?i)\\bon(?:click|focus|mouseover|mouseout|submit|change|keyup|keydown|keypress|error|load|unload|abort|resize|scroll|select|blur|dblclick|animationstart|animationend|transitionend|pointerover|pointerenter|pointerdown|pointerup|focusin|focusout|toggle|input)\\s*(?:=|%3d)"}],"action":"BLOCK"}
+# CVE-2025-13780: pgAdmin 4 <= 9.10 restore 工具 psql 元命令注入 (上传 SQL 含 \! 命令)
+{"id":"CVE-2025-13780 pgAdmin restore psql meta","if":["AND",{"cond":"method","op":"eq","value":"POST"},{"cond":"uri","op":"contains","value":"/file_manager/filemanager"},{"cond":"body","op":"re","value":"(?i)(?:^|[\\r\\n;])\\s*\\\\!\\s*[a-z]"}],"action":"BLOCK"}
+# CVE-2026-116165: Parse Server 未认证删除 _SCHEMA 类 (DELETE /parse/classes/_SCHEMA/)
+{"id":"CVE-2026-116165 Parse Server _SCHEMA delete","if":["AND",{"cond":"method","op":"eq","value":"DELETE"},{"cond":"uri","op":"contains","value":"/parse"},{"cond":"uri","op":"re","value":"(?i)/_SCHEMA/"}],"action":"BLOCK"}
+# CVE-2026-61689: XWiki REST HQL 注入 (BaseObject/StringProperty 类查询)
+{"id":"CVE-2026-61689 XWiki HQL injection","if":["AND",{"cond":"uri","op":"contains","value":"/rest/wikis/xwiki/query"},{"cond":"args","op":"re","value":"(?i)(?:^|[\\s,+]|%20|%2c)(?:BaseObject|StringProperty)(?:\\s|%20|\\+)+as(?:\\s|%20|\\+)+[a-z_]\\w*"}],"action":"BLOCK"}
+# CVE-2026-77790: RegistrationMagic WP 插件 rm_sortby 时间盲注 SLEEP()
+{"id":"CVE-2026-77790 RegistrationMagic sortby sqli","if":["AND",{"cond":"uri","op":"contains","value":"/wp-admin/admin.php"},{"cond":"args","op":"re","value":"(?i)sleep\\s*(?:\\(|%28)\\s*\\d"}],"action":"BLOCK"}
+
 # ===== 组合规则示例 (默认注释, 取消注释即启用) =====
 # 示例 1: 扫描器 UA 命中且访问 /api/ 前缀 -> 拦截
 # {"id":"scanner-ua-on-api","if":["AND","user_agent",{"cond":"uri","op":"prefix","value":"/api/"}],"action":"BLOCK"}
