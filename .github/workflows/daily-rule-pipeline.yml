@@ -2,7 +2,9 @@
 # 原则: 检测主路径不接 LLM; LLM 仅离线旁路 (无 nuclei 模板的高危 CVE);
 #       PR 是人工审核卡点, 草稿规则必须人工确认后才转入 rule-config/combo.jsonl, 本流水线不直接改检测规则。
 # LLM 凭据: 默认用 GITHUB_TOKEN 调 GitHub Models (需 models: read); 也可配 repo secret LLM_API_KEY
-#           与 repo variable LLM_BASE_URL / LLM_MODEL 覆盖; 无凭据时旁路自动跳过并保留队列。
+#           与 repo variable LLM_BASE_URL / LLM_MODEL / LLM_PROVIDER 覆盖;
+#           LLM_PROVIDER=opencode 时模拟 OpenCode 客户端调 opencode.ai 免费模型 (LLM_MODEL=auto-free 自动选免费模型);
+#           无凭据时旁路自动跳过并保留队列。
 # 时区: UTC 18:00 = 北京时间 02:00
 # 防重: main 无基线 state 且已有未合并的 daily-cve PR 时跳过本轮, 避免重复基线 PR 积累
 name: daily-rule-pipeline
@@ -83,6 +85,7 @@ jobs:
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
           LLM_MODEL: ${{ vars.LLM_MODEL }}
+          LLM_PROVIDER: ${{ vars.LLM_PROVIDER }}
         run: python3 tools/llm2combo.py --state state --poc report/poc --out report/llm --existing rule-config/combo.jsonl --max 8 --max-rules 5
 
       - name: 回归单测

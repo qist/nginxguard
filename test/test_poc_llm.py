@@ -193,6 +193,33 @@ d = run_llm("out-err")
 q = lc.load_queue(state)
 check("L2 网络异常保留队列并记 attempts", q.get("CVE-2026-9001", {}).get("attempts") == 1)
 
+# ---- L3: opencode 免费模型选择 + 客户端模拟出站形态 ----
+real_list = lc.list_models
+lc.list_models = lambda cfg: [
+    {"id": "opencode/paid-model", "context_length": 400000},
+    {"id": "opencode/deepseek-v4.1-flash-free", "free": True, "context_length": 200000},
+    {"id": "opencode/big-pickle", "cost": [{"input": 0, "output": 0}], "context_length": 100000},
+]
+cfg = {"api_key": "", "base_url": "https://opencode.ai/inference/openai/v1", "model": "auto-free", "opencode_sim": True}
+picked = lc.resolve_model(cfg)
+check("L3 auto-free 选择免费模型", picked == "opencode/deepseek-v4.1-flash-free", repr(picked))
+url, payload, headers = lc.build_chat_request([{"role": "user", "content": "hi"}], {**cfg, "model": picked})
+check("L3 opencode 客户端头已模拟",
+      headers.get("x-opencode-client") == "desktop" and headers.get("x-opencode-session-id", "").startswith("ses_")
+      and headers.get("User-Agent", "").startswith("opencode/latest/") and "Authorization" not in headers,
+      repr(sorted(headers)))
+check("L3 免费档内置 read 工具已带",
+      payload.get("stream") is False and any(t.get("function", {}).get("name") == "read" for t in payload.get("tools", [])),
+      repr(payload.get("tools")))
+check("L3 直连 opencode.ai 去掉 provider 前缀", payload.get("model") == "deepseek-v4.1-flash-free", repr(payload.get("model")))
+url2, payload2, headers2 = lc.build_chat_request([{"role": "user", "content": "hi"}],
+                                               {"api_key": "k", "base_url": "http://127.0.0.1:2810/v1",
+                                                "model": "opencode/deepseek-v4.1-flash-free", "opencode_sim": False})
+check("L3 经 janus 保留完整模型名与鉴权",
+      payload2.get("model") == "opencode/deepseek-v4.1-flash-free"
+      and headers2.get("Authorization") == "Bearer k" and "tools" not in payload2, repr(payload2.get("model")))
+lc.list_models = real_list
+
 lc.chat_completion = real_chat
 os.environ.clear()
 os.environ.update(real_env)

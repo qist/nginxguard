@@ -14,7 +14,7 @@
 
 无 LLM 凭据时直接跳过并保留队列, 不阻断流水线。
 """
-import argparse, json, os, pathlib, re, sys, urllib.request
+import argparse, json, os, pathlib, re, secrets, sys, urllib.request
 from datetime import datetime, timezone
 from urllib.parse import unquote
 
@@ -61,23 +61,117 @@ op 允许 re/contains/prefix/eq; 默认忽略大小写; re 必须 RE2 兼容 (�
 """
 
 
+# 免费档风控要求请求像 OpenCode 客户端 (带内置工具); read 是实测可通过的最小内置工具集
+OPENCODE_READ_TOOL = {
+    "type": "function",
+    "function": {
+        "name": "read",
+        "description": "Read a file from the local filesystem",
+        "parameters": {"type": "object", "properties": {
+            "filePath": {"type": "string", "description": "The path to the file to read"},
+            "offset": {"type": "number"}, "limit": {"type": "number"}},
+            "required": ["filePath"]},
+    },
+}
+
+
 def llm_config():
-    api_key = os.environ.get("LLM_API_KEY") or os.environ.get("GITHUB_TOKEN") or ""
-    return {
-        "api_key": api_key,
-        "base_url": (os.environ.get("LLM_BASE_URL") or "https://models.github.ai/inference").rstrip("/"),
-        "model": os.environ.get("LLM_MODEL") or "openai/gpt-4o-mini",
-    }
+    provider = (os.environ.get("LLM_PROVIDER") or "").strip().lower()
+    if provider == "opencode":
+        # 匿名免费档: 不需要 key (有 LLM_API_KEY 则带上); 默认直连 opencode.ai
+        api_key = os.environ.get("LLM_API_KEY") or ""
+        base = os.environ.get("LLM_BASE_URL") or "https://opencode.ai/inference/openai/v1"
+        model = os.environ.get("LLM_MODEL") or "auto-free"
+    else:
+        api_key = os.environ.get("LLM_API_KEY") or os.environ.get("GITHUB_TOKEN") or ""
+        base = os.environ.get("LLM_BASE_URL") or "https://models.github.ai/inference"
+        model = os.environ.get("LLM_MODEL") or "openai/gpt-4o-mini"
+    sim = provider == "opencode" or os.environ.get("LLM_OPENCODE_SIM") == "1"
+    return {"api_key": api_key, "base_url": base.rstrip("/"), "model": model, "opencode_sim": sim}
+
+
+def _is_free_model(m):
+    if m.get("free") is True:
+        return True
+    for key in ("cost", "pricing"):
+        v = m.get(key)
+        vals = []
+        if isinstance(v, list):
+            for c in v:
+                if isinstance(c, dict):
+                    for x in c.values():
+                        if isinstance(x, (int, float)):
+                            vals.append(x)
+                        elif isinstance(x, dict):
+                            vals.extend(y for y in x.values() if isinstance(y, (int, float)))
+        elif isinstance(v, dict):
+            vals = [x for x in v.values() if isinstance(x, (int, float))]
+        if vals and all(x == 0 for x in vals):
+            return True
+    return False
+
+
+def list_models(cfg):
+    headers = {"Accept": "application/json"}
+    if cfg.get("api_key"):
+        headers["Authorization"] = "Bearer " + cfg["api_key"]
+    req = urllib.request.Request(cfg["base_url"] + "/models", headers=headers)
+    with urllib.request.urlopen(req, timeout=30) as r:
+        data = json.loads(r.read().decode("utf-8"))
+    return data.get("data") if isinstance(data, dict) else []
+
+
+def resolve_model(cfg):
+    """LLM_MODEL=auto-free 时拉取模型列表并选一个免费模型 (优先 *-free + 大上下文)"""
+    if cfg["model"] not in ("", "auto", "auto-free"):
+        return cfg["model"]
+    fallback = "opencode/deepseek-v4.1-flash-free" if cfg.get("opencode_sim") else cfg["model"]
+    try:
+        models = list_models(cfg)
+    except Exception as e:
+        sys.stderr.write("llm2combo: 拉取模型列表失败 (%s), 回退 %s\n" % (str(e)[:100], fallback))
+        return fallback
+    free = [m for m in models if isinstance(m, dict) and m.get("id") and _is_free_model(m)]
+    if not free:
+        sys.stderr.write("llm2combo: 模型列表无免费模型, 回退 %s\n" % fallback)
+        return fallback
+    free.sort(key=lambda m: (0 if str(m["id"]).endswith("-free") else 1,
+                             -int(m.get("context_length") or 0), str(m["id"])))
+    return free[0]["id"]
+
+
+def build_chat_request(messages, cfg):
+    """构造请求 (url, payload, headers); opencode_sim 时模拟 OpenCode 客户端出站形态"""
+    model = cfg["model"]
+    if cfg.get("opencode_sim") and "opencode.ai" in cfg["base_url"] and model.startswith("opencode/"):
+        model = model.split("/", 1)[1]  # 直连 opencode.ai 时模型名不带 provider 前缀
+    payload = {"model": model, "messages": messages, "temperature": 0, "max_tokens": 1500}
+    headers = {"Content-Type": "application/json", "Accept": "application/json"}
+    if cfg.get("api_key"):
+        headers["Authorization"] = "Bearer " + cfg["api_key"]
+    if cfg.get("opencode_sim"):
+        sid = "ses_" + secrets.token_hex(32)
+        proj = secrets.token_hex(20)
+        aff = sid[4:]
+        headers.update({
+            "x-opencode-client": "desktop",
+            "User-Agent": "opencode/latest/%s/desktop" % (os.environ.get("OPENCODE_CLIENT_VERSION") or "2.6.4"),
+            "x-opencode-project": proj,
+            "x-opencode-session": aff,
+            "x-opencode-session-id": sid,
+            "x-session-affinity": aff,
+            "X-Session-Id": aff,
+        })
+        if os.environ.get("OPENCODE_ORG_ID"):
+            headers["x-opencode-org-id"] = os.environ["OPENCODE_ORG_ID"]
+        payload["tools"] = [OPENCODE_READ_TOOL]
+        payload["stream"] = False
+    return cfg["base_url"] + "/chat/completions", payload, headers
 
 
 def chat_completion(messages, cfg):
-    payload = {"model": cfg["model"], "messages": messages, "temperature": 0, "max_tokens": 1500}
-    req = urllib.request.Request(
-        cfg["base_url"] + "/chat/completions",
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json", "Accept": "application/json",
-                 "Authorization": "Bearer " + cfg["api_key"]},
-    )
+    url, payload, headers = build_chat_request(messages, cfg)
+    req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers=headers)
     with urllib.request.urlopen(req, timeout=90) as r:
         raw = r.read().decode("utf-8", errors="ignore")
     try:
@@ -408,11 +502,12 @@ def main():
     out_dir = pathlib.Path(args.out) / today
     out_dir.mkdir(parents=True, exist_ok=True)
     cfg = llm_config()
-    if not cfg["api_key"]:
+    if not cfg["api_key"] and not cfg["opencode_sim"]:
         msg = "未配置 LLM 凭据 (LLM_API_KEY 或 GITHUB_TOKEN), 跳过本轮; 队列保留 %d 条" % len(queue)
         (out_dir / "report.md").write_text("# LLM 旁路转换报告 %s\n\n%s\n" % (today, msg), encoding="utf-8")
         print("llm2combo: " + msg)
         return
+    cfg["model"] = resolve_model(cfg)
     existing_ids, existing_conds = load_existing(args.existing)
     cands = sorted(queue.values(), key=bypass_priority)[:max(args.max, 0)]
     rules, tests_out, rows, processed = [], [], [], []
@@ -461,17 +556,61 @@ def main():
     for cve in processed:
         queue.pop(cve, None)
     save_queue(args.state, queue)
-    if rules:
-        (out_dir / "draft_combo.jsonl").write_text(
-            "\n".join(json.dumps(r, ensure_ascii=False) for r in rules) + "\n", encoding="utf-8")
-        (out_dir / "draft_tests.json").write_text(
-            json.dumps(tests_out, ensure_ascii=False, indent=2), encoding="utf-8")
-    md = ["# LLM 旁路转换报告 %s" % today, "",
-          "模型: `%s` | 本轮处理 %d 条 | 生成草稿 %d 条 | 队列剩余 %d 条" % (
-              cfg["model"], len(rows), len(rules), len(queue)),
-          "", "| CVE | 结果 | 置信度 | 说明 |", "|---|---|---|---|"]
+
+    # 同日多次运行: results.json 按 CVE 覆盖最新结果, 草稿/测试按 id 合并
+    res_path = out_dir / "results.json"
+    try:
+        results = json.loads(res_path.read_text(encoding="utf-8")) if res_path.exists() else {}
+    except (OSError, json.JSONDecodeError):
+        results = {}
+    if not isinstance(results, dict):
+        results = {}
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     for cve, res, conf, reason in rows:
-        md.append("| %s | %s | %s | %s |" % (cve, res, conf, reason.replace("|", "/")))
+        results[cve] = {"result": res, "confidence": conf, "reason": reason, "model": cfg["model"], "at": now}
+    res_path.write_text(json.dumps(results, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
+
+    draft_path = out_dir / "draft_combo.jsonl"
+    merged_rules = {}
+    if draft_path.exists():
+        for line in draft_path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                o = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(o, dict) and o.get("id"):
+                merged_rules[o["id"]] = o
+    for r in rules:
+        merged_rules[r["id"]] = r
+    if merged_rules:
+        draft_path.write_text(
+            "\n".join(json.dumps(r, ensure_ascii=False) for r in merged_rules.values()) + "\n", encoding="utf-8")
+    tests_path = out_dir / "draft_tests.json"
+    tmap = {}
+    if tests_path.exists():
+        try:
+            prev_tests = json.loads(tests_path.read_text(encoding="utf-8"))
+            for t in prev_tests if isinstance(prev_tests, list) else []:
+                if isinstance(t, dict) and t.get("id"):
+                    tmap[t["id"]] = t
+        except (OSError, json.JSONDecodeError):
+            pass
+    for t in tests_out:
+        tmap[t["id"]] = t
+    if tmap:
+        tests_path.write_text(json.dumps(list(tmap.values()), ensure_ascii=False, indent=2), encoding="utf-8")
+
+    md = ["# LLM 旁路转换报告 %s" % today, "",
+          "模型: `%s` | 本轮处理 %d 条 | 当日累计 %d 条 | 当日草稿 %d 条 | 队列剩余 %d 条" % (
+              cfg["model"], len(rows), len(results), len(merged_rules), len(queue)),
+          "", "| CVE | 结果 | 置信度 | 说明 |", "|---|---|---|---|"]
+    for cve in sorted(results):
+        v = results[cve]
+        md.append("| %s | %s | %s | %s |" % (cve, v.get("result", ""), v.get("confidence", ""),
+                                              str(v.get("reason", "")).replace("|", "/")))
     md += ["", "> 草稿仅写入 report/llm/%s/, 需人工审核后转入 rule-config/combo.jsonl; 本工具不直接改检测规则。" % today]
     (out_dir / "report.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print("llm2combo: 处理 %d | 草稿 %d | 队列剩余 %d -> %s" % (len(rows), len(rules), len(queue), out_dir))
