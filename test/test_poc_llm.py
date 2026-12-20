@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""PoC/LLM 旁路 (P2) 回归测试: 队列入队 / PoC 采集 / LLM 输出校验与端到端 (mock 上游, 无网络)
+
+用法: python3 test/test_poc_llm.py  (退出码非 0 = 存在失败)
+"""
+import copy, io, json, os, pathlib, sys, tempfile
+from contextlib import redirect_stdout
+from datetime import datetime, timezone
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import cve_collect as cc  # noqa: E402
+import poc_collect as pc  # noqa: E402
+import llm2combo as lc  # noqa: E402
+
+passed = failed = 0
+
+
+def check(name, cond, detail=""):
+    global passed, failed
+    if cond:
+        print("PASS", name)
+        passed += 1
+    else:
+        print("FAIL", name, detail)
+        failed += 1
+
+
+# ---- Q1: 无模板新 CVE 入队 (KEV 优先 + NVD 合并), 有模板不入队 ----
+st = {"bootstrap": False, "queue": {}}
+kev_new = [{"cve": "CVE-2026-9001", "vendor": "Acme", "product": "App", "name": "rce",
+            "date": "2026-12-20", "desc": "kev desc"}]
+nvd_new = [
+    {"cve": "CVE-2026-9001", "sev": "CRITICAL", "score": 9.8, "published": "2026-12-19",
+     "desc": "long nvd desc", "refs": ["https://example.com/a"]},
+    {"cve": "CVE-2026-9002", "sev": "HIGH", "score": 7.5, "published": "2026-12-19",
+     "desc": "nvd desc 2", "refs": []},
+    {"cve": "CVE-2026-9003", "sev": "CRITICAL", "score": 9.9, "published": "2026-12-19",
+     "desc": "has template", "refs": []},
+]
+added = cc.enqueue_bypass(st, kev_new, nvd_new, {"CVE-2026-9003": ["http/cves/2026/x.yaml"]}, "2026-12-20")
+check("Q1 仅无模板 CVE 入队", sorted(added) == ["CVE-2026-9001", "CVE-2026-9002"], repr(sorted(added)))
+c1 = st["queue"]["CVE-2026-9001"]
+check("Q1 KEV+NVD 元数据合并",
+      c1["kev"] is True and c1["severity"] == "CRITICAL" and c1["desc"] == "long nvd desc"
+      and c1["vendor"] == "Acme" and c1["refs"] == ["https://example.com/a"], repr(c1))
+check("Q1 优先级排序 KEV 优先",
+      cc.bypass_priority(c1) < cc.bypass_priority(st["queue"]["CVE-2026-9002"]))
+check("Q1 bootstrap 不入队",
+      cc.enqueue_bypass({"bootstrap": True, "queue": {}}, kev_new, nvd_new, {}, "2026-12-20") == {})
+st2 = {"bootstrap": False, "queue": {"CVE-2025-0001": {"cve": "CVE-2025-0001", "added": "2026-01-01"}}}
+cc.enqueue_bypass(st2, [], [], {}, "2026-12-20")
+check("Q1 过期队列清理", "CVE-2025-0001" not in st2["queue"])
+
+# ---- P1: 公网 URL 校验 ----
+check("P1 拒绝私网/回环/非 http",
+      not pc.is_public_url("http://127.0.0.1/x") and not pc.is_public_url("http://10.0.0.1/x")
+      and not pc.is_public_url("http://localhost/x") and not pc.is_public_url("file:///etc/passwd"))
+check("P1 允许公网", pc.is_public_url("https://raw.githubusercontent.com/trickest/cve/main/2026/CVE-2026-9001.md"))
+
+# ---- P2: 多源采集 + 总片段预算 ----
+CALLS = []
+
+
+def fake_get(url, timeout=10, max_bytes=200000, headers=None):
+    CALLS.append(url)
+    if "trickest/cve" in url:
+        return 200, "# CVE-2026-9001\nPoC: curl -X POST /api/run -d 'cmd=id' exploit details here " * 5
+    if "PoC-in-GitHub" in url:
+        return 200, json.dumps([{"repo": "https://github.com/x/poc", "description": "exploit for CVE-2026-9001"}])
+    if "api.github.com/search/code" in url:
+        return 200, json.dumps({"items": [{"html_url": "https://github.com/a/b/blob/main/poc.py",
+                                           "text_matches": [{"fragment": "requests.post('/api/run', data={'cmd':'id'})"}]}]})
+    if "example.com" in url:
+        return 200, "<html><body><h1>Advisory</h1><p>The exploit sends POST /api/run with cmd=id payload.</p></body></html>"
+    return None
+
+
+real_get = pc.http_get
+pc.http_get = fake_get
+ev = pc.collect_for_cve({"cve": "CVE-2026-9001", "refs": ["https://example.com/advisory", "http://127.0.0.1/secret"]},
+                        token="t")
+types = [s["type"] for s in ev["sources"]]
+check("P2 聚合多源证据",
+      "trickest-cve" in types and "nomi-poc" in types and "github-code" in types and "reference" in types,
+      repr(types))
+check("P2 不请求私网引用", all("127.0.0.1" not in u for u in CALLS))
+check("P2 片段总预算受限", sum(len(s["snippet"]) for s in ev["sources"]) <= pc.TOTAL_SNIPPET_MAX)
+pc.http_get = real_get
+
+# ---- L1: 规则校验 ----
+GOOD = {
+    "decision": "RULE", "confidence": "HIGH", "reason": "端点 + 指纹",
+    "evidence": ["POST /api/run cmd=id"],
+    "rule": {"id": "CVE-2026-9001 (llm draft)", "if": ["AND",
+                                                         {"cond": "method", "op": "eq", "value": "POST"},
+                                                         {"cond": "uri", "op": "contains", "value": "/api/run"},
+                                                         {"cond": "body", "op": "re",
+                                                          "value": "(?i)cmd=(?:id|whoami|cat)"}], "action": "BLOCK"},
+    "tests": {
+        "attack": {"method": "POST", "url": "/api/run", "body": "cmd=id"},
+        "normal": {"method": "POST", "url": "/api/run", "body": "cmd=hello"}},
+}
+err, rule, tests = lc.validate_rule_obj(GOOD, "CVE-2026-9001", set(), set())
+check("L1 合法规则通过校验",
+      err is None and rule["id"] == "CVE-2026-9001 (llm draft)" and rule["action"] == "BLOCK", repr(err))
+
+
+def bad(mut):
+    o = copy.deepcopy(GOOD)
+    mut(o)
+    return o
+
+
+for name, mut in [
+    ("lookbehind 拒绝", lambda o: o["rule"]["if"][3].update({"value": "(?i)(?<=a)cmd=id"})),
+    ("泛化 uri 拒绝", lambda o: o["rule"]["if"][1].update({"value": "/"})),
+    ("attack 不命中拒绝", lambda o: o["tests"]["attack"].update({"body": "cmd=hello"})),
+    ("normal 误命中拒绝", lambda o: o["tests"]["normal"].update({"body": "cmd=cat /etc/passwd"})),
+    ("L1 检测器叶子拒绝", lambda o: o["rule"]["if"].append("post")),
+    ("未知 cond 拒绝", lambda o: o["rule"]["if"][1].update({"cond": "ip"})),
+    ("action 非 BLOCK 拒绝", lambda o: o["rule"].update({"action": "LOG"})),
+    ("缺少 evidence 拒绝", lambda o: o.pop("evidence")),
+    ("LOW 置信度拒绝", lambda o: o.update({"confidence": "LOW"})),
+]:
+    e, r, t = lc.validate_rule_obj(bad(mut), "CVE-2026-9001", set(), set())
+    check("L1 " + name, e is not None and r is None, repr(e))
+
+e, r, t = lc.validate_rule_obj(GOOD, "CVE-2026-9001", {"CVE-2026-9001 (llm draft)"}, set())
+check("L1 id 重复拒绝", e is not None)
+norm = json.dumps(GOOD["rule"]["if"], sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+e, r, t = lc.validate_rule_obj(GOOD, "CVE-2026-9001", set(), {norm})
+check("L1 条件重复拒绝", e is not None)
+
+# ---- L2: 端到端 (mock LLM): RULE / SKIP / 无凭据 / 网络异常重试 ----
+tmp = pathlib.Path(tempfile.mkdtemp())
+state, poc = tmp / "state", tmp / "poc"
+state.mkdir()
+poc.mkdir()
+cand = {"cve": "CVE-2026-9001", "sources": ["nvd"], "kev": False, "severity": "HIGH", "cvss": 7.5,
+        "published": "2026-12-19", "vendor": "", "product": "", "name": "rce", "desc": "test",
+        "refs": [], "added": "2026-12-20"}
+(poc / "CVE-2026-9001.json").write_text(json.dumps({
+    "cve": "CVE-2026-9001", "sources": [{"type": "reference", "url": "https://x", "snippet": "POST /api/run cmd=id"}]}))
+existing = tmp / "combo.jsonl"
+existing.write_text("")
+real_chat = lc.chat_completion
+real_env = dict(os.environ)
+os.environ["LLM_API_KEY"] = "test-key"
+os.environ["LLM_MODEL"] = "mock-model"
+
+
+def run_llm(out_name):
+    out = tmp / out_name
+    sys.argv = ["llm2combo.py", "--state", str(state), "--poc", str(poc), "--out", str(out),
+                "--existing", str(existing)]
+    with redirect_stdout(io.StringIO()):
+        lc.main()
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    return out / today
+
+
+lc.save_queue(state, {"CVE-2026-9001": cand})
+lc.chat_completion = lambda messages, cfg: json.dumps(GOOD)
+d = run_llm("out-rule")
+draft = d / "draft_combo.jsonl"
+check("L2 RULE 写出草稿",
+      draft.exists() and json.loads(draft.read_text().strip())["id"] == "CVE-2026-9001 (llm draft)")
+check("L2 RULE 移出队列", lc.load_queue(state) == {})
+check("L2 报告生成", (d / "report.md").exists() and "RULE" in (d / "report.md").read_text())
+
+lc.save_queue(state, {"CVE-2026-9001": cand})
+lc.chat_completion = lambda messages, cfg: json.dumps({"decision": "SKIP", "confidence": "HIGH", "reason": "响应侧漏洞"})
+d = run_llm("out-skip")
+check("L2 SKIP 移出队列且不写草稿",
+      lc.load_queue(state) == {} and not (d / "draft_combo.jsonl").exists() and "SKIP" in (d / "report.md").read_text())
+
+lc.save_queue(state, {"CVE-2026-9001": cand})
+os.environ.pop("LLM_API_KEY")
+os.environ.pop("GITHUB_TOKEN", None)
+d = run_llm("out-nokey")
+check("L2 无凭据保留队列", "CVE-2026-9001" in lc.load_queue(state))
+
+os.environ["LLM_API_KEY"] = "test-key"
+
+
+def boom(messages, cfg):
+    raise RuntimeError("timeout")
+
+
+lc.chat_completion = boom
+d = run_llm("out-err")
+q = lc.load_queue(state)
+check("L2 网络异常保留队列并记 attempts", q.get("CVE-2026-9001", {}).get("attempts") == 1)
+
+lc.chat_completion = real_chat
+os.environ.clear()
+os.environ.update(real_env)
+print("----")
+print("pass=%d fail=%d" % (passed, failed))
+sys.exit(1 if failed else 0)

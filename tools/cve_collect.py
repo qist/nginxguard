@@ -26,6 +26,8 @@ NVD_URL = "https://services.nvd.nist.gov/rest/json/cves/2.0"
 CVE_RX = re.compile(r"(?i)cve-\d{4}-\d{4,7}")
 HDRS = {"User-Agent": "nginxguard-cve-collector/1.0 (rule-pipeline)"}
 MAX_NEW_TPL = 200  # 单日转换模板上限, 超出截断防巨型 PR
+MAX_BYPASS_QUEUE = 100  # PoC/LLM 旁路待分析队列上限
+BYPASS_TTL_DAYS = 30    # 队列条目最长保留天数
 
 
 def http_json(url, timeout=60):
@@ -51,6 +53,18 @@ def load_state(state_dir: pathlib.Path):
 
     kev = rj("kev_cves.json", [])
     nvd = rj("nvd_cves.json", {})
+    # 旁路队列独立自愈: 损坏只重置队列, 不影响基线判定
+    queue = {}
+    qp = state_dir / "bypass_queue.json"
+    if qp.exists():
+        try:
+            q = json.loads(qp.read_text(encoding="utf-8"))
+            if isinstance(q, dict):
+                queue = q
+            else:
+                sys.stderr.write("state/bypass_queue.json 结构异常, 重置为空\n")
+        except (json.JSONDecodeError, OSError) as e:
+            sys.stderr.write("state/bypass_queue.json 损坏 (%s), 重置为空\n" % e)
     return {
         # 任一 state 损坏 → 整体降级 bootstrap: 基线重建幂等, 自愈安全且避免增量误倾倒
         "bootstrap": (not seen_p.exists()) or bool(corrupted),
@@ -58,6 +72,7 @@ def load_state(state_dir: pathlib.Path):
                         if seen_p.exists() else set()),
         "kev": set(kev),
         "nvd": dict(nvd),  # {cve: 首见日期}
+        "queue": queue,    # 无 nuclei 模板待 PoC/LLM 旁路分析的 CVE
     }
 
 
@@ -69,6 +84,9 @@ def save_state(state_dir: pathlib.Path, st):
         json.dumps(sorted(st["kev"]), separators=(",", ":")), encoding="utf-8")
     (state_dir / "nvd_cves.json").write_text(
         json.dumps(dict(sorted(st["nvd"].items())), separators=(",", ":"), sort_keys=True), encoding="utf-8")
+    (state_dir / "bypass_queue.json").write_text(
+        json.dumps(dict(sorted(st.get("queue", {}).items())), ensure_ascii=False,
+                   separators=(",", ":"), sort_keys=True), encoding="utf-8")
 
 
 def scan_nuclei(repo_root: pathlib.Path):
@@ -107,6 +125,7 @@ def fetch_kev(st):
                 "product": v.get("product") or "",
                 "name": (v.get("vulnerabilityName") or "")[:70],
                 "date": v.get("dateAdded") or "",
+                "desc": (v.get("shortDescription") or "")[:2000],
             })
     return new, len(vulns)
 
@@ -131,8 +150,11 @@ def _parse_nvd_items(vulns, sev):
             if arr:
                 score = arr[0].get("cvssData", {}).get("baseScore", "")
                 break
+        refs = [r.get("url") for r in (c.get("references") or [])
+                if isinstance(r, dict) and str(r.get("url", "")).startswith("http")][:8]
         out.append({"cve": cid, "sev": sev, "score": score,
-                    "published": (c.get("published") or "")[:10], "desc": desc[:100]})
+                    "published": (c.get("published") or "")[:10],
+                    "desc": desc[:2000], "refs": refs})
     return out
 
 
@@ -183,6 +205,59 @@ def tpl_col(cve, cve_map):
     if hits:
         return "`%s`" % hits[0] + (" 等 %d 个" % len(hits) if len(hits) > 1 else "")
     return "无 → 待 PoC/LLM"
+
+
+SEV_RANK = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3}
+
+
+def bypass_priority(cand):
+    """旁路处理优先级: KEV 优先, 其次 CRITICAL > HIGH, 同分高 CVSS 优先"""
+    try:
+        score = float(cand.get("cvss") or 0)
+    except (TypeError, ValueError):
+        score = 0.0
+    return (0 if cand.get("kev") else 1, SEV_RANK.get(cand.get("severity") or "", 9),
+            -score, cand.get("cve", ""))
+
+
+def enqueue_bypass(st, kev_new, nvd_new, cve_map, today):
+    """无 nuclei 模板的新增高危 CVE 入旁路队列 (供 poc_collect / llm2combo 消费)"""
+    if st["bootstrap"]:
+        return {}
+    kev_by = {k["cve"]: k for k in kev_new}
+    nvd_by = {i["cve"]: i for i in nvd_new}
+    added = {}
+    for cve in sorted(set(kev_by) | set(nvd_by)):
+        if cve_map.get(cve):
+            continue
+        k, n = kev_by.get(cve), nvd_by.get(cve)
+        desc = (n or {}).get("desc") or (k or {}).get("desc") or ""
+        added[cve] = {
+            "cve": cve,
+            "sources": [s for s, v in (("kev", k), ("nvd", n)) if v],
+            "kev": bool(k),
+            "severity": (n or {}).get("sev") or ("HIGH" if k else ""),
+            "cvss": (n or {}).get("score", ""),
+            "published": (n or {}).get("published", ""),
+            "vendor": (k or {}).get("vendor", ""),
+            "product": (k or {}).get("product", ""),
+            "name": (k or {}).get("name", ""),
+            "desc": desc[:2000],
+            "refs": (n or {}).get("refs") or [],
+            "added": today,
+        }
+    queue = st.setdefault("queue", {})
+    # 已有 nuclei 模板的条目不再走旁路 (模板来源更权威)
+    queue = {c: v for c, v in queue.items() if not cve_map.get(c)}
+    queue.update(added)
+    # 过期清理 + 超上限按优先级保留 (待办队列, 已处理条目由 llm2combo 移除)
+    cutoff = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=BYPASS_TTL_DAYS)).strftime("%Y-%m-%d")
+    queue = {c: v for c, v in queue.items() if (v.get("added") or today) >= cutoff}
+    if len(queue) > MAX_BYPASS_QUEUE:
+        keep = sorted(queue.values(), key=bypass_priority)[:MAX_BYPASS_QUEUE]
+        queue = {c["cve"]: c for c in keep}
+    st["queue"] = queue
+    return added
 
 
 def main():
@@ -273,15 +348,18 @@ def main():
                 i["cve"], i["cve"], i["sev"], i["score"], i["published"], tpl_col(i["cve"], cve_map), dup))
         rep += [""]
 
+    # ---- 4) 无 nuclei 模板高危 CVE 入 PoC/LLM 旁路队列 ----
+    bypass_new = enqueue_bypass(st, kev_new, nvd_new, cve_map, today)
+
     # ---- 行动项汇总 ----
     if not st["bootstrap"]:
         rep += ["## 行动项汇总", ""]
         if new_tpls:
             rep.append("- [ ] 审核 `report/draft/` 转换草稿, 人工确认后转入 `rule-config/combo.jsonl`")
-        no_tpl = sorted({k["cve"] for k in kev_new if not cve_map.get(k["cve"])} |
-                        {i["cve"] for i in nvd_new if not cve_map.get(i["cve"])})
+        no_tpl = sorted(bypass_new)
         if no_tpl:
-            rep.append("- [ ] 无 nuclei 模板的高危 CVE, 待人工/PoC/LLM 旁路分析: %s" % ", ".join(no_tpl[:20]))
+            rep.append("- [ ] 无 nuclei 模板的高危 CVE, 待人工/PoC/LLM 旁路分析: %s%s (已入队 %d 条, 旁路产物见 `report/poc/` 与 `report/llm/`)" % (
+                ", ".join(no_tpl[:20]), " 等" if len(no_tpl) > 20 else "", len(st["queue"])))
         if not new_tpls and not no_tpl:
             rep.append("- 无 (静默日)")
         rep += ["", "> LLM 旁路与规则入库均需人工审核, 本流水线只产出草稿与报告, 不直接改检测规则。"]
@@ -290,8 +368,9 @@ def main():
     (out_dir / ("daily_%s.md" % today)).write_text(text, encoding="utf-8")
     (out_dir / "daily_report.md").write_text(text, encoding="utf-8")
     save_state(state_dir, st)
-    print("cve_collect 完成: 模式=%s | 新增 diff %d | 转换清单 %d | KEV 新增 %d | NVD 新增高危 %d" % (
-        "bootstrap" if st["bootstrap"] else "incremental", len(all_new), len(new_tpls), len(kev_new), len(nvd_new)))
+    print("cve_collect 完成: 模式=%s | 新增 diff %d | 转换清单 %d | KEV 新增 %d | NVD 新增高危 %d | 旁路入队 %d (待办 %d)" % (
+        "bootstrap" if st["bootstrap"] else "incremental", len(all_new), len(new_tpls), len(kev_new),
+        len(nvd_new), len(bypass_new), len(st["queue"])))
 
 
 if __name__ == "__main__":
