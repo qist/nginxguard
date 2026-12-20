@@ -1,0 +1,1 @@
+/tmp/nuclei-templates/http/cves/2026/CVE-2026-22765.yaml

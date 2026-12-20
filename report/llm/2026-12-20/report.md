@@ -1,6 +1,6 @@
 # LLM 旁路转换报告 2026-12-20
 
-模型: `opencode/deepseek-v4.1-flash-free` | 本轮处理 21 条 | 当日累计 24 条 | 当日草稿 2 条 | 队列剩余 0 条
+模型: `openai/gpt-4o-mini` | 本轮处理 8 条 | 当日累计 32 条 | 当日草稿 2 条 | 队列剩余 14 条
 
 | CVE | 结果 | 置信度 | 说明 |
 |---|---|---|---|
@@ -24,6 +24,22 @@
 | CVE-2025-13836 | SKIP | HIGH | 该 CVE 属于客户端侧缺陷：当 Python http.client 读取 HTTP 响应且未指定读取量时，它默认按 Content-Length 读取。恶意的服务器通过返回极大的 Content-Length，就能让客户端把大量数据读入内存，从而造成 OOM 或 DoS。攻击者位于服务端（恶意服务器），受害方是发起请求的客户端；整个触发过程发生在响应侧，与请求的 URI、args、body、h |
 | CVE-2025-13845 | SKIP | HIGH | CVE-2025-13845 描述的是终端用户将恶意 SSD 项目文件导入 Rapsody 桌面软件时触发的 CWE-416 Use-After-Free UAF，并可能导致远程代码执行。整个利用过程发生在本地文件导入这一客户端环节，没有提供任何 HTTP 请求侧特征，也没有 PoC 片段可用。因此，材料不足以构造锚定具体端点的请求侧规则；按照约束，必须输出 SKIP。 |
 | CVE-2025-13872 | SKIP | HIGH | 材料仅说明漏洞位于 survey-import 功能，且可通过构造导入请求触发盲 SSRF；未提供具体端点路径、请求参数名、导入格式或可用于识别的请求侧 payload 指纹。参考的 changelog 片段也未包含 SSRF 修复细节，因此不足以构造满足端点锚定要求的规则。 |
+| CVE-2026-102575 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
+| CVE-2026-107374 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
+| CVE-2026-108370 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
+| CVE-2026-118130 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
+| CVE-2026-125930 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
+| CVE-2026-125931 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
+| CVE-2026-127465 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
+| CVE-2026-127586 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
 | CVE-2026-137830 | SKIP | HIGH | 材料仅说明固件更新接口无需认证，未给出任何具体端点路径、请求方法、参数名或 payload 指纹（PoC 片段只有影响描述和版本范围）。因此无法锚定具体端点或高特异特征，按规则必须输出 SKIP，不能猜测 URI 或请求体格式。 |
 | CVE-2026-143944 | SKIP | HIGH | The provided advisory describes a firmware authenticity flaw and its impact, but gives no HTTP request-side details: no firmware update endpoint, upload protocol, parameter names, or payload fingerpri |
 | CVE-2026-145708 | SKIP | HIGH | 材料仅有 Microsoft QUIC 越界写导致拒绝服务的笼统描述，未采集到 PoC/证据片段，无法确定具体端点、参数或高特异 payload 指纹；QUIC 属传输层协议，请求侧特征也无从锚定，按规则要求不得猜测。 |

@@ -139,6 +139,62 @@
   "reason": "材料仅说明漏洞位于 survey-import 功能，且可通过构造导入请求触发盲 SSRF；未提供具体端点路径、请求参数名、导入格式或可用于识别的请求侧 payload 指纹。参考的 changelog 片段也未包含 SSRF 修复细节，因此不足以构造满足端点锚定要求的规则。",
   "result": "SKIP"
  },
+ "CVE-2026-102575": {
+  "at": "2026-12-20T20:50:36Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
+ "CVE-2026-107374": {
+  "at": "2026-12-20T20:50:36Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
+ "CVE-2026-108370": {
+  "at": "2026-12-20T20:50:36Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
+ "CVE-2026-118130": {
+  "at": "2026-12-20T20:50:36Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
+ "CVE-2026-125930": {
+  "at": "2026-12-20T20:50:36Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
+ "CVE-2026-125931": {
+  "at": "2026-12-20T20:50:36Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
+ "CVE-2026-127465": {
+  "at": "2026-12-20T20:50:36Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
+ "CVE-2026-127586": {
+  "at": "2026-12-20T20:50:36Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
  "CVE-2026-137830": {
   "at": "2026-12-20T02:01:24Z",
   "confidence": "HIGH",
