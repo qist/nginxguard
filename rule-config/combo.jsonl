@@ -85,8 +85,8 @@
 
 
 # ===== 2026-12-18 daily-cve nuclei2combo 生成规则 (nuclei 模板来源, 已复核并实测) =====
-# CVE-2017-16651: Roundcube Webmail 时区参数路径写入 -> upload-display 任意文件读取 (MEDIUM: 全局 body 指纹)
-{"id":"CVE-2017-16651 Roundcube timezone LFI","if":["AND",{"cond":"method","op":"eq","value":"POST"},{"cond":"body","op":"re","value":"(?i)(?:/|%2f)(?:etc|proc)(?:/|%2f)(?:passwd|shadow|self(?:/|%2f)environ)"}],"action":"BLOCK"}
+# CVE-2017-16651: Roundcube Webmail 时区参数路径写入 -> upload-display 任意文件读取 (收紧锚定: args=_task=login + body 含 _timezone, 避免全局 body 指纹误伤普通后台 POST)
+{"id":"CVE-2017-16651 Roundcube timezone LFI","if":["AND",{"cond":"method","op":"eq","value":"POST"},{"cond":"args","op":"contains","value":"_task=login"},{"cond":"body","op":"contains","value":"_timezone"},{"cond":"body","op":"re","value":"(?i)(?:/|%2f)(?:etc|proc)(?:/|%2f)(?:passwd|shadow|self(?:/|%2f)environ)"}],"action":"BLOCK"}
 # CVE-2019-1003005: Jenkins Script Security <= 1.50 Groovy AST 注解沙箱绕过, checkScript 提交 @ASTTest/@Grab
 {"id":"CVE-2019-1003005 Jenkins checkScript groovy AST","if":["AND",{"cond":"uri","op":"contains","value":"/descriptorByName/org.jenkinsci.plugins.scriptsecurity.sandbox.groovy.SecureGroovyScript/checkScript"},{"cond":"args","op":"re","value":"(?i)@(?:ASTTest|Grab)\\b"}],"action":"BLOCK"}
 # CVE-2021-24908: Check & Log Email < 1.0.4 d 参数反射型 XSS (HTML 事件属性注入)

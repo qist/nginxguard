@@ -127,6 +127,46 @@ def test_crmeb_146604(rules):
     return 0 if not bad else 1
 
 
+def test_roundcube_16651(rules):
+    """CVE-2017-16651 Roundcube 规则收紧锚定回归: 仅拦真实 exploit, 不误伤普通后台 POST。"""
+    conds = rules['CVE-2017-16651 Roundcube timezone LFI'][1:]
+    cases = [
+        # method, args, body, expect_block
+        ('POST', '_task=login',
+         '_token=t&_task=login&_action=login&_timezone%5Bfiles%5D%5B1%5D%5Bpath%5D=%2Fetc%2Fpasswd&_url=&_user=a&_pass=b', True),
+        ('POST', '_task=login', '_timezone[files][1][path]=/etc/passwd', True),
+        ('POST', '', 'content=/etc/passwd', False),                     # 普通后台 POST 不应被全局 body 指纹误拦
+        ('POST', '_task=login', 'message=/proc/self/environ', False),   # 无 _timezone 参数
+        ('POST', '_task=login', '_timezone%5Bfiles%5D=x', False),       # 无敏感路径
+        ('GET', '_task=login', '_timezone[files][1][path]=/etc/passwd', False),
+    ]
+    bad = []
+    for method, args, body, expect in cases:
+        hit = True
+        for c in conds:
+            op = c.get('op', 're')
+            v = c['value']
+            f = c['cond']
+            if f == 'method':
+                ok = (method == v) if op == 'eq' else (v.lower() in method.lower())
+            elif f == 'args':
+                ok = (v.lower() in args.lower()) if op == 'contains' else bool(re.search(v, args, re.I))
+            elif f == 'body':
+                if op == 'contains':
+                    ok = v.lower() in body.lower()
+                else:
+                    ok = bool(re.search(v, body, re.I))
+            else:
+                ok = False
+            if not ok:
+                hit = False
+                break
+        if hit != expect:
+            bad.append((method, args[:30], body[:40], expect, hit))
+    print('%-4s Roundcube 16651 收紧锚定 (%d 例)' % ('PASS' if not bad else 'FAIL', len(cases)))
+    return 0 if not bad else 1
+
+
 def main():
     rules = load_rules()
     passed = failed = 0
@@ -145,6 +185,7 @@ def main():
             failed += 1
         print('%-4s %s' % (tag, label))
     failed += test_crmeb_146604(rules)
+    failed += test_roundcube_16651(rules)
     print('----')
     print('pass=%d fail=%d' % (passed, failed))
     return 1 if failed else 0
