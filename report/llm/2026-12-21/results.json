@@ -96,5 +96,61 @@
   "model": "opencode/deepseek-v4.1-flash-free",
   "reason": "材料仅有 CVE 描述和 Oracle MOS 映射页，未提供任何 PoC、受影响端点的 HTTP 请求特征或高特异 payload 指纹。Oracle OCI CLI 是本地 CLI 工具，描述只给出 CVSS 向量和“需要用户交互”，无法据此确定请求侧可锚定的 uri/args/body/header 特征；按规则不得仅凭 method/content_type 或泛化路径进行拦截，因此跳过。",
   "result": "SKIP"
+ },
+ "CVE-2026-155989": {
+  "at": "2026-12-21T23:52:08Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
+ "CVE-2026-155991": {
+  "at": "2026-12-21T23:52:08Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
+ "CVE-2026-156191": {
+  "at": "2026-12-21T23:52:08Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
+ "CVE-2026-156196": {
+  "at": "2026-12-21T23:52:08Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
+ "CVE-2026-156211": {
+  "at": "2026-12-21T23:52:08Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
+ "CVE-2026-156212": {
+  "at": "2026-12-21T23:52:08Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
+ "CVE-2026-156226": {
+  "at": "2026-12-21T23:52:08Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
+ "CVE-2026-156245": {
+  "at": "2026-12-21T23:52:08Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
  }
 }

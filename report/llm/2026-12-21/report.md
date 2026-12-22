@@ -1,6 +1,6 @@
 # LLM 旁路转换报告 2026-12-21
 
-模型: `opencode/deepseek-v4.1-flash-free` | 本轮处理 14 条 | 当日累计 14 条 | 当日草稿 0 条 | 队列剩余 0 条
+模型: `openai/gpt-4o-mini` | 本轮处理 8 条 | 当日累计 22 条 | 当日草稿 0 条 | 队列剩余 100 条
 
 | CVE | 结果 | 置信度 | 说明 |
 |---|---|---|---|
@@ -18,5 +18,21 @@
 | CVE-2026-127465 | SKIP | HIGH | 材料只有 Oracle 对 OpenGrok 1.15.0 的通用严重性描述（未授权网络访问、可导致接管），以及若干仅重复同一描述的漏洞库元数据记录。没有任何端点、参数、请求体、PoC payload 或触发条件的技术细节，无法在不猜测的前提下确定高特异性的请求侧指纹。 |
 | CVE-2026-127503 | SKIP | HIGH | 材料仅说明 OpenGrok 1.3.9 - 1.14.19 存在未认证远程信息泄露，未给出受影响的具体端点、请求参数、payload 特征或 PoC 请求。现有片段只有 CVE 元数据和 Oracle 公告索引，且该索引未包含本 CVE 的修复细节，因此不足以构造锚定端点或高特异 payload 指纹且不误拦正常请求的 WAF 规则。 |
 | CVE-2026-127586 | SKIP | HIGH | 材料仅有 CVE 描述和 Oracle MOS 映射页，未提供任何 PoC、受影响端点的 HTTP 请求特征或高特异 payload 指纹。Oracle OCI CLI 是本地 CLI 工具，描述只给出 CVSS 向量和“需要用户交互”，无法据此确定请求侧可锚定的 uri/args/body/header 特征；按规则不得仅凭 method/content_type 或泛化路径进行拦截，因此跳过。 |
+| CVE-2026-155989 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
+| CVE-2026-155991 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
+| CVE-2026-156191 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
+| CVE-2026-156196 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
+| CVE-2026-156211 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
+| CVE-2026-156212 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
+| CVE-2026-156226 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
+| CVE-2026-156245 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
 
 > 草稿仅写入 report/llm/2026-12-21/, 需人工审核后转入 rule-config/combo.jsonl; 本工具不直接改检测规则。
