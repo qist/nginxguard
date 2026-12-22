@@ -167,6 +167,114 @@ def test_roundcube_16651(rules):
     return 0 if not bad else 1
 
 
+def test_geoserver_120705(rules):
+    """CVE-2026-120705 GeoServer XXE 回归: 拦截 CreateStoredQuery 注入入口, 放行合法 WFS 流量。"""
+    conds = rules['CVE-2026-120705 GeoServer WFS stored-query XXE'][1:]
+    attack_body = ('<wfs:CreateStoredQuery xmlns:wfs="http://www.opengis.net/wfs/2.0" service="x/WFS" version="2.0.0">'
+                   '<wfs:StoredQueryDefinition id="123"><wfs:QueryExpressionText returnFeatureTypes="" '
+                   'language="urn:ogc:def:queryLanguage:OGC-WFS::WFS_QueryExpression" isPrivate="false">'
+                   '<wfs:Query typeNames="">&lt;xi:include xmlns:xi="http://www.w3.org/2001/XInclude" xmlns="" '
+                   'href="file:///etc/passwd" parse="text"/&gt;</wfs:Query></wfs:QueryExpressionText>'
+                   '</wfs:StoredQueryDefinition></wfs:CreateStoredQuery>')
+    cases = [
+        # method, uri, body, expect_block
+        ('POST', '/geoserver/wfs', attack_body, True),
+        ('POST', '/geoserver/wfs', attack_body.replace('/etc/passwd', '/etc/shadow'), True),
+        ('POST', '/geoserver/wfs', 'href="file://%2fetc%2fpasswd" parse="text"', True),
+        ('POST', '/geoserver/wfs', '<wfs:GetFeature xmlns:wfs="http://www.opengis.net/wfs/2.0" version="2.0.0"/>', False),
+        ('POST', '/geoserver/wfs', 'service=WFS&version=2.0.0&request=GetFeature', False),
+        ('GET', '/geoserver/wfs?service=WFS&version=2.0.0&request=DescribeStoredQueries', None, False),
+        ('POST', '/other/endpoint', attack_body, False),  # 端点未锚定不拦
+    ]
+    bad = []
+    for method, uri, body, expect in cases:
+        hit = True
+        for c in conds:
+            f, op, v = c['cond'], c.get('op', 're'), c['value']
+            if f == 'method':
+                ok = method == v
+            elif f == 'uri':
+                ok = v.lower() in uri.lower() if op == 'contains' else bool(re.search(v, uri, re.I))
+            elif f == 'body':
+                ok = v.lower() in body.lower() if op == 'contains' else bool(re.search(v, body, re.I))
+            else:
+                ok = False
+            if not ok:
+                hit = False
+                break
+        if hit != expect:
+            bad.append((method, uri[:40], (body or '')[:40], expect, hit))
+    print('%-4s GeoServer 120705 XXE (%d 例)' % ('PASS' if not bad else 'FAIL', len(cases)))
+    return 0 if not bad else 1
+
+
+def test_llm_20261222(rules):
+    """2026-12-22 LLM 旁路入库规则回归 (4 条: tree_path/.git., DrayTek cmdi, php-tag split, 括号 IPv6 SSRF)。"""
+    cases = [
+        ('CVE-2022-1884 upload tree_path git write', [
+         ('POST', '/api/v1/repos/u/r/uploads?tree_path=.git.', None, True),
+         ('POST', '/api/v1/repos/u/r/uploads?tree_path=%2egit%2e', None, True),
+         ('POST', '/api/v1/repos/u/r/uploads?tree_path=docs', None, False),
+         ('POST', '/api/v1/repos/u/r/uploads?tree_path=.gitignore', None, False),
+         ('POST', '/api/v1/repos/u/r/uploads', 'tree_path=.git.', True),
+         ('POST', '/upload', '------X\r\nContent-Disposition: form-data; name="tree_path"\r\n\r\n.git.\r\n------X--', True),
+         ('POST', '/upload', '------X\r\nContent-Disposition: form-data; name="tree_path"\r\n\r\ndocs\r\n------X--', False)]),
+        ('CVE-2026-155968 DrayTek delete_wlan_profile cmdi', [
+         ('POST', '/mainfunction.cgi', 'profile_number=1%3Bid&previous_number=0', True),
+         ('POST', '/mainfunction.cgi', 'profile_number=1;id&previous_number=0', True),
+         ('POST', '/mainfunction.cgi', 'profile_number=1|id&previous_number=0', True),
+         ('GET', '/mainfunction.cgi?profile_number=2%7Cls', None, True),
+         ('POST', '/mainfunction.cgi', 'profile_number=1&previous_number=0', False),
+         ('GET', '/mainfunction.cgi?profile_number=2', None, False),
+         ('GET', '/mainfunction.cgi?other=1;id', None, False)]),
+        ('CVE-2026-156008 website PAGE_CONTENT php-tag split', [
+         ('POST', '/website/index.php?action=updatecontent',
+          'PAGE_CONTENT=%3C%3F%3Chead%3E%3C%2Fhead%3Ephp%20system%28%27id%27%29%3B%3F%3E', True),
+         ('POST', '/website/index.php?action=updatecontent', 'PAGE_CONTENT=%3Cp%3EHello%3C%2Fp%3E', False),
+         ('POST', '/website/index.php?action=updatecontent', 'PAGE_CONTENT=%3C%3Fphp%20echo%201%3B%3F%3E', False)]),
+        ('CVE-2026-156112 bracketed IPv6 SSRF payload', [
+         ('GET', '/api?url=http%3A%2F%2F%5B%3A%3Affff%3A169.254.169.254%5D%2Flatest%2Fmeta-data%2F', None, True),
+         ('GET', '/api?url=http://[::1]/health', None, True),
+         ('POST', '/api', 'target=http://[::ffff:127.0.0.1]:8080/', True),
+         ('GET', '/api?url=https%3A%2F%2Fexample.com%2Fresource', None, False),
+         ('GET', '/api?host=2001%3Adb8%3A%3A1', None, False)]),
+    ]
+    failed = 0
+    total = 0
+    for rid, rcases in cases:
+        conds = rules[rid]
+
+        def ev(node, method, uri, args, body):
+            if isinstance(node, list):
+                op, subs = node[0], node[1:]
+                rs = [ev(c, method, uri, args, body) for c in subs]
+                return all(rs) if op == 'AND' else any(rs)
+            f, op, v = node['cond'], node.get('op', 're'), node['value']
+            if f == 'method':
+                return method == v
+            if f == 'uri':
+                return v.lower() in uri.lower() if op == 'contains' else bool(re.search(v, uri, re.I))
+            if f == 'args':
+                return bool(re.search(v, args, re.I))
+            if f == 'body':
+                return bool(re.search(v, body, re.I))
+            return False
+
+        bad = []
+        for method, uri, body, expect in rcases:
+            total += 1
+            args = uri.split('?', 1)[1] if '?' in uri else ''
+            path = uri.split('?', 1)[0]
+            hit = ev(conds, method, path, args, body or '')
+            if hit != expect:
+                bad.append((method, uri[:44], (body or '')[:44], expect, hit))
+                failed += 1
+        print('%-4s %s (%d 例)' % ('PASS' if not bad else 'FAIL', rid.split(' ')[1], len(rcases)))
+        for b in bad:
+            print('     bad:', b)
+    return 1 if failed else 0
+
+
 def main():
     rules = load_rules()
     passed = failed = 0
@@ -186,6 +294,8 @@ def main():
         print('%-4s %s' % (tag, label))
     failed += test_crmeb_146604(rules)
     failed += test_roundcube_16651(rules)
+    failed += test_geoserver_120705(rules)
+    failed += test_llm_20261222(rules)
     print('----')
     print('pass=%d fail=%d' % (passed, failed))
     return 1 if failed else 0

@@ -111,6 +111,22 @@
 # CVE-2025-13814: WCMS file/uploadPicsByUrl SSRF (url 参数指向内网/回环地址; LLM 旁路草稿, 人工复核入库)
 {"id":"CVE-2025-13814 WCMS uploadPicsByUrl ssrf","if":["AND",{"cond":"uri","op":"contains","value":"/file/uploadPicsByUrl"},{"cond":"args","op":"re","value":"https?(?::|%3[aA])(?:/|%2[fF])(?:/|%2[fF])(?:127\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}|0\\.0\\.0\\.0|localhost|169\\.254\\.169\\.254|10\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}|192\\.168\\.[0-9]{1,3}\\.[0-9]{1,3}|172\\.(?:1[6-9]|2[0-9]|3[01])\\.[0-9]{1,3}\\.[0-9]{1,3}|\\[?::1\\]?)(?:[:/?#&]|%3[aA]|%2[fF]|$)"}],"action":"BLOCK"}
 
+# ===== 2026-12-21 daily-cve nuclei2combo 生成规则 (nuclei 模板来源, 已复核) =====
+# CVE-2026-120705: GeoServer WFS 2.0 存储查询 XXE (KEV, CVSS 8.6, 未认证)
+# 拦截利用链第 1 步 CreateStoredQuery 注入入口 (xi:include file:// 读取); 第 2 步
+# DescribeStoredQueries 为合法形态 GET 无请求侧指纹, 依赖第 1 步被阻断即断链
+{"id":"CVE-2026-120705 GeoServer WFS stored-query XXE","if":["AND",{"cond":"method","op":"eq","value":"POST"},{"cond":"uri","op":"contains","value":"/geoserver/wfs"},{"cond":"body","op":"re","value":"(?i)(?:/|%2f)(?:etc|proc)(?:/|%2f)(?:passwd|shadow|self(?:/|%2f)environ)"}],"action":"BLOCK"}
+
+# ===== 2026-12-22 LLM 旁路生成规则 (deepseek-v4.1-flash-free, 人工复核; 100 条队列: 95 SKIP + 5 RULE, 1 条修复补参数指纹, 1 条与现有规则重复拒绝) =====
+# CVE-2022-1884: 仓库文件上传 tree_path=.git. 写入 .git 目录 -> RCE (HIGH; 端点未知, 按参数值指纹锚定)
+{"id":"CVE-2022-1884 upload tree_path git write","if":["OR",{"cond":"args","op":"re","value":"(?:^|&)tree_path=(?:\\.|%2[eE])git(?:\\.|%2[eE])(?:&|$)"},{"cond":"body","op":"re","value":"(?:^|&)tree_path=(?:\\.|%2[eE])git(?:\\.|%2[eE])(?:&|$)"},{"cond":"body","op":"re","value":"name=\"tree_path\"[^\\r\\n]*\\r?\\n(?:[^\\r\\n]+\\r?\\n)*\\r?\\n(?:\\.|%2[eE])git(?:\\.|%2[eE])"}],"action":"BLOCK"}
+# CVE-2026-155968: DrayTek Vigor2960 mainfunction.cgi delete_wlan_profile OS 命令注入 (MEDIUM; LLM 草稿仅锚定端点会误拦正常请求, 按其描述意图人工补参数值命令元字符指纹)
+{"id":"CVE-2026-155968 DrayTek delete_wlan_profile cmdi","if":["AND",{"cond":"uri","op":"contains","value":"/mainfunction.cgi"},["OR",{"cond":"args","op":"re","value":"(?:^|&)(?:profile_number|previous_number)=[^&\\r\\n]*(?:%3[bB]|;|%7[cC]|\\||%60|\\x60|\\$\\(|%24%28)[^&\\r\\n]*"},{"cond":"body","op":"re","value":"(?:^|&)(?:profile_number|previous_number)=[^&\\r\\n]*(?:%3[bB]|;|%7[cC]|\\||%60|\\x60|\\$\\(|%24%28)[^&\\r\\n]*"}]],"action":"BLOCK"}
+# CVE-2026-156008: /website/index.php PAGE_CONTENT PHP 开标签拆分绕过写马 (MEDIUM; 端点+参数+特定拆分形态)
+{"id":"CVE-2026-156008 website PAGE_CONTENT php-tag split","if":["AND",{"cond":"uri","op":"contains","value":"/website/index.php"},{"cond":"body","op":"re","value":"(?:^|&)PAGE_CONTENT="},{"cond":"body","op":"re","value":"(?:<|%3C)(?:\\?|%3F)[\\s\\S]{0,200}?(?:<|%3C)head[^<>]{0,100}(?:>|%3E)[\\s\\S]{0,2000}?(?:<|%3C)(?:/|%2F)head(?:\\s|%20)*(?:>|%3E)[\\s\\S]{0,200}?php"}],"action":"BLOCK"}
+# CVE-2026-156112: 括号化 IPv6 回环/链路本地 SSRF payload ([::1]/[::ffff:127.0.0.1]/[::ffff:169.254.169.254]) (MEDIUM; 端点未知, 按载荷指纹锚定, 正常外部 URL 不会包含)
+{"id":"CVE-2026-156112 bracketed IPv6 SSRF payload","if":["OR",{"cond":"args","op":"re","value":"(?:\\[|%5B)(?:(?::|%3A)(?::|%3A)1|(?::|%3A)(?::|%3A)ffff(?::|%3A)(?:127(?:\\.|%2E)0(?:\\.|%2E)0(?:\\.|%2E)1|169(?:\\.|%2E)254(?:\\.|%2E)169(?:\\.|%2E)254))(?:\\]|%5D)"},{"cond":"body","op":"re","value":"(?:\\[|%5B)(?:(?::|%3A)(?::|%3A)1|(?::|%3A)(?::|%3A)ffff(?::|%3A)(?:127(?:\\.|%2E)0(?:\\.|%2E)0(?:\\.|%2E)1|169(?:\\.|%2E)254(?:\\.|%2E)169(?:\\.|%2E)254))(?:\\]|%5D)"}],"action":"BLOCK"}
+
 # ===== 组合规则示例 (默认注释, 取消注释即启用) =====
 # 示例 1: 扫描器 UA 命中且访问 /api/ 前缀 -> 拦截
 # {"id":"scanner-ua-on-api","if":["AND","user_agent",{"cond":"uri","op":"prefix","value":"/api/"}],"action":"BLOCK"}

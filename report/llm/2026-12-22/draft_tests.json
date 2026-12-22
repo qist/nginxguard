@@ -1,0 +1,105 @@
+[
+  {
+    "id": "CVE-2021-3838",
+    "cases": [
+      {
+        "attack": {
+          "method": "POST",
+          "url": "/dompdf/render?html=%3Cimg%20src%3D%22phar%3A%2F%2F%2Ftmp%2Fuploaded.jpg%22%3E",
+          "body": null,
+          "headers": {}
+        },
+        "normal": {
+          "method": "GET",
+          "url": "/path?x=1",
+          "body": null,
+          "headers": {}
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2022-1884",
+    "cases": [
+      {
+        "attack": {
+          "method": "POST",
+          "url": "/api/v1/repos/user/repo/uploads?tree_path=.git.",
+          "body": null,
+          "headers": {}
+        },
+        "normal": {
+          "method": "POST",
+          "url": "/api/v1/repos/user/repo/uploads?tree_path=docs",
+          "body": null,
+          "headers": {}
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2026-156112",
+    "cases": [
+      {
+        "attack": {
+          "method": "GET",
+          "url": "/api?url=http%3A%2F%2F%5B%3A%3Affff%3A169.254.169.254%5D%2Flatest%2Fmeta-data%2F",
+          "body": null,
+          "headers": {}
+        },
+        "normal": {
+          "method": "GET",
+          "url": "/api?url=https%3A%2F%2Fexample.com%2Fresource",
+          "body": null,
+          "headers": {}
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2026-155968",
+    "cases": [
+      {
+        "attack": {
+          "method": "POST",
+          "url": "/mainfunction.cgi",
+          "body": "profile_number=1%3Bid&previous_number=0",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded"
+          }
+        },
+        "normal": {
+          "method": "POST",
+          "url": "/mainfunction.cgi",
+          "body": "profile_number=1&previous_number=0",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2026-156008",
+    "cases": [
+      {
+        "attack": {
+          "method": "POST",
+          "url": "/website/index.php?action=updatecontent",
+          "body": "PAGE_CONTENT=%3C%3F%3Chead%3E%3C%2Fhead%3Ephp%20system%28%27id%27%29%3B%3F%3E",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded"
+          }
+        },
+        "normal": {
+          "method": "POST",
+          "url": "/website/index.php?action=updatecontent",
+          "body": "PAGE_CONTENT=%3Cp%3EHello%3C%2Fp%3E",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded"
+          }
+        }
+      }
+    ]
+  }
+]
