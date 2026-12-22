@@ -370,6 +370,20 @@
   "reason": "材料只描述了 HPE Networking Central On-Premises 在“session handling”中存在认证绕过漏洞，PoC 片段也只有 CVE 元数据（cveId、assignerOrgId、timestamp、state 等），未提供任何具体的请求端点、参数名、Cookie/会话字段、payload 特征或请求侧指纹。规则要求必须锚定具体端点或高特异 payload 指",
   "result": "SKIP"
  },
+ "CVE-2026-138442": {
+  "at": "2026-12-22T22:34:17Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
+ "CVE-2026-145459": {
+  "at": "2026-12-22T22:34:17Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
  "CVE-2026-146849": {
   "at": "2026-12-22T01:39:05Z",
   "confidence": "HIGH",
@@ -615,6 +629,13 @@
   "reason": "The materials describe an OS command injection inside the device-side binary /bin/cloudupdate_check (function parse_upgserver_info), reached by manipulating the magicid/url fields of an upgrade-server",
   "result": "SKIP"
  },
+ "CVE-2026-156354": {
+  "at": "2026-12-22T22:34:17Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
  "CVE-2026-156530": {
   "at": "2026-12-22T01:39:05Z",
   "confidence": "HIGH",
@@ -622,12 +643,47 @@
   "reason": "材料只说明了 webhook JavaScript 模板校验器的沙箱逃逸机理：通过回调参数遮蔽 globalThis 和 Reflect，并在允许的方法名下重新绑定内置对象。材料没有给出具体 HTTP 端点、参数名、请求体结构或可用的 payload 指纹。若只匹配 globalThis、Reflect 等通用标识符，正常模板也会被误拦；按照约束，不能猜测端点，也不能做泛化拦截，因此无法构造一条既",
   "result": "SKIP"
  },
+ "CVE-2026-156587": {
+  "at": "2026-12-22T22:34:17Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
+ "CVE-2026-156589": {
+  "at": "2026-12-22T22:34:17Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
  "CVE-2026-156766": {
   "at": "2026-12-22T01:41:35Z",
   "confidence": "HIGH",
   "model": "opencode/deepseek-v4.1-flash-free",
   "reason": "该漏洞位于 atari800 客户端：libcurl 下载压缩包后，Download_And_Extract() 在解压时发生堆溢出，触发点在 HTTP 响应体（ZIP 条目头中的 compressed/uncompressed size 字段），而不在请求侧。攻击者只需托管恶意 ZIP，受害客户端发出的是普通下载请求，没有特定端点、参数或请求体指纹。材料未给出任何请求侧特征（无路径、无查询参数、",
   "result": "SKIP"
+ },
+ "CVE-2026-156833": {
+  "at": "2026-12-22T22:34:17Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
+ "CVE-2026-156901": {
+  "at": "2026-12-22T22:34:17Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
+ "CVE-2026-156911": {
+  "at": "2026-12-22T22:34:17Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
  },
  "CVE-2026-156925": {
   "at": "2026-12-22T01:39:05Z",
