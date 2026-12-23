@@ -127,6 +127,22 @@
 # CVE-2026-156112: 括号化 IPv6 回环/链路本地 SSRF payload ([::1]/[::ffff:127.0.0.1]/[::ffff:169.254.169.254]) (MEDIUM; 端点未知, 按载荷指纹锚定, 正常外部 URL 不会包含)
 {"id":"CVE-2026-156112 bracketed IPv6 SSRF payload","if":["OR",{"cond":"args","op":"re","value":"(?:\\[|%5B)(?:(?::|%3A)(?::|%3A)1|(?::|%3A)(?::|%3A)ffff(?::|%3A)(?:127(?:\\.|%2E)0(?:\\.|%2E)0(?:\\.|%2E)1|169(?:\\.|%2E)254(?:\\.|%2E)169(?:\\.|%2E)254))(?:\\]|%5D)"},{"cond":"body","op":"re","value":"(?:\\[|%5B)(?:(?::|%3A)(?::|%3A)1|(?::|%3A)(?::|%3A)ffff(?::|%3A)(?:127(?:\\.|%2E)0(?:\\.|%2E)0(?:\\.|%2E)1|169(?:\\.|%2E)254(?:\\.|%2E)169(?:\\.|%2E)254))(?:\\]|%5D)"}],"action":"BLOCK"}
 
+# ===== 2026-12-23 LLM 旁路生成规则 (deepseek-v4.1-flash-free, 人工复核; 82 条队列: 75 SKIP + 7 RULE, 2 条修复补指纹) =====
+# CVE-2026-156255: cgi-bin/container.cgi CMD=install c_name 路径遍历 (HIGH)
+{"id":"CVE-2026-156255 container.cgi install traversal","if":["AND",{"cond":"uri","op":"contains","value":"/cgi-bin/container.cgi"},{"cond":"args","op":"re","value":"(?:^|&)CMD(?:=|%3d)install(?:&|$)"},{"cond":"args","op":"re","value":"(?:^|&)c_name(?:=|%3d)[^&]*(?:\\.\\.(?:/|\\\\|%2f|%5c)|%2e%2e(?:/|\\\\|%2f|%5c))"}],"action":"BLOCK"}
+# CVE-2026-148703: importFiltersFilterAction.action columnName SQL 注入 (MEDIUM)
+{"id":"CVE-2026-148703 importFilters columnName sqli","if":["AND",{"cond":"method","op":"eq","value":"POST"},{"cond":"uri","op":"contains","value":"/importFiltersFilterAction.action"},{"cond":"body","op":"contains","value":"filterBodyPartSubConditions"},{"cond":"body","op":"re","value":"\"columnName\"\\s*:\\s*\"[^\"]*(?:\\(|\\)|--|;|'|\\s+(?:OR|AND|UNION|SELECT)\\b)"}],"action":"BLOCK"}
+# CVE-2026-155820: guru/profile/update photo 字段上传 PHP 文件 (HIGH)
+{"id":"CVE-2026-155820 guru profile photo upload","if":["AND",{"cond":"uri","op":"contains","value":"/guru/profile/update"},{"cond":"method","op":"eq","value":"POST"},{"cond":"body","op":"re","value":"name\\s*=\\s*\"photo\""},{"cond":"body","op":"re","value":"filename\\s*=\\s*[\"']?[^\"'\\r\\n;]*\\.(?:php[0-9]?|phtml|phar)"}],"action":"BLOCK"}
+# CVE-2026-77209: orderAscendingColumn/orderDescendingColumn ORDER BY 注入 (MEDIUM; LLM 草稿 SQL 指纹未锚定参数值会跨参数误拦, 人工改为值内锚定)
+{"id":"CVE-2026-77209 orderColumn orderBy sqli","if":["AND",{"cond":"args","op":"re","value":"(?i)(?:^|&)(?:orderAscendingColumn|orderDescendingColumn)(?:=|%3d)[^&\\r\\n]*(?:(?:%3b)|;|(?:%28)|\\(|(?:%29)|\\)|%27|'|%22|\"|%2d%2d|--|%2f%2a|/\\*|\\b(?:select|union|case|when|then|sleep|benchmark|extractvalue|updatexml|cast|convert|concat)\\b)[^&\\r\\n]*"}],"action":"BLOCK"}
+# CVE-2026-157867: GET /api/daq sids JSON length 形态 (MEDIUM)
+{"id":"CVE-2026-157867 daq sids json length","if":["AND",{"cond":"uri","op":"eq","value":"/api/daq"},{"cond":"method","op":"eq","value":"GET"},{"cond":"args","op":"re","value":"(?:^|[?&])sids=(?:%7B|\\{)[^&#]{0,200}?(?:\"length\"|%22length%22)(?:[^&#]{0,40}?)(?::|%3A)(?:[^&#]{0,40}?)(?:\"|%22)?[0-9]+"}],"action":"BLOCK"}
+# CVE-2026-157911: WorkAdventure /private/files 编码路径穿越 (MEDIUM)
+{"id":"CVE-2026-157911 private files traversal","if":["AND",{"cond":"uri","op":"re","value":"(?:^|/)private(?:/|%2f)files(?:/|%2f|$)"},{"cond":"uri","op":"re","value":"(?:^|/)(?:\\.\\.|%2e%2e)(?:/|%2f|$)"}],"action":"BLOCK"}
+# CVE-2026-156585: cstecgi.cgi getCrpcConfig/getCrpcCfg 无令牌处理 (MEDIUM; LLM 草稿仅端点锚定会误拦该 CGI 全部请求, 按其描述意图人工补处理名指纹)
+{"id":"CVE-2026-156585 cstecgi getCrpcConfig","if":["AND",{"cond":"uri","op":"contains","value":"/cstecgi.cgi"},["OR",{"cond":"args","op":"re","value":"(?i)getcrpcc(?:onfig|fg)"},{"cond":"body","op":"re","value":"(?i)getcrpcc(?:onfig|fg)"}]],"action":"BLOCK"}
+
 # ===== 组合规则示例 (默认注释, 取消注释即启用) =====
 # 示例 1: 扫描器 UA 命中且访问 /api/ 前缀 -> 拦截
 # {"id":"scanner-ua-on-api","if":["AND","user_agent",{"cond":"uri","op":"prefix","value":"/api/"}],"action":"BLOCK"}

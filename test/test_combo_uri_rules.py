@@ -275,6 +275,93 @@ def test_llm_20261222(rules):
     return 1 if failed else 0
 
 
+def ev_expr(conds, method, path, args, body):
+    """引擎视角求值 combo 表达式 (method/uri/args/body 条件与 AND/OR/NOT/AT_LEAST)。"""
+    if isinstance(conds, list):
+        op, subs = conds[0], conds[1:]
+        rs = [ev_expr(c, method, path, args, body) for c in subs]
+        if any(r is None for r in rs):
+            return None
+        if op == 'AND':
+            return all(rs)
+        if op == 'OR':
+            return any(rs)
+        if op == 'NOT':
+            return not rs[0]
+        if op == 'AT_LEAST':
+            return sum(1 for r in rs if r) >= int(subs[0])
+        raise ValueError('unsupported op: %s' % op)
+    if isinstance(conds, str):
+        return None  # L1 检测器叶子不在纯条件测试范围
+    f, op, v = conds['cond'], conds.get('op', 're'), conds['value']
+    if f == 'method':
+        return method == v
+    if f == 'uri':
+        return v.lower() in path.lower() if op == 'contains' else bool(re.search(v, path, re.I))
+    if f == 'args':
+        return bool(re.search(v, args, re.I))
+    if f == 'body':
+        return bool(re.search(v, body, re.I))
+    return None
+
+
+def test_llm_20261223(rules):
+    """2026-12-23 LLM 旁路入库规则回归 (7 条, 含 2 条人工修复验证)。"""
+    cases = [
+        ('CVE-2026-156255 container.cgi install traversal', [
+         ('GET', '/cgi-bin/container.cgi?CMD=install&c_name=../../etc', None, True),
+         ('GET', '/cgi-bin/container.cgi?CMD=install&c_name=%2e%2e%2fetc', None, True),
+         ('GET', '/cgi-bin/container.cgi?CMD=install&c_name=tpl1', None, False),
+         ('GET', '/cgi-bin/container.cgi?CMD=remove&c_name=../../', None, False)]),
+        ('CVE-2026-148703 importFilters columnName sqli', [
+         ('POST', '/importFiltersFilterAction.action',
+          '{"filterBodyPartSubConditions":[{"columnName":"(SELECT 1)"}]}', True),
+         ('POST', '/importFiltersFilterAction.action',
+          '{"filterBodyPartSubConditions":[{"columnName":"name"}]}', False),
+         ('POST', '/importFiltersFilterAction.action', '{"other":"x--y"}', False)]),
+        ('CVE-2026-155820 guru profile photo upload', [
+         ('POST', '/guru/profile/update',
+          '------X\r\nContent-Disposition: form-data; name="photo"; filename="shell.php"\r\n\r\n<?php?>\r\n------X--', True),
+         ('POST', '/guru/profile/update',
+          '------X\r\nContent-Disposition: form-data; name="photo"; filename="me.jpg"\r\n\r\nDATA\r\n------X--', False),
+         ('POST', '/guru/profile/update', 'name=abc&age=1', False)]),
+        ('CVE-2026-77209 orderColumn orderBy sqli', [
+         ('GET', '/flowable-rest/service/management/tables/ACT_RU_TASK/data?orderAscendingColumn=NAME%2C(SELECT%201)%20--&orderDescendingColumn=ID', None, True),
+         ('GET', '/x/data?orderAscendingColumn=(SELECT 1) --', None, True),
+         ('GET', '/x/data?orderAscendingColumn=NAME&orderDescendingColumn=ID', None, False),
+         ('GET', '/x/data?foo=select&orderAscendingColumn=NAME', None, False)]),
+        ('CVE-2026-157867 daq sids json length', [
+         ('GET', '/api/daq?sids=%7B%22a%22%3A%7B%22length%22%3A5%7D%7D', None, True),
+         ('GET', '/api/daq?sids={"a":{"length":5}}', None, True),
+         ('GET', '/api/daq?sids={"a":{"name":"x"}}', None, False)]),
+        ('CVE-2026-157911 private files traversal', [
+         ('GET', '/private/files/%2e%2e/x', None, True),
+         ('GET', '/private/files/../../etc', None, True),
+         ('GET', '/private/files/list', None, False),
+         ('GET', '/public/../x', None, False)]),
+        ('CVE-2026-156585 cstecgi getCrpcConfig', [
+         ('POST', '/cgi-bin/cstecgi.cgi', 'getCrpcConfig', True),
+         ('GET', '/cgi-bin/cstecgi.cgi?cmd=getCrpcCfg', None, True),
+         ('POST', '/cgi-bin/cstecgi.cgi', 'getLogin', False),
+         ('POST', '/other.cgi', 'getCrpcConfig', False)]),
+    ]
+    failed = total = 0
+    for rid, rcases in cases:
+        bad = []
+        for method, uri, body, expect in rcases:
+            total += 1
+            args = uri.split('?', 1)[1] if '?' in uri else ''
+            path = uri.split('?', 1)[0]
+            hit = ev_expr(rules[rid], method, path, args, body or '')
+            if hit != expect:
+                bad.append((method, uri[:44], (body or '')[:44], expect, hit))
+                failed += 1
+        print('%-4s %s (%d 例)' % ('PASS' if not bad else 'FAIL', rid.split(' ')[1], len(rcases)))
+        for b in bad:
+            print('     bad:', b)
+    return 1 if failed else 0
+
+
 def main():
     rules = load_rules()
     passed = failed = 0
@@ -296,6 +383,7 @@ def main():
     failed += test_roundcube_16651(rules)
     failed += test_geoserver_120705(rules)
     failed += test_llm_20261222(rules)
+    failed += test_llm_20261223(rules)
     print('----')
     print('pass=%d fail=%d' % (passed, failed))
     return 1 if failed else 0
