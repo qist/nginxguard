@@ -1,6 +1,6 @@
 # LLM 旁路转换报告 2026-12-22
 
-模型: `opencode/deepseek-v4.1-flash-free` | 本轮处理 19 条 | 当日累计 100 条 | 当日草稿 5 条 | 队列剩余 0 条
+模型: `openai/gpt-4o-mini` | 本轮处理 8 条 | 当日累计 108 条 | 当日草稿 5 条 | 队列剩余 82 条
 
 | CVE | 结果 | 置信度 | 说明 |
 |---|---|---|---|
@@ -57,6 +57,10 @@
 | CVE-2026-137296 | SKIP | HIGH | 材料只给出“HPE Networking Central On-Premises (COP) 的 API 存在认证绕过”这一概括性描述，未提供任何受影响的 API 端点路径、参数名、请求头或 PoC 载荷片段；引用的 GitHub 片段仅为 CVE JSON 元数据与 README 标题，无请求侧特征。依据规则要求，无法锚定具体端点或高特异 payload 指纹，按 method/content_ |
 | CVE-2026-137297 | SKIP | HIGH | 材料只有 CVE 元数据与通用描述（API 端点命令注入），未给出具体端点路径、参数名或任何请求侧 payload 指纹；PoC 片段中也没有可利用的请求样本。按约定不得猜测端点或仅按 method/content_type 拦截，故无法构造满足锚定要求的规则。 |
 | CVE-2026-137300 | SKIP | HIGH | 材料只描述了 HPE Networking Central On-Premises 在“session handling”中存在认证绕过漏洞，PoC 片段也只有 CVE 元数据（cveId、assignerOrgId、timestamp、state 等），未提供任何具体的请求端点、参数名、Cookie/会话字段、payload 特征或请求侧指纹。规则要求必须锚定具体端点或高特异 payload 指 |
+| CVE-2026-138442 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
+| CVE-2026-145459 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
 | CVE-2026-146849 | SKIP | HIGH | 材料只说明 Anchore Enterprise 6.4.0 之前版本的 catalog service 在添加镜像或创建仓库订阅时，未校验容器镜像仓库返回的值，因此恶意 registry 可通过构造的 manifest list 触发 OS 命令注入（CWE-78）。材料没有给出任何请求侧可观测特征：既没有受影响端点路径，也没有 manifest list 注入载荷、命令分隔符或编码形态的 Po |
 | CVE-2026-151898 | SKIP | HIGH | 材料仅描述攻击者通过在扫描的目标内容中植入提示指令，诱导 worker 模型调用未沙箱化的 Norma Monitor 工具；未给出可关联到具体请求路径、参数、请求体或载荷指纹的 HTTP 特征。若仅按 method/content_type 或泛化路径制定规则，就会违反要求，因此规则证据不足。 |
 | CVE-2026-155111 | SKIP | LOW | CVE 描述只说明 AWV 组件存在不安全的 Web 服务器配置，导致攻击者可以执行预先放置（pre-staged）的恶意内容；材料没有给出具体的易受攻击端点、参数名、文件路径或请求侧 payload 指纹，PoC 片段也只包含元数据和 README 标题，没有实际的 HTTP 请求特征。无法在不作猜测的前提下构造能锚定该漏洞的规则；而且这种预置内容执行的问题可能并非单次请求内容所能识别。 |
@@ -92,8 +96,20 @@
 | CVE-2026-156281 | SKIP | HIGH | 材料仅说明 shttpd 对参数 t/p 的处理存在 improper authentication，未提供具体 HTTP 端点、请求方法、参数值或 PoC 请求；因此无法锚定具体端点或高特异 payload 指纹，按规则不得猜测。 |
 | CVE-2026-156338 | SKIP | LOW | 给定材料只表明 TOTOLINK A950RG 的 setPortForwardRules 函数存在由 Comment 参数导致的栈缓冲区溢出，但没有公开任何 HTTP 请求路径、请求方法、参数名大小写或编码形式、Content-Type 以及可形成高特异指纹的 payload；PoC 片段仅显示仓库文件头部，截断于 116 lines (83 loc) 4.21 KB 等元数据，未包含实际请求或 |
 | CVE-2026-156347 | SKIP | HIGH | The materials describe an OS command injection inside the device-side binary /bin/cloudupdate_check (function parse_upgserver_info), reached by manipulating the magicid/url fields of an upgrade-server |
+| CVE-2026-156354 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
 | CVE-2026-156530 | SKIP | HIGH | 材料只说明了 webhook JavaScript 模板校验器的沙箱逃逸机理：通过回调参数遮蔽 globalThis 和 Reflect，并在允许的方法名下重新绑定内置对象。材料没有给出具体 HTTP 端点、参数名、请求体结构或可用的 payload 指纹。若只匹配 globalThis、Reflect 等通用标识符，正常模板也会被误拦；按照约束，不能猜测端点，也不能做泛化拦截，因此无法构造一条既 |
+| CVE-2026-156587 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
+| CVE-2026-156589 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
 | CVE-2026-156766 | SKIP | HIGH | 该漏洞位于 atari800 客户端：libcurl 下载压缩包后，Download_And_Extract() 在解压时发生堆溢出，触发点在 HTTP 响应体（ZIP 条目头中的 compressed/uncompressed size 字段），而不在请求侧。攻击者只需托管恶意 ZIP，受害客户端发出的是普通下载请求，没有特定端点、参数或请求体指纹。材料未给出任何请求侧特征（无路径、无查询参数、 |
+| CVE-2026-156833 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
+| CVE-2026-156901 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
+| CVE-2026-156911 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
 | CVE-2026-156925 | REJECT | HIGH | 材料已明确指出，未认证的请求可以直接访问 Spring Boot Actuator 端点，并且特别指出 /actuator/logfile 会泄露明文 super-master 密码；因此，针对该具体端点的路径特征拦截有充分依据。 / AND 至少需要 2 个子条件 |
 | CVE-2026-156926 | REJECT | MEDIUM | 材料明确给出提权请求为 POST /api/v1/user/roles；可锚定该具体端点与方法，但材料未提供角色授予请求体字段或 MASTER 角色 ID 的固定格式，因此不添加依赖猜测的 body/args 条件。 / attack 与 normal 测试请求完全相同 |
 | CVE-2026-156935 | SKIP | HIGH | 该漏洞位于 SModelS 自定义数据库服务器的 socket 协议中，攻击者通过原始查询包触发，并不经由 HTTP 请求。现有材料没有提供 HTTP 端点、URI、查询参数、请求体、请求头或 Cookie 层面的可利用特征，因此无法构造符合 NginxGuard 内联 HTTP 条件且能锚定具体端点或高特异 payload 的规则。 |

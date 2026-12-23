@@ -1,6 +1,8 @@
-/tmp/nuclei-templates/http/cves/2019/CVE-2019-1003029.yaml
-/tmp/nuclei-templates/http/cves/2025/CVE-2025-15030.yaml
-/tmp/nuclei-templates/http/cves/2026/CVE-2026-120705.yaml
-/tmp/nuclei-templates/http/cves/2026/CVE-2026-123349.yaml
-/tmp/nuclei-templates/http/cves/2026/CVE-2026-143945.yaml
-/tmp/nuclei-templates/http/cves/2026/CVE-2026-71203.yaml
+/tmp/nuclei-templates/http/cves/2024/CVE-2024-28752.yaml
+/tmp/nuclei-templates/http/cves/2026/CVE-2026-0920.yaml
+/tmp/nuclei-templates/http/cves/2026/CVE-2026-100382.yaml
+/tmp/nuclei-templates/http/cves/2026/CVE-2026-101767.yaml
+/tmp/nuclei-templates/http/cves/2026/CVE-2026-115972.yaml
+/tmp/nuclei-templates/http/cves/2026/CVE-2026-120701.yaml
+/tmp/nuclei-templates/http/cves/2026/CVE-2026-120706.yaml
+/tmp/nuclei-templates/http/cves/2026/CVE-2026-156569.yaml

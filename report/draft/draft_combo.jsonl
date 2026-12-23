@@ -1,1 +1,1 @@
-{"id": "CVE-2026-120705 (nuclei2combo draft)", "if": ["AND", {"cond": "method", "op": "eq", "value": "POST"}, {"cond": "uri", "op": "contains", "value": "/geoserver/wfs"}, {"cond": "body", "op": "re", "value": "(?i)(?:/|%2f)(?:etc|proc)(?:/|%2f)(?:passwd|shadow|self(?:/|%2f)environ)"}], "action": "BLOCK", "_meta": {"name": "GeoServer - XML External Entity Injection", "severity": "high", "confidence": "HIGH", "fingerprints": ["lfi-passwd"], "endpoint_anchor": "/geoserver/wfs", "note": "多请求模板 (共 3 个请求), 规则基于 http[0] 第 0 个请求, 其余请求需人工复核"}}
+
