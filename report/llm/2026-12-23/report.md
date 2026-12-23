@@ -1,6 +1,6 @@
 # LLM 旁路转换报告 2026-12-23
 
-模型: `opencode/deepseek-v4.1-flash-free` | 本轮处理 22 条 | 当日累计 82 条 | 当日草稿 7 条 | 队列剩余 0 条
+模型: `openai/gpt-4o-mini` | 本轮处理 8 条 | 当日累计 90 条 | 当日草稿 7 条 | 队列剩余 100 条
 
 | CVE | 结果 | 置信度 | 说明 |
 |---|---|---|---|
@@ -30,6 +30,8 @@
 | CVE-2026-133569 | SKIP | HIGH | 该漏洞是 Unbound 在 DoQ/QUIC 协议处理中的并发释放后使用（UAF）：当两个连接使用相同 stream ID 时，mesh query jostling 会清理错误的活跃流。利用依赖 DoQ 编译支持、quic-port 配置及多连接并发时序，材料未给出任何可用 HTTP 请求侧特征（uri、args、body、header、cookie、method 或 content_type |
 | CVE-2026-134090 | SKIP | HIGH | 材料仅包含 SQL Server 权限管理类漏洞的描述与 NVD/CISA 元数据，未提供任何请求侧特征（端点、参数、payload 片段），无法锚定具体端点或高特异指纹，按规则要求不猜测。 |
 | CVE-2026-138442 | SKIP | HIGH | CVE 描述和 PoC/证据片段仅说明 ServiceNow AI Platform 存在未认证的沙箱逃逸与任意代码执行，未提供具体端点路径、请求参数名、请求体结构或可选用的高特异 payload 指纹。材料虽提到 Unsafe Reflection 和脚本沙箱绕过，但无请求侧可观测特征；若按 method、content_type 或泛化路径构造规则，会违反禁止猜测和禁止泛化拦截的要求，因此无法 |
+| CVE-2026-144980 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
 | CVE-2026-145459 | SKIP | HIGH | 材料仅为 CVE 元数据与描述，属于 Apple iOS/iPadOS MobileBackup 在处理恶意构造的 SQLite 数据库时的本地备份文件解析漏洞，无任何 HTTP 请求侧特征（端点、参数、请求体、请求头或高特异 payload 指纹），无法在不猜测的前提下构造锚定具体端点的 WAF combo 规则。 |
 | CVE-2026-148703 | RULE | MEDIUM | 材料给出了精确端点、POST 方法和 JSON 请求体字段 filterBodyPartSubConditions 与 columnName，并说明 columnName 未校验即用于数据库查询；因此可针对该端点拦截 columnName 含 SQL 注入特征的导入请求。由于材料未给出完整 PoC 载荷，置信度为 MEDIUM。 |
 | CVE-2026-148704 | SKIP | HIGH | 材料只说明 N-central 以 root 身份运行的脚本读取数据库中的 UI Port 配置且未校验其为端口号，因此可导致命令注入；但没有给出攻击者修改该存储设置所用的 HTTP 端点、参数名、请求体格式或高特异 payload 指纹。无法仅凭现有材料确定可靠的请求侧特征，若按泛化路径或仅按 method/content_type 编写规则将违反要求 1 与 2，因此跳过。 |
@@ -49,6 +51,10 @@
 | CVE-2026-156340 | SKIP | HIGH | 材料只提供了受影响函数 setWiFiWdsAddConfig、文件 wireless.so 和参数名 wdsList；这些内容没有给出调用该函数的 HTTP 端点、URI、参数位置、请求体格式或特征明显的 payload 指纹。因此无法满足“锚定具体端点或高特异 payload 指纹”的要求，也不应猜测请求侧特征。 |
 | CVE-2026-156342 | SKIP | HIGH | 该漏洞位于 RT-Thread 实时操作系统（RTOS）的 rt-link 组件（components/utilities/rt-link/src/rtlink.c 中的 _long_handle_second 函数），触发原因是长帧重组时会发生越界写。所给参考材料和 PoC 片段只描述了固件代码层面的缺陷以及修复提交，没有提供任何 HTTP 请求特征，因此无法确定 uri、args、body、h |
 | CVE-2026-156354 | SKIP | HIGH | Given materials identify the vulnerable function (landap_change_idpassword) and component (lanconfig) but provide no concrete HTTP endpoint, parameter names, or payload syntax. The PoC section explici |
+| CVE-2026-156441 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
+| CVE-2026-156442 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
 | CVE-2026-156546 | SKIP | HIGH | 该漏洞位于 OpenStack meta-operator 的 Kubernetes 资源协调与命名空间归属判断逻辑中，利用方式是已认证用户在项目命名空间创建同名 OpenStack 自定义资源，触发 operator 改写集群级 RoleBinding 和 admission webhook 配置。给定材料未提供任何可由 WAF 识别的具体 HTTP 端点、请求路径、查询参数、请求体或头部特征， |
 | CVE-2026-156583 | SKIP | HIGH | 材料只提供了端点路径 /www/cgi-bin/cstecgi.cgi、函数名 setStaticDhcpRules、参数名 mac 和“命令注入”结论，没有给出实际 HTTP 请求的调用方式、参数编码以及具体的 payload 指纹。因此，如果不猜测请求侧特征，就无法构造同时满足端点锚定、高特异性以及 attack、normal 测试要求的内联规则。 |
 | CVE-2026-156585 | RULE | MEDIUM | 材料明确给出端点 /cstecgi.cgi 与无需令牌的 getCrpcConfig/getCrpcCfg 处理路径；规则以该端点加具体处理名作为高特异指纹，同时覆盖原始查询串和请求体，避免仅按方法或内容类型拦截。因缺少完整 PoC 请求参数格式，置信度为 MEDIUM。 |
@@ -78,8 +84,18 @@
 | CVE-2026-157914 | SKIP | HIGH | 材料仅描述 Admin.cfc invoke() 的认证缺失与 cfadmin schedule 逻辑，未给出可利用的 HTTP 请求路径、参数名/参数结构或可直接匹配的高特异 payload 指纹；无法在不猜测的前提下构造满足端点锚定要求的规则。 |
 | CVE-2026-157917 | SKIP | HIGH | 给定材料只描述了 OpenJPIP 服务端 aux_streaming() 的整数下溢及辅助 TCP 传输导致的堆越界读取，未提供可观测的 HTTP 请求路径、查询参数、请求头或载荷片段，无法在不猜测的前提下锚定具体端点或高特异请求侧指纹。 |
 | CVE-2026-157933 | SKIP | HIGH | CVE-2026-157933 是服务端 OAuth/OIDC 账号关联逻辑缺陷：LinkAccount() 在处理 Flow API 第三方登录时跳过了 email_verified 校验。给定材料只包含漏洞描述、源码文件路径和修复提交信息，未提供具体的 HTTP 端点、请求参数、回调路径或高特异性的 payload 指纹。攻击请求与正常 OAuth/OIDC 关联请求在 HTTP 层面取决于提 |
+| CVE-2026-158145 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
 | CVE-2026-158189 | SKIP | HIGH | 该 CVE 是 Kubernetes 多集群 Global Hub Operator 的权限提升问题，成因是租户创建的 MulticlusterGlobalHub/MulticlusterGlobalHubAgent 自定义资源（CR）被选为单例（singleton）后，使租户命名空间中的 ServiceAccount 获得过宽的集群权限。给定材料没有任何 HTTP 请求 PoC、API 端点路径 |
 | CVE-2026-158192 | SKIP | HIGH | 材料仅描述 Agent Sandbox 路由器存在跨命名空间越权访问和代理请求的问题，未给出路由器的具体端点路径、参数名或请求载荷特征，因此无法在不猜测的情况下构造锚定具体端点或高特异 payload 指纹的请求侧规则。 |
+| CVE-2026-158535 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
+| CVE-2026-158537 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
+| CVE-2026-158539 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
+| CVE-2026-158540 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
 | CVE-2026-71358 | SKIP | HIGH | 材料仅提供 CVE 描述与元数据，未给出可确定请求侧特征的端点、参数或 payload 指纹。SSRF 利用形式可能因具体功能接口与参数而异，无法在不猜测的前提下编写锚定具体端点或高特异 payload 的规则。 |
 | CVE-2026-7369 | REJECT | - | LLM 输出不是合法 JSON |
 | CVE-2026-77208 | SKIP | HIGH | 给定材料仅说明 Flowable 的 process、case、task 变量 REST 端点存在 Java 反序列化漏洞，并提到变量类型为 serializable，但未给出具体端点路径、请求体字段结构、参数名、编码方式或任何实际 PoC 请求片段。因此无法在不猜测的情况下确定可锚定的端点或高特异 payload 指纹，按规则要求应输出 SKIP。 |

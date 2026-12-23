@@ -181,6 +181,13 @@
   "reason": "CVE 描述和 PoC/证据片段仅说明 ServiceNow AI Platform 存在未认证的沙箱逃逸与任意代码执行，未提供具体端点路径、请求参数名、请求体结构或可选用的高特异 payload 指纹。材料虽提到 Unsafe Reflection 和脚本沙箱绕过，但无请求侧可观测特征；若按 method、content_type 或泛化路径构造规则，会违反禁止猜测和禁止泛化拦截的要求，因此无法",
   "result": "SKIP"
  },
+ "CVE-2026-144980": {
+  "at": "2026-12-23T22:21:13Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
  "CVE-2026-145459": {
   "at": "2026-12-23T01:41:04Z",
   "confidence": "HIGH",
@@ -313,6 +320,20 @@
   "model": "opencode/deepseek-v4.1-flash-free",
   "reason": "Given materials identify the vulnerable function (landap_change_idpassword) and component (lanconfig) but provide no concrete HTTP endpoint, parameter names, or payload syntax. The PoC section explici",
   "result": "SKIP"
+ },
+ "CVE-2026-156441": {
+  "at": "2026-12-23T22:21:13Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
+ "CVE-2026-156442": {
+  "at": "2026-12-23T22:21:13Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
  },
  "CVE-2026-156546": {
   "at": "2026-12-23T01:41:04Z",
@@ -517,6 +538,13 @@
   "reason": "CVE-2026-157933 是服务端 OAuth/OIDC 账号关联逻辑缺陷：LinkAccount() 在处理 Flow API 第三方登录时跳过了 email_verified 校验。给定材料只包含漏洞描述、源码文件路径和修复提交信息，未提供具体的 HTTP 端点、请求参数、回调路径或高特异性的 payload 指纹。攻击请求与正常 OAuth/OIDC 关联请求在 HTTP 层面取决于提",
   "result": "SKIP"
  },
+ "CVE-2026-158145": {
+  "at": "2026-12-23T22:21:13Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
  "CVE-2026-158189": {
   "at": "2026-12-23T01:41:04Z",
   "confidence": "HIGH",
@@ -530,6 +558,34 @@
   "model": "opencode/deepseek-v4.1-flash-free",
   "reason": "材料仅描述 Agent Sandbox 路由器存在跨命名空间越权访问和代理请求的问题，未给出路由器的具体端点路径、参数名或请求载荷特征，因此无法在不猜测的情况下构造锚定具体端点或高特异 payload 指纹的请求侧规则。",
   "result": "SKIP"
+ },
+ "CVE-2026-158535": {
+  "at": "2026-12-23T22:21:13Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
+ "CVE-2026-158537": {
+  "at": "2026-12-23T22:21:13Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
+ "CVE-2026-158539": {
+  "at": "2026-12-23T22:21:13Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
+ "CVE-2026-158540": {
+  "at": "2026-12-23T22:21:13Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
  },
  "CVE-2026-71358": {
   "at": "2026-12-23T01:41:04Z",
