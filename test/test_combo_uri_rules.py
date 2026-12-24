@@ -362,6 +362,42 @@ def test_llm_20261223(rules):
     return 1 if failed else 0
 
 
+def test_brevo_14436(rules):
+    """CVE-2025-14436 Brevo 回调存储型 XSS 回归 (人工收紧草稿: 端点+参数值内锚定, 覆盖 body/query 双载体)。"""
+    cases = [
+        ('POST', '/index.php?pagename=sendinblue-callback',
+         'user_connection_id=%3Cimg%20src%3Dx%20onerror%3Dalert(document.domain)%3E', True),
+        ('POST', '/index.php?pagename=sendinblue-callback',
+         'user_connection_id=<img src=x onerror=alert(document.domain)>', True),
+        ('POST', '/index.php?pagename=sendinblue-callback',
+         'a=1&user_connection_id=%3Csvg%2Fonload%3Dalert(1)%3E', True),
+        ('POST', '/index.php?pagename=sendinblue-callback',
+         'user_connection_id=%3Cscript%3Ealert(1)%3C%2Fscript%3E&x=2', True),
+        ('GET', '/index.php?pagename=sendinblue-callback&user_connection_id=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E',
+         None, True),
+        # 放行: 正常回调 / 无事件指纹 HTML / 非回调端点 / 草稿误拦场景 / 参数名不同
+        ('POST', '/index.php?pagename=sendinblue-callback', 'user_connection_id=abc123token456', False),
+        ('POST', '/index.php?pagename=sendinblue-callback', 'user_connection_id=%3Cp%3Ehello%3C%2Fp%3E', False),
+        ('POST', '/index.php?pagename=other', 'user_connection_id=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E', False),
+        ('POST', '/wp-admin/post.php', 'content=%3Cp%20onclick%3Dalert(1)%3Ex%3C%2Fp%3E', False),
+        ('POST', '/index.php?pagename=sendinblue-callback', 'connection_id=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E', False),
+    ]
+    failed = total = 0
+    bad = []
+    for method, uri, body, expect in cases:
+        total += 1
+        args = uri.split('?', 1)[1] if '?' in uri else ''
+        path = uri.split('?', 1)[0]
+        hit = ev_expr(rules['CVE-2025-14436 Brevo callback stored XSS'], method, path, args, body or '')
+        if hit != expect:
+            bad.append((method, uri[:44], (body or '')[:44], expect, hit))
+            failed += 1
+    print('%-4s Brevo 14436 stored XSS (%d 例)' % ('PASS' if not bad else 'FAIL', len(cases)))
+    for b in bad:
+        print('     bad:', b)
+    return 1 if failed else 0
+
+
 def main():
     rules = load_rules()
     passed = failed = 0
@@ -384,6 +420,7 @@ def main():
     failed += test_geoserver_120705(rules)
     failed += test_llm_20261222(rules)
     failed += test_llm_20261223(rules)
+    failed += test_brevo_14436(rules)
     print('----')
     print('pass=%d fail=%d' % (passed, failed))
     return 1 if failed else 0

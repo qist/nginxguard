@@ -143,6 +143,13 @@
 # CVE-2026-156585: cstecgi.cgi getCrpcConfig/getCrpcCfg 无令牌处理 (MEDIUM; LLM 草稿仅端点锚定会误拦该 CGI 全部请求, 按其描述意图人工补处理名指纹)
 {"id":"CVE-2026-156585 cstecgi getCrpcConfig","if":["AND",{"cond":"uri","op":"contains","value":"/cstecgi.cgi"},["OR",{"cond":"args","op":"re","value":"(?i)getcrpcc(?:onfig|fg)"},{"cond":"body","op":"re","value":"(?i)getcrpcc(?:onfig|fg)"}]],"action":"BLOCK"}
 
+# ===== 2026-12-24 daily-cve nuclei2combo 生成规则 (nuclei 模板来源, 已复核) =====
+# CVE-2025-14436: Brevo for WooCommerce <=4.0.49 未认证存储型 XSS (KEV/vkev, CVSS 7.2,
+# 漏洞参数 user_connection_id, 回调端点 /index.php?pagename=sendinblue-callback)
+# 拦截: 回调端点 且 user_connection_id 值内含 <tag on..=> / <script 载荷 (POST body 与 query 两种载体)
+# (原草稿锚点 /index.php + 全局 on..=/{{..}} 指纹过宽会误拦正常富文本提交, 人工收紧为端点+参数值内锚定)
+{"id":"CVE-2025-14436 Brevo callback stored XSS","if":["OR",["AND",{"cond":"method","op":"eq","value":"POST"},{"cond":"args","op":"re","value":"(?i)(?:^|&)pagename(?:=|%3d)sendinblue-callback(?:&|$)"},{"cond":"body","op":"re","value":"(?i)(?:^|&)user_connection_id(?:=|%3d)[^&\r\n]{0,512}?(?:(?:<|%3c)\\s*[a-z][a-z0-9]{0,31}[^&\r\n]{0,512}?(?:%2f|[^a-zA-Z])on[a-z]{2,30}(?:\\s|%20)*(?:=|%3d)|(?:<|%3c)(?:\\s|%20)*script)"}],["AND",{"cond":"args","op":"re","value":"(?i)(?:^|&)pagename(?:=|%3d)sendinblue-callback(?:&|$)"},{"cond":"args","op":"re","value":"(?i)(?:^|&)user_connection_id(?:=|%3d)[^&]{0,1024}?(?:(?:<|%3c)\\s*[a-z][a-z0-9]{0,31}[^&]{0,512}?(?:%2f|[^a-zA-Z])on[a-z]{2,30}(?:\\s|%20)*(?:=|%3d)|(?:<|%3c)(?:\\s|%20)*script)"}]],"action":"BLOCK"}
+
 # ===== 组合规则示例 (默认注释, 取消注释即启用) =====
 # 示例 1: 扫描器 UA 命中且访问 /api/ 前缀 -> 拦截
 # {"id":"scanner-ua-on-api","if":["AND","user_agent",{"cond":"uri","op":"prefix","value":"/api/"}],"action":"BLOCK"}
