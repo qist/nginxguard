@@ -398,6 +398,86 @@ def test_brevo_14436(rules):
     return 1 if failed else 0
 
 
+def test_llm_20261224(rules):
+    """2026-12-24 LLM 旁路入库规则回归 (5 条, 含 3 条人工修复验证 + 1 条 header 条件规则)。"""
+    cases = [
+        ('CVE-2026-158897 tick-stock code save RCE', [
+         ('POST', '/api/strategies/code/save', '{"name":"s","code":"x=1","strict":false}', True),
+         ('POST', '/api/strategies/code/save', '{"code":"c=\"\".__class__.__mro__[1].__subclasses__()"}', True),
+         ('POST', '/api/strategies/code/save', '{"code":"mods=().__class__.__bases__[0].__subclasses__()"}', True),
+         ('POST', '/api/strategies/code/save', '{"code":"__builtins__"}', True),
+         ('POST', '/api/strategies/code/save', '{"code":"import os"}', False),
+         ('POST', '/api/strategies/code/save', '{"code":"d=self.__dict__"}', False),
+         ('POST', '/api/strategies/code/save', '{"strict":true,"code":"x"}', False),
+         ('POST', '/api/other/save', '{"code":"__builtins__"}', False)]),
+        ('CVE-2026-158825 tanstack devtools install RCE', [
+         ('POST', '/__devtools/send', '{"event":"install-devtools","package":"evil"}', True),
+         ('POST', '/__devtools/send', '{"event":"install%2ddevtools"}', True),
+         ('POST', '/__devtools/send', '{"event":"select-devtools"}', False),
+         ('POST', '/__devtools/other', '{"event":"install-devtools"}', False)]),
+        ('CVE-2025-71506 hedgefund save-json traversal', [
+         ('POST', '/storage/save-json', '{"filename":"../../etc/x.json","data":{}}', True),
+         ('POST', '/storage/save-json', '{"filename":"..\\x.json"}', True),
+         ('POST', '/storage/save-json', '{"filename":"%2e%2e%2fx.json"}', True),
+         ('POST', '/storage/save-json', '{"filename":"/etc/x.json"}', True),
+         ('POST', '/storage/save-json', '{"filename":"sub/dir/x.json"}', False),
+         ('POST', '/storage/save-json', '{"filename":"report.json"}', False),
+         ('POST', '/storage/save-other', '{"filename":"../../x"}', False)]),
+        ('CVE-2026-158949 serve_spa traversal secrets', [
+         ('GET', '/static/../.env', None, True),
+         ('GET', '/%2e%2e/.env', None, True),
+         ('GET', '/static%2f..%2f.session_secret', None, True),
+         ('GET', '/x/..%2f.env', None, True),
+         ('GET', '/static/../app.py', None, False),
+         ('GET', '/docs/readme.env2', None, False),
+         ('GET', '/x/....env', None, False)]),
+    ]
+    failed = total = 0
+    for rid, rcases in cases:
+        bad = []
+        for method, uri, body, expect in rcases:
+            total += 1
+            args = uri.split('?', 1)[1] if '?' in uri else ''
+            path = uri.split('?', 1)[0]
+            hit = ev_expr(rules[rid], method, path, args, body or '')
+            if hit != expect:
+                bad.append((method, uri[:44], (body or '')[:44], expect, hit))
+                failed += 1
+        print('%-4s %s (%d 例)' % ('PASS' if not bad else 'FAIL', rid.split(' ')[1], len(rcases)))
+        for b in bad:
+            print('     bad:', b)
+
+    # CVE-2026-155829 header 条件规则单独模拟 (ev_expr 不支持 header)
+    conds = rules['CVE-2026-155829 homelab ws lifetime dos']
+    hdr_cases = [
+        ('GET', '/ws/lifetime', {'Upgrade': 'websocket'}, True),
+        ('GET', '/ws/lifetime', {'Upgrade': 'WebSocket'}, True),
+        ('GET', '/ws/lifetime', {}, False),
+        ('GET', '/ws/other', {'Upgrade': 'websocket'}, False),
+        ('POST', '/ws/lifetime', {'upgrade': 'WebSocket, other'}, True),
+    ]
+    for method, uri, hdrs, expect in hdr_cases:
+        total += 1
+        header_text = '\r\n'.join('%s: %s' % kv for kv in hdrs.items())
+        hit = True
+        for c in conds[1:]:
+            f, op, v = c['cond'], c.get('op', 're'), c['value']
+            if f == 'uri':
+                ok = v.lower() in uri.lower() if op == 'contains' else (uri == v if op == 'eq' else bool(re.search(v, uri, re.I)))
+            elif f == 'header':
+                ok = bool(re.search(v, header_text, re.I))
+            else:
+                ok = False
+            if not ok:
+                hit = False
+                break
+        if hit != expect:
+            print('     bad hdr:', (method, uri, hdrs, expect, hit))
+            failed += 1
+    print('%-4s homelab 155829 ws lifetime (%d 例)' % ('PASS' if failed == 0 else 'FAIL', len(hdr_cases)))
+    return 1 if failed else 0
+
+
 def main():
     rules = load_rules()
     passed = failed = 0
@@ -421,6 +501,7 @@ def main():
     failed += test_llm_20261222(rules)
     failed += test_llm_20261223(rules)
     failed += test_brevo_14436(rules)
+    failed += test_llm_20261224(rules)
     print('----')
     print('pass=%d fail=%d' % (passed, failed))
     return 1 if failed else 0

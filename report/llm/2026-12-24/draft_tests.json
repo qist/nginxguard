@@ -1,0 +1,133 @@
+[
+  {
+    "id": "CVE-2026-158535",
+    "cases": [
+      {
+        "attack": {
+          "method": "POST",
+          "url": "/cstecgi.cgi",
+          "body": "topicurl=getInitCfg",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded"
+          }
+        },
+        "normal": {
+          "method": "GET",
+          "url": "/cstecgi.cgi?x=1",
+          "body": null,
+          "headers": {}
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2026-158897",
+    "cases": [
+      {
+        "attack": {
+          "method": "POST",
+          "url": "/api/strategies/code/save",
+          "body": "{\"code\":\"x.__class__.__base__.__subclasses__()\",\"strict\":false}",
+          "headers": {
+            "Content-Type": "application/json"
+          }
+        },
+        "normal": {
+          "method": "POST",
+          "url": "/api/strategies/code/save",
+          "body": "{\"code\":\"class Strategy:\\n    def __init__(self):\\n        self.x = 1\",\"strict\":true}",
+          "headers": {
+            "Content-Type": "application/json"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2026-158825",
+    "cases": [
+      {
+        "attack": {
+          "method": "POST",
+          "url": "/__devtools/send",
+          "body": "{\"event\":\"install-devtools\",\"package\":\"attacker-pkg\"}",
+          "headers": {
+            "Content-Type": "application/json"
+          }
+        },
+        "normal": {
+          "method": "POST",
+          "url": "/__devtools/send",
+          "body": "{\"event\":\"ping\"}",
+          "headers": {
+            "Content-Type": "application/json"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2025-71506",
+    "cases": [
+      {
+        "attack": {
+          "method": "POST",
+          "url": "/storage/save-json",
+          "body": "{\"filename\":\"../../tmp/evil.json\",\"content\":{\"overwrite\":true}}",
+          "headers": {
+            "Content-Type": "application/json"
+          }
+        },
+        "normal": {
+          "method": "POST",
+          "url": "/storage/save-json",
+          "body": "{\"filename\":\"report.json\",\"content\":{\"ticker\":\"AAPL\"}}",
+          "headers": {
+            "Content-Type": "application/json"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2026-155829",
+    "cases": [
+      {
+        "attack": {
+          "method": "GET",
+          "url": "/ws/lifetime",
+          "body": null,
+          "headers": {
+            "Upgrade": "websocket",
+            "Connection": "Upgrade"
+          }
+        },
+        "normal": {
+          "method": "GET",
+          "url": "/api/diagrams?x=1",
+          "body": null,
+          "headers": {}
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2026-158949",
+    "cases": [
+      {
+        "attack": {
+          "method": "GET",
+          "url": "/%2e%2e/.env",
+          "body": null,
+          "headers": {}
+        },
+        "normal": {
+          "method": "GET",
+          "url": "/index.html",
+          "body": null,
+          "headers": {}
+        }
+      }
+    ]
+  }
+]

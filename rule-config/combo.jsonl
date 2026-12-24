@@ -150,6 +150,23 @@
 # (原草稿锚点 /index.php + 全局 on..=/{{..}} 指纹过宽会误拦正常富文本提交, 人工收紧为端点+参数值内锚定)
 {"id":"CVE-2025-14436 Brevo callback stored XSS","if":["OR",["AND",{"cond":"method","op":"eq","value":"POST"},{"cond":"args","op":"re","value":"(?i)(?:^|&)pagename(?:=|%3d)sendinblue-callback(?:&|$)"},{"cond":"body","op":"re","value":"(?i)(?:^|&)user_connection_id(?:=|%3d)[^&\r\n]{0,512}?(?:(?:<|%3c)\\s*[a-z][a-z0-9]{0,31}[^&\r\n]{0,512}?(?:%2f|[^a-zA-Z])on[a-z]{2,30}(?:\\s|%20)*(?:=|%3d)|(?:<|%3c)(?:\\s|%20)*script)"}],["AND",{"cond":"args","op":"re","value":"(?i)(?:^|&)pagename(?:=|%3d)sendinblue-callback(?:&|$)"},{"cond":"args","op":"re","value":"(?i)(?:^|&)user_connection_id(?:=|%3d)[^&]{0,1024}?(?:(?:<|%3c)\\s*[a-z][a-z0-9]{0,31}[^&]{0,512}?(?:%2f|[^a-zA-Z])on[a-z]{2,30}(?:\\s|%20)*(?:=|%3d)|(?:<|%3c)(?:\\s|%20)*script)"}]],"action":"BLOCK"}
 
+# ===== 2026-12-24 LLM 旁路生成规则 (janus, 人工复核; 100 条队列: 88 SKIP + 6 RULE + 6 REJECT, 1 条认证态缺陷拒绝入库, 3 条修正指纹) =====
+# CVE-2026-158897: tick-stock-panel <0.1.86 未认证代码注入 RCE (CRITICAL 9.8, POST /api/strategies/code/save)
+# 双向量: strict:false 关闭安全校验 / dunder 属性链绕过 AST 黑名单 (复核去掉常见合法代码易含的 __dict__)
+{"id":"CVE-2026-158897 tick-stock code save RCE","if":["AND",{"cond":"method","op":"eq","value":"POST"},{"cond":"uri","op":"contains","value":"/api/strategies/code/save"},{"cond":"body","op":"re","value":"(?i)\"strict\"\\s*:\\s*false|__(?:class|base|bases|mro|subclasses|globals|builtins|import|loader|spec|getattribute)__"}],"action":"BLOCK"}
+# CVE-2026-158825: TanStack devtools-vite <=0.8.8 CSRF 安装任意 npm 包执行 install 脚本 (HIGH 8.8, POST /__devtools/send, 生产环境不应存在该开发端点)
+{"id":"CVE-2026-158825 tanstack devtools install RCE","if":["AND",{"cond":"method","op":"eq","value":"POST"},{"cond":"uri","op":"contains","value":"/__devtools/send"},{"cond":"body","op":"re","value":"(?i)install(?:-|%2d)devtools"}],"action":"BLOCK"}
+# CVE-2025-71506: AI Hedge Fund save_json_file 路径穿越任意文件写 (HIGH 8.1, POST /storage/save-json filename)
+# 复核修复草稿误拦: 去掉裸 / (正常子目录文件名), 锚定 ../ 遍历或绝对路径/drive 形态
+{"id":"CVE-2025-71506 hedgefund save-json traversal","if":["AND",{"cond":"method","op":"eq","value":"POST"},{"cond":"uri","op":"contains","value":"/storage/save-json"},{"cond":"body","op":"re","value":"(?i)\"filename\"\\s*:\\s*\"(?:(?:\\\\|%2f|%5c|/)|(?:[a-zA-Z](?::|%3a)(?:\\\\|%5c|/|%2f))|[^\"\\r\\n]{0,256}?(?:\\.\\.|%2e%2e)(?:\\\\|%2f|%5c|/))"}],"action":"BLOCK"}
+# CVE-2026-155829: homelab-diagram <0.6.1 /ws/lifetime 免认证 WebSocket 触发 StopApplication 停服 (HIGH 7.5, 虚拟补丁拦该端点握手, 引擎 nginx/caddy 均支持 header 条件)
+{"id":"CVE-2026-155829 homelab ws lifetime dos","if":["AND",{"cond":"uri","op":"eq","value":"/ws/lifetime"},{"cond":"header","op":"re","value":"(?i)upgrade:\\s*websocket"}],"action":"BLOCK"}
+# CVE-2026-158949: daily_stock_analysis <3.14.2 serve_spa 路径穿越读 .env/.session_secret (HIGH 7.5)
+# 复核补形态: %2e%2e 段 + %2f/%5c/\\ 编码分隔符残留 (nginx 双编码残留与 caddy 解码后路径统一覆盖)
+{"id":"CVE-2026-158949 serve_spa traversal secrets","if":["AND",{"cond":"uri","op":"re","value":"(?:^|/|%2f|%5c|\\\\)(?:\\.\\.|%2e%2e)(?:/|%2f|%5c|\\\\|$)"},["OR",{"cond":"uri","op":"contains","value":".env"},{"cond":"uri","op":"contains","value":".session_secret"}]],"action":"BLOCK"}
+# CVE-2026-158535: TOTOLINK cstecgi /var/kkkkkk 认证态绕过 — 拒绝入库: 攻击请求(敏感 topic 无 token)与
+# 正常管理请求/出厂初始化流量在 HTTP 层无可靠区分指纹, 拦 topicurl= 会误拦全部管理 CGI (同 2026-12-23 OAuth LinkAccount SKIP)
+
 # ===== 组合规则示例 (默认注释, 取消注释即启用) =====
 # 示例 1: 扫描器 UA 命中且访问 /api/ 前缀 -> 拦截
 # {"id":"scanner-ua-on-api","if":["AND","user_agent",{"cond":"uri","op":"prefix","value":"/api/"}],"action":"BLOCK"}
