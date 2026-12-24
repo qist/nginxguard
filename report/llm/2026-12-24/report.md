@@ -1,9 +1,11 @@
 # LLM 旁路转换报告 2026-12-24
 
-模型: `janus` | 本轮处理 23 条 | 当日累计 100 条 | 当日草稿 6 条 | 队列剩余 0 条
+模型: `openai/gpt-4o-mini` | 本轮处理 8 条 | 当日累计 108 条 | 当日草稿 6 条 | 队列剩余 68 条
 
 | CVE | 结果 | 置信度 | 说明 |
 |---|---|---|---|
+| CVE-2020-37295 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
 | CVE-2022-20726 | SKIP | HIGH | 材料仅包含 Cisco IOx 多漏洞的概括性描述，未提供具体端点、参数、请求头或 PoC 片段；无法在不猜测的情况下确定请求侧特征，因此不生成规则。 |
 | CVE-2023-33953 | SKIP | HIGH | 材料只给出了 gRPC HPACK 解析器层面的漏洞描述，包括 HPACK 变长整数用首部零字节扩展、逐帧的元数据溢出检查、CONTINUATION 帧导致的无限缓冲等；这些都属于 HTTP/2 二进制帧或 HPACK 层的状态，并不构成请求行层面的特征。该材料未提供 PoC，也没有提供任何可映射到 uri、args、body、header、cookie 等允许条件的端点或载荷指纹。此外，这类漏洞 |
 | CVE-2023-4785 | SKIP | HIGH | CVE-2023-4785 是 Google gRPC 的 TCP 服务器因缺少错误处理而导致的拒绝服务漏洞，攻击通过建立大量连接实现，属于传输层或连接层上的行为；材料中没有提供任何具体的 HTTP 请求、特定端点或 payload 指纹，因此无法在不猜测的前提下构造出以具体请求特征为依据的 WAF 规则。 |
@@ -42,6 +44,8 @@
 | CVE-2026-155832 | SKIP | HIGH | 材料仅描述了 blockTemplates:link 动作及 uiSchemas 嵌套关联的角色/用户值，未提供具体 HTTP 端点、请求体字段结构或可锚定的 payload 指纹；缺少 PoC 片段，无法可靠构造命中攻击流量且不误伤正常请求的规则。 |
 | CVE-2026-156441 | SKIP | HIGH | 给定材料只说明 Quantum CatDV Server 存在未认证创建管理员账户的漏洞，并给出第三方扫描器链接，未提供具体端点、请求方法、参数名或请求体特征；无法据此构造符合要求的、锚定端点的请求侧规则或测试请求。 |
 | CVE-2026-156442 | SKIP | HIGH | The provided materials contain only generic descriptions and navigation/marketing text from the vendor and CISA pages. They contain no PoC payload, no vulnerable endpoint or parameter, and no request- |
+| CVE-2026-157897 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
 | CVE-2026-158145 | SKIP | HIGH | 材料仅披露了端点路径与参数名 cmd，PoC 片段未包含实际 HTTP 请求、参数位置（查询串或请求体）、编码形式或具体注入 payload。无法在不猜测的情况下确定高特异的请求侧特征及对应测试请求，因此不生成规则。 |
 | CVE-2026-158150 | SKIP | HIGH | 材料仅提供 CVE 描述，未采集到 PoC 片段；虽提及 plugin_local_debug_set.cgi 与参数 localdebug，但无法确定该参数位于查询串还是请求体、其触发值形态及完整请求侧特征。按要求不得猜测，故输出 SKIP。 |
 | CVE-2026-158151 | SKIP | HIGH | 材料只说明了端点 get_wan_type.cgi 和参数 uiname 可能触发空指针解引用，未提供 PoC 或实际请求片段，因此无法确定请求方法、参数编码形式及高特异 payload 指纹；按规则不得仅凭端点和参数名猜测，输出 SKIP。 |
@@ -96,6 +100,18 @@
 | CVE-2026-158974 | SKIP | HIGH | 该漏洞源于 Coraza 3.9.0 之前版本的 multipart 解析器：它在写入 FILES 等集合时，把键写成了空字符串而不是字段名，导致运维方按字段名设置的键控规则静默失效。根因在 WAF 引擎内部，无法靠单个请求中的固定指纹唯一识别。CVE 描述只给出攻击者可任意选择的文件名示例 shell.php，没有具体端点、字段名、上传路径或 PoC，也无法提供固定的 multipart 报文特 |
 | CVE-2026-158983 | SKIP | HIGH | 仅凭描述无法确定请求侧可区分特征。漏洞本质是 miniserv 对已认证本地用户的 sudo 权限检查缺失，攻击者使用自身密码通过 /pam_login.cgi 或 localauth 正常登录即可获得 root 会话；其登录请求与合法用户登录在 HTTP 层面没有可观测差异，且材料未提供 PoC、特定参数或 payload 指纹。若仅按 /pam_login.cgi 或 method/conte |
 | CVE-2026-158987 | REJECT | MEDIUM | 描述明确指出：未认证攻击者通过 /?ws WebSocket 发送命令消息。该端点路径与 WebSocket 升级头组合可作为请求侧特征；由于缺少具体命令消息载荷，规则定位到 /?ws 的 WebSocket 握手。 / eq 值过短 |
+| CVE-2026-159152 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
+| CVE-2026-159153 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
+| CVE-2026-159174 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
+| CVE-2026-159443 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
+| CVE-2026-159562 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
+| CVE-2026-159564 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK
+ |
 | CVE-2026-16995 | SKIP | LOW | 材料仅有描述: IBM Security Verify Access 10.0-10.0.9.4 IF001 与 IBM Verify Identity Access 11.0-11.0.3.2 IF001 Appliance 存在 Java 对象不安全反序列化导致远程代码执行。未提供 PoC、受影响端点、参数名、序列化格式特征或请求侧指纹, 无法锚定具体端点或高特异 payload 指纹; 按规 |
 | CVE-2026-17127 | SKIP | HIGH | 给定材料只描述了远程已认证攻击者因用户提供 URL 校验不当而获取内部网络服务敏感信息；材料既没有提供受影响的具体端点、URL 参数名，也没有提供 payload、编码形式或请求方法等可用于构造请求侧规则的特征，因此无法锚定具体的端点或高特异性的 payload 指纹。 |
 | CVE-2026-17205 | SKIP | HIGH | 材料仅包含 CVE 描述与参考链接，未提供 PoC、请求片段或端点/参数/证书处理细节，无法确定请求侧特征，按规则不得猜测。 |
