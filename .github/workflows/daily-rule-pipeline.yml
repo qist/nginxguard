@@ -1,9 +1,10 @@
 # 每日 CVE 规则流水线 (P1+P2): 采集 → 确定性转换 → PoC/LLM 旁路草稿 → 单测 → 自动 PR
 # 原则: 检测主路径不接 LLM; LLM 仅离线旁路 (无 nuclei 模板的高危 CVE);
 #       PR 是人工审核卡点, 草稿规则必须人工确认后才转入 rule-config/combo.jsonl, 本流水线不直接改检测规则。
-# LLM 凭据: CI 固定走 GitHub Models (GITHUB_TOKEN + permissions models: read, 无需额外 secret);
-#           可用 repo variable LLM_MODEL / LLM_BASE_URL 覆盖模型与端点 (配 secrets.LLM_API_KEY 可切到自有兼容端点);
-#           无凭据时旁路自动跳过并保留队列; opencode 免费模型仅本地 janus / 自托管 runner 使用, CI 不启用。
+# LLM 凭据: GitHub Models 已于 2026-07-30 退役, CI 默认走匿名免费 OpenAI 兼容多端点兜底
+#           (free.ai -> kilo -> opencode -> pollinations, 无需额外 secret);
+#           可用 repo variable LLM_BASE_URL / LLM_MODEL + secrets.LLM_API_KEY 切到自有兼容端点 (如 OpenRouter);
+#           全部端点失败时旁路跳过并保留队列, 不阻断流水线; opencode 免费模型仅本地/兜底使用。
 # 时区: UTC 18:00 = 北京时间 02:00
 # 防重: main 无基线 state 且已有未合并的 daily-cve PR 时跳过本轮, 避免重复基线 PR 积累
 name: daily-rule-pipeline
@@ -16,7 +17,6 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  models: read
 
 concurrency:
   group: daily-rule-pipeline
@@ -77,14 +77,13 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 tools/poc_collect.py --state state --out report/poc --max 8
 
-      - name: LLM 旁路生成 combo 草稿 (无凭据自动跳过; 仅产出草稿待人工审核)
+      - name: LLM 旁路生成 combo 草稿 (匿名免费多端点兜底; 仅产出草稿待人工审核)
         if: steps.dedup.outputs.skip != 'true'
         env:
-          GITHUB_TOKEN: ${{ github.token }}
-          LLM_PROVIDER: github
+          LLM_PROVIDER: auto
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
-          LLM_BASE_URL: ${{ vars.LLM_BASE_URL || 'https://models.github.ai/inference' }}
-          LLM_MODEL: ${{ vars.LLM_MODEL || 'openai/gpt-4o-mini' }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
         run: python3 tools/llm2combo.py --state state --poc report/poc --out report/llm --existing rule-config/combo.jsonl --max 8 --max-rules 5
 
       - name: 回归单测

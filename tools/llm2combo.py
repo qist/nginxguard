@@ -77,17 +77,32 @@ OPENCODE_READ_TOOL = {
 
 def llm_config():
     provider = (os.environ.get("LLM_PROVIDER") or "").strip().lower()
+    api_key = os.environ.get("LLM_API_KEY") or ""
+    base_override = os.environ.get("LLM_BASE_URL") or ""
+    model_override = os.environ.get("LLM_MODEL") or ""
     if provider == "opencode":
         # 匿名免费档: 不需要 key (有 LLM_API_KEY 则带上); 默认直连 opencode.ai
-        api_key = os.environ.get("LLM_API_KEY") or ""
-        base = os.environ.get("LLM_BASE_URL") or "https://opencode.ai/inference/openai/v1"
-        model = os.environ.get("LLM_MODEL") or "auto-free"
-    else:
-        api_key = os.environ.get("LLM_API_KEY") or os.environ.get("GITHUB_TOKEN") or ""
-        base = os.environ.get("LLM_BASE_URL") or "https://models.github.ai/inference"
-        model = os.environ.get("LLM_MODEL") or "openai/gpt-4o-mini"
-    sim = provider == "opencode" or os.environ.get("LLM_OPENCODE_SIM") == "1"
-    return {"api_key": api_key, "base_url": base.rstrip("/"), "model": model, "opencode_sim": sim}
+        return {"api_key": api_key, "base_url": (base_override or "https://opencode.ai/inference/openai/v1").rstrip("/"),
+                "model": model_override or "auto-free", "opencode_sim": True, "keyless": True}
+    if provider in ("", "free", "auto"):
+        # 默认匿名免费多端点兜底 (GitHub Models 于 2026-07-30 退役);
+        # 配了 LLM_API_KEY / LLM_BASE_URL / LLM_MODEL 则走单一自定义兼容端点
+        if api_key or base_override or model_override:
+            return {"api_key": api_key, "base_url": (base_override or "https://openrouter.ai/api/v1").rstrip("/"),
+                    "model": model_override or "openai/gpt-4o-mini", "opencode_sim": False, "keyless": bool(api_key)}
+        return {"api_key": "", "base_url": "https://api.free.ai/v1", "model": "mistral",
+                "opencode_sim": False, "keyless": True,
+                "fallbacks": [
+                    {"api_key": "", "base_url": "https://ai-gateway.kilo.ai/api/v1", "model": "kilo-auto/free",
+                     "opencode_sim": False, "keyless": True, "reasoning_effort": "none"},
+                    {"api_key": "", "base_url": "https://opencode.ai/inference/openai/v1",
+                     "model": "deepseek-v4.1-flash-free", "opencode_sim": True, "keyless": True},
+                    {"api_key": "", "base_url": "https://text.pollinations.ai/openai", "model": "openai-fast",
+                     "opencode_sim": False, "keyless": True},
+                ]}
+    return {"api_key": api_key or os.environ.get("GITHUB_TOKEN") or "",
+            "base_url": (base_override or "https://models.github.ai/inference").rstrip("/"),
+            "model": model_override or "openai/gpt-4o-mini", "opencode_sim": False, "keyless": False}
 
 
 def _is_free_model(m):
@@ -145,7 +160,9 @@ def build_chat_request(messages, cfg):
     model = cfg["model"]
     if cfg.get("opencode_sim") and "opencode.ai" in cfg["base_url"] and model.startswith("opencode/"):
         model = model.split("/", 1)[1]  # 直连 opencode.ai 时模型名不带 provider 前缀
-    payload = {"model": model, "messages": messages, "temperature": 0, "max_tokens": 1500}
+    payload = {"model": model, "messages": messages, "temperature": 0, "max_tokens": 2500}
+    if cfg.get("reasoning_effort"):
+        payload["reasoning_effort"] = cfg["reasoning_effort"]
     headers = {"Content-Type": "application/json", "Accept": "application/json"}
     if cfg.get("api_key"):
         headers["Authorization"] = "Bearer " + cfg["api_key"]
@@ -179,9 +196,22 @@ def chat_completion(messages, cfg):
     except json.JSONDecodeError:
         raise ValueError("LLM 响应非 JSON: %s" % raw[:120])
     try:
-        return data["choices"][0]["message"]["content"]
+        content = data["choices"][0]["message"]["content"]
     except (KeyError, IndexError, TypeError):
         raise ValueError("LLM 响应缺少 choices: %s" % raw[:120])
+    if not content or not str(content).strip():
+        raise ValueError("LLM 响应内容为空: %s" % raw[:120])
+    return content
+
+
+def complete_with_failover(messages, cfg):
+    errs = []
+    for cand in [cfg] + list(cfg.get("fallbacks") or []):
+        try:
+            return chat_completion(messages, cand), cand
+        except Exception as e:
+            errs.append("%s: %s" % (cand["base_url"], str(e)[:80]))
+    raise RuntimeError(" | ".join(errs[:3]))
 
 
 def load_queue(state_dir):
@@ -502,7 +532,7 @@ def main():
     out_dir = pathlib.Path(args.out) / today
     out_dir.mkdir(parents=True, exist_ok=True)
     cfg = llm_config()
-    if not cfg["api_key"] and not cfg["opencode_sim"]:
+    if not cfg["api_key"] and not cfg["opencode_sim"] and not cfg.get("keyless"):
         msg = "未配置 LLM 凭据 (LLM_API_KEY 或 GITHUB_TOKEN), 跳过本轮; 队列保留 %d 条" % len(queue)
         (out_dir / "report.md").write_text("# LLM 旁路转换报告 %s\n\n%s\n" % (today, msg), encoding="utf-8")
         print("llm2combo: " + msg)
@@ -511,13 +541,18 @@ def main():
     existing_ids, existing_conds = load_existing(args.existing)
     cands = sorted(queue.values(), key=bypass_priority)[:max(args.max, 0)]
     rules, tests_out, rows, processed = [], [], [], []
+    failover_chain = list(cfg.get("fallbacks") or [])
     for cand in cands:
         if len(rules) >= args.max_rules:
             break
         cve = cand["cve"]
         ev = load_poc(args.poc, cve)
+        attempt_cfg = dict(cfg)
+        attempt_cfg["fallbacks"] = failover_chain
         try:
-            content = chat_completion(build_messages(cand, ev), cfg)
+            content, used_cfg = complete_with_failover(build_messages(cand, ev), attempt_cfg)
+            cfg = dict(used_cfg)
+            cfg["fallbacks"] = failover_chain
         except Exception as e:
             cand["attempts"] = int(cand.get("attempts") or 0) + 1
             if cand["attempts"] >= MAX_RETRY:
