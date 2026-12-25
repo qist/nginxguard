@@ -1,6 +1,6 @@
 # LLM 旁路转换报告 2026-12-25
 
-模型: `manual-review` (离线旁路 LLM 凭据不可用: GitHub Models 返回非 JSON `OK`, opencode 免费档 429) | 本轮处理 68 条 | 9 RULE + 59 SKIP | 队列剩余 0 条
+模型: `mistral` | 本轮处理 5 条 | 当日累计 73 条 | 当日草稿 9 条 | 队列剩余 1 条
 
 | CVE | 结果 | 置信度 | 说明 |
 |---|---|---|---|
@@ -46,6 +46,11 @@
 | CVE-2026-159272 | SKIP | HIGH | GalleryCMS 硬编码会话密钥, 服务端密钥管理缺陷, 无请求侧特征 |
 | CVE-2026-159274 | SKIP | HIGH | alldata querySql/tableName SQLi, 未给出 HTTP 端点/PoC, 已有通用 SQLi 规则覆盖 |
 | CVE-2026-159283 | SKIP | HIGH | WrenAI saveDataSource 缺失认证, 授权/认证态缺陷, 无请求侧区分指纹 |
+| CVE-2026-159295 | SKIP | MEDIUM | The CVE describes a missing authentication vulnerability in D-Link DIR-1260 via the Password argument in the cpe_end_point function of anweb. However, the provided PoC evidence is only a GitHub reposi |
+| CVE-2026-159296 | SKIP | HIGH | The CVE describes a resource consumption (DoS) vulnerability in the Linksys MR7350 lighttpd configuration file. The PoC reference directory name 'dos-maxconn42' suggests connection exhaustion, but no  |
+| CVE-2026-159331 | SKIP | HIGH | This is a hard-coded cryptographic key vulnerability in JWT authentication (backend/app/core/config.py). The attack vector involves forging JWT tokens using a known static secret key, which is a serve |
+| CVE-2026-159334 | SKIP | HIGH | The vulnerability is a hardcoded default credential (super_admin/harnessrouter) in the self-hosted Console authentication logic (selfhost-auth.ts). No specific request-side fingerprint (endpoint path, |
+| CVE-2026-159336 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): https://api.free.ai/v1: HTTP Error 429: Too Many Requests / https://ai-gateway.k |
 | CVE-2026-159417 | SKIP | HIGH | Convex Auth 邮箱/手机参数混用账号接管, 认证流程逻辑缺陷, 无请求侧高特异指纹 |
 | CVE-2026-159418 | SKIP | HIGH | Tianji 自定义监控脚本 SSRF, 需 workspace 写权限且脚本内容任意, 已有通用 SSRF/CMDi 规则覆盖 |
 | CVE-2026-159420 | SKIP | HIGH | Convex Auth 验证码限流绕过 (邮箱变体), 限流逻辑缺陷, 需速率层而非规则层防护 |
@@ -73,4 +78,4 @@
 | CVE-2026-159580 | SKIP | HIGH | Argo CD Bitbucket/AzureDevOps PR generator allowlist 绕过, 配置态授权缺陷, 无通用请求侧特征 |
 | CVE-2026-159594 | SKIP | HIGH | BlueZ ATT encode_pdu() 整数溢出, 蓝牙协议层漏洞, 非 HTTP 请求侧 |
 
-> 已人工复核 9 条规则转入 rule-config/combo.jsonl; 其余按协议层/认证态/库层不入库。
+> 草稿仅写入 report/llm/2026-12-25/, 需人工审核后转入 rule-config/combo.jsonl; 本工具不直接改检测规则。
