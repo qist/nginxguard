@@ -509,5 +509,61 @@
   "model": "manual-review",
   "reason": "BlueZ ATT encode_pdu() 整数溢出, 蓝牙协议层漏洞, 非 HTTP 请求侧",
   "result": "SKIP"
+ },
+ "CVE-2026-159629": {
+  "at": "2026-12-25T22:18:42Z",
+  "confidence": "HIGH",
+  "model": "openai-fast",
+  "reason": "CFDP (CCSDS Compact Data Transfer Protocol) is a space communications protocol operating over proprietary binary links, not HTTP. The vulnerability is in FilesystemBasedFilestore.constructTarget() whi",
+  "result": "SKIP"
+ },
+ "CVE-2026-159635": {
+  "at": "2026-12-25T22:18:42Z",
+  "confidence": "MEDIUM",
+  "model": "openai-fast",
+  "reason": "The vulnerability is a two-stage attack: (1) an authenticated user pushes a git tag containing shell metacharacters, then (2) requests the tagList API to trigger command execution. The PoC/reference m",
+  "result": "SKIP"
+ },
+ "CVE-2026-159640": {
+  "at": "2026-12-25T22:18:42Z",
+  "confidence": "MEDIUM",
+  "model": "openai-fast",
+  "reason": "The vulnerability is a stored OS command injection via the patch filePath field in Dokploy's patch.create/patch.saveFileAsPatch API. The payload is persisted in the database and later executed during ",
+  "result": "SKIP"
+ },
+ "CVE-2026-159697": {
+  "at": "2026-12-25T22:18:42Z",
+  "confidence": "-",
+  "model": "openai-fast",
+  "reason": "LLM 输出不是合法 JSON",
+  "result": "REJECT"
+ },
+ "CVE-2026-159702": {
+  "at": "2026-12-25T22:18:42Z",
+  "confidence": "-",
+  "model": "openai-fast",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): https://text.pollinations.ai/openai: HTTP Error 402: Payment Required | https://",
+  "result": "ERROR"
+ },
+ "CVE-2026-160023": {
+  "at": "2026-12-25T22:18:42Z",
+  "confidence": "LOW",
+  "model": "openai-fast",
+  "reason": "材料不足以确定请求侧特征。CVE-2026-160023 描述的是 Magnitude CLI ACN 本地方案中 CORS 起源验证缺失的漏洞，涉及 null 和 file:// 起源接受以及 /health /rpc 端点。但提供的材料仅为 GitHub 仓库导航链接和提交信息，未给出具体的 HTTP 请求结构、攻击 payload 格式或正常流量特征。无法提取出可用于构建 NginxGuar",
+  "result": "SKIP"
+ },
+ "CVE-2026-160024": {
+  "at": "2026-12-25T22:18:42Z",
+  "confidence": "-",
+  "model": "openai-fast",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): https://text.pollinations.ai/openai: HTTP Error 402: Payment Required | https://",
+  "result": "ERROR"
+ },
+ "CVE-2026-160025": {
+  "at": "2026-12-25T22:18:42Z",
+  "confidence": "LOW",
+  "model": "openai-fast",
+  "reason": "材料不足以确定请求侧特征。CVE-2026-160025 描述的是配置文件中硬编码凭证的存储漏洞，攻击者通过代码执行获取密钥后访问特定 API 端点。提供的参考链接指向 config.ini、main.py 和平台同步脚本的源码路径，但未提供实际的漏洞利用请求示例、具体的 API 路径模式或请求特征。无法从中推导出可供 WAF 规则锚定的具体端点或 payload 指纹。",
+  "result": "SKIP"
  }
 }
