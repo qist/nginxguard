@@ -608,6 +608,46 @@ def test_llm_20261225(rules):
     return failed
 
 
+def test_pr12_20261225(rules):
+    """PR #12 (2026-12-25) 人工复核入库规则回归 (2 条, 含 NOT / cookie / header 条件)。"""
+    cases = [
+        # CVE-2026-159295 D-Link /cpe JSON-RPC 鉴权绕过
+        ('CVE-2026-159295 dlink cpe jsonrpc auth bypass', 'POST', '/cpe',
+         '{"jsonrpc":"2.0","id":1,"method":"Login","params":{"Login":"root"}}', {}, True),
+        ('CVE-2026-159295 dlink cpe jsonrpc auth bypass', 'POST', '/cpe',
+         '{"jsonrpc":"2.0","id":1,"method":"GetConfig"}', {}, True),
+        ('CVE-2026-159295 dlink cpe jsonrpc auth bypass', 'POST', '/cpe',
+         '{"jsonrpc":"2.0","id":1,"method":"GetParameterValues"}', {}, True),
+        ('CVE-2026-159295 dlink cpe jsonrpc auth bypass', 'POST', '/cpe',
+         '{"jsonrpc":"2.0","id":1,"method":"Login","params":{"Login":"root","Password":"wrong"}}', {}, False),
+        ('CVE-2026-159295 dlink cpe jsonrpc auth bypass', 'POST', '/cpe',
+         '{"jsonrpc":"2.0","id":1,"method":"GetConfig"}', {'Cookie': 'DMSD-Access-Token=abc'}, False),
+        ('CVE-2026-159295 dlink cpe jsonrpc auth bypass', 'GET', '/other',
+         '{"jsonrpc":"2.0","id":1,"method":"GetConfig"}', {}, False),
+        # CVE-2026-159336 itsourcecode php_action 鉴权绕过
+        ('CVE-2026-159336 stock management php_action auth bypass', 'GET', '/stock/php_action/fetchProductData.php',
+         '', {}, True),
+        ('CVE-2026-159336 stock management php_action auth bypass', 'POST', '/php_action/createOrder.php',
+         'product=1', {}, True),
+        ('CVE-2026-159336 stock management php_action auth bypass', 'GET', '/stock/php_action/fetchProductData.php',
+         '', {'Cookie': 'PHPSESSID=abc123'}, False),
+        ('CVE-2026-159336 stock management php_action auth bypass', 'GET', '/stock/index.php', '', {}, False),
+    ]
+    failed = 0
+    by_rule = {}
+    for rid, method, url, body, hdrs, expect in cases:
+        by_rule.setdefault(rid, []).append((method, url, body, hdrs, expect))
+        got = _eval_full(rules[rid], method, url, body, hdrs)
+        if got != expect:
+            print('     bad: %s %s %s %s expect=%s got=%s' % (rid, method, url[:50], body[:40], expect, got))
+            failed += 1
+    for rid, rcases in by_rule.items():
+        print('%-4s %s (%d 例)' % ('PASS' if not any(
+            _eval_full(rules[rid], m, u, b, h) != e for m, u, b, h, e in rcases) else 'FAIL',
+            rid.split(' ')[1], len(rcases)))
+    return failed
+
+
 def main():
     rules = load_rules()
     passed = failed = 0
@@ -633,6 +673,7 @@ def main():
     failed += test_brevo_14436(rules)
     failed += test_llm_20261224(rules)
     failed += test_llm_20261225(rules)
+    failed += test_pr12_20261225(rules)
     print('----')
     print('pass=%d fail=%d' % (passed, failed))
     return 1 if failed else 0

@@ -294,39 +294,39 @@
   "result": "SKIP"
  },
  "CVE-2026-159295": {
-  "at": "2026-12-25T01:46:38Z",
-  "confidence": "MEDIUM",
-  "model": "mistral",
-  "reason": "The CVE describes a missing authentication vulnerability in D-Link DIR-1260 via the Password argument in the cpe_end_point function of anweb. However, the provided PoC evidence is only a GitHub reposi",
-  "result": "SKIP"
+  "at": "2026-12-25T02:00:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "D-Link DIR-1260 <=4.5.2 /cpe JSON-RPC 鉴权绕过 (CVSS 9.3, 公开 PoC): 锚定 /cpe + 无 Password 的 root Login 或无 DMSD-Access-Token 的 GetConfig/GetParameterValues",
+  "result": "RULE"
  },
  "CVE-2026-159296": {
-  "at": "2026-12-25T01:46:38Z",
+  "at": "2026-12-25T02:00:00Z",
   "confidence": "HIGH",
-  "model": "mistral",
-  "reason": "The CVE describes a resource consumption (DoS) vulnerability in the Linksys MR7350 lighttpd configuration file. The PoC reference directory name 'dos-maxconn42' suggests connection exhaustion, but no ",
+  "model": "manual-review",
+  "reason": "Linksys MR7350 lighttpd max-connections=42 半开连接耗尽 DoS (CVSS 7.5): 攻击为 60 条挂起 TCP 连接 + 大 Content-Length 不发包体, 属传输/连接层速率限制范畴, 单请求与正常 POST /JNAP/ 不可区分",
   "result": "SKIP"
  },
  "CVE-2026-159331": {
-  "at": "2026-12-25T01:46:38Z",
+  "at": "2026-12-25T02:00:00Z",
   "confidence": "HIGH",
-  "model": "mistral",
-  "reason": "This is a hard-coded cryptographic key vulnerability in JWT authentication (backend/app/core/config.py). The attack vector involves forging JWT tokens using a known static secret key, which is a serve",
+  "model": "manual-review",
+  "reason": "Securo <=0.19.0 硬编码 JWT SECRET_KEY (CVSS 7.3): 伪造 JWT 与合法 JWT 在请求侧形态一致, WAF 无法校验签名, 属服务端密钥管理缺陷",
   "result": "SKIP"
  },
  "CVE-2026-159334": {
-  "at": "2026-12-25T01:46:38Z",
+  "at": "2026-12-25T02:00:00Z",
   "confidence": "HIGH",
-  "model": "mistral",
-  "reason": "The vulnerability is a hardcoded default credential (super_admin/harnessrouter) in the self-hosted Console authentication logic (selfhost-auth.ts). No specific request-side fingerprint (endpoint path,",
+  "model": "manual-review",
+  "reason": "HarnessRouter <=0.44.4 硬编码默认凭据 super_admin/harnessrouter (CVSS 8.3): 默认凭据登录与正常管理员登录请求不可区分, 需账号/口令策略处置",
   "result": "SKIP"
  },
  "CVE-2026-159336": {
-  "at": "2026-12-25T01:46:38Z",
-  "confidence": "-",
-  "model": "mistral",
-  "reason": "LLM 调用失败 (第 1 次, 下轮重试): https://api.free.ai/v1: HTTP Error 429: Too Many Requests | https://ai-gateway.k",
-  "result": "ERROR"
+  "at": "2026-12-25T02:00:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "itsourcecode Stock Management System 1.0 php_action/core.php 鉴权跳转不终止 (公开 PoC): 锚定 /php_action/*.php 且无 PHPSESSID 会话 cookie",
+  "result": "RULE"
  },
  "CVE-2026-159417": {
   "at": "2026-12-25T01:05:00Z",

@@ -1,6 +1,6 @@
 # LLM 旁路转换报告 2026-12-25
 
-模型: `mistral` | 本轮处理 5 条 | 当日累计 73 条 | 当日草稿 9 条 | 队列剩余 1 条
+模型: `mistral` + `manual-review` | PR#12 5 条人工复核 (2 RULE + 3 SKIP) | 队列剩余 0 条
 
 | CVE | 结果 | 置信度 | 说明 |
 |---|---|---|---|
@@ -46,11 +46,11 @@
 | CVE-2026-159272 | SKIP | HIGH | GalleryCMS 硬编码会话密钥, 服务端密钥管理缺陷, 无请求侧特征 |
 | CVE-2026-159274 | SKIP | HIGH | alldata querySql/tableName SQLi, 未给出 HTTP 端点/PoC, 已有通用 SQLi 规则覆盖 |
 | CVE-2026-159283 | SKIP | HIGH | WrenAI saveDataSource 缺失认证, 授权/认证态缺陷, 无请求侧区分指纹 |
-| CVE-2026-159295 | SKIP | MEDIUM | The CVE describes a missing authentication vulnerability in D-Link DIR-1260 via the Password argument in the cpe_end_point function of anweb. However, the provided PoC evidence is only a GitHub reposi |
-| CVE-2026-159296 | SKIP | HIGH | The CVE describes a resource consumption (DoS) vulnerability in the Linksys MR7350 lighttpd configuration file. The PoC reference directory name 'dos-maxconn42' suggests connection exhaustion, but no  |
-| CVE-2026-159331 | SKIP | HIGH | This is a hard-coded cryptographic key vulnerability in JWT authentication (backend/app/core/config.py). The attack vector involves forging JWT tokens using a known static secret key, which is a serve |
-| CVE-2026-159334 | SKIP | HIGH | The vulnerability is a hardcoded default credential (super_admin/harnessrouter) in the self-hosted Console authentication logic (selfhost-auth.ts). No specific request-side fingerprint (endpoint path, |
-| CVE-2026-159336 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): https://api.free.ai/v1: HTTP Error 429: Too Many Requests / https://ai-gateway.k |
+| CVE-2026-159295 | RULE | HIGH | D-Link DIR-1260 <=4.5.2 /cpe JSON-RPC 鉴权绕过 (CVSS 9.3, 公开 PoC): 锚定 /cpe + 无 Password 的 root Login 或无 DMSD-Access-Token 的 GetConfig/GetParameterValues |
+| CVE-2026-159296 | SKIP | HIGH | Linksys MR7350 lighttpd max-connections=42 半开连接耗尽 DoS (CVSS 7.5): 攻击为 60 条挂起 TCP 连接 + 大 Content-Length 不发包体, 属传输/连接层速率限制范畴, 单请求与正常 POST /JNAP/ 不可区分 |
+| CVE-2026-159331 | SKIP | HIGH | Securo <=0.19.0 硬编码 JWT SECRET_KEY (CVSS 7.3): 伪造 JWT 与合法 JWT 在请求侧形态一致, WAF 无法校验签名, 属服务端密钥管理缺陷 |
+| CVE-2026-159334 | SKIP | HIGH | HarnessRouter <=0.44.4 硬编码默认凭据 super_admin/harnessrouter (CVSS 8.3): 默认凭据登录与正常管理员登录请求不可区分, 需账号/口令策略处置 |
+| CVE-2026-159336 | RULE | HIGH | itsourcecode Stock Management System 1.0 php_action/core.php 鉴权跳转不终止 (公开 PoC): 锚定 /php_action/*.php 且无 PHPSESSID 会话 cookie |
 | CVE-2026-159417 | SKIP | HIGH | Convex Auth 邮箱/手机参数混用账号接管, 认证流程逻辑缺陷, 无请求侧高特异指纹 |
 | CVE-2026-159418 | SKIP | HIGH | Tianji 自定义监控脚本 SSRF, 需 workspace 写权限且脚本内容任意, 已有通用 SSRF/CMDi 规则覆盖 |
 | CVE-2026-159420 | SKIP | HIGH | Convex Auth 验证码限流绕过 (邮箱变体), 限流逻辑缺陷, 需速率层而非规则层防护 |

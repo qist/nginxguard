@@ -187,6 +187,12 @@
 # CVE-2026-159169: Directus <12.8.0 convertWildcards() 通配符别名内存耗尽 DoS (CVSS 7.5): 同时出现 fields=* 与 alias[*]
 {"id":"CVE-2026-159169 directus wildcard alias dos","if":["AND",["OR",{"cond":"args","op":"re","value":"(?i)(?:^|&)fields(?:=|%3[dD])(?:\\*|%2[aA])(?:&|$)"},{"cond":"body","op":"re","value":"(?i)(?:^|&)fields(?:=|%3[dD])(?:\\*|%2[aA])(?:&|$)"}],["OR",{"cond":"args","op":"re","value":"(?i)(?:^|&)alias(?:\\[|%5[bB])(?:\\*|%2[aA])(?:\\]|%5[dD])"},{"cond":"body","op":"re","value":"(?i)(?:^|&)alias(?:\\[|%5[bB])(?:\\*|%2[aA])(?:\\]|%5[dD])"}]],"action":"BLOCK"}
 
+# ===== 2026-12-25 PR#12 人工复核规则 (janus, 5-CVE 队列清空: 2 RULE + 3 SKIP) =====
+# CVE-2026-159295: D-Link DIR-1260 <=4.5.2 /cpe JSON-RPC 鉴权绕过 (CVSS 9.3, 公开 PoC): 锚定 /cpe + 无 Password 的 root Login 或无 DMSD-Access-Token 的 GetConfig/GetParameterValues
+{"id":"CVE-2026-159295 dlink cpe jsonrpc auth bypass","if":["AND",{"cond":"uri","op":"eq","value":"/cpe"},["OR",["AND",{"cond":"body","op":"re","value":"(?i)\"method\"\\s*:\\s*\"Login\""},{"cond":"body","op":"re","value":"(?i)\"Login\"\\s*:\\s*\"root\""},["NOT",{"cond":"body","op":"re","value":"(?i)\"Password\""}]],["AND",{"cond":"body","op":"re","value":"(?i)\"method\"\\s*:\\s*\"(?:GetConfig|GetParameterValues)\""},["NOT",{"cond":"header","op":"re","value":"(?i)dmsd-access-token"}]]]],"action":"BLOCK"}
+# CVE-2026-159336: itsourcecode Stock Management System 1.0 php_action/core.php 鉴权跳转不终止 (公开 PoC): 锚定 /php_action/*.php 且无 PHPSESSID 会话 cookie
+{"id":"CVE-2026-159336 stock management php_action auth bypass","if":["AND",{"cond":"uri","op":"re","value":"(?i)(?:^|/)php_action/[a-z0-9_]+\\.php$"},["NOT",{"cond":"cookie","op":"re","value":"(?i)\\bPHPSESSID\\s*="}]],"action":"BLOCK"}
+
 # ===== 组合规则示例 (默认注释, 取消注释即启用) =====
 # 示例 1: 扫描器 UA 命中且访问 /api/ 前缀 -> 拦截
 # {"id":"scanner-ua-on-api","if":["AND","user_agent",{"cond":"uri","op":"prefix","value":"/api/"}],"action":"BLOCK"}
