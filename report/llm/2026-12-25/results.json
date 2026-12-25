@@ -1,0 +1,478 @@
+{
+ "CVE-2020-37295": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "node-git-lib 库函数 add() 命令注入, 无 HTTP 端点/请求侧特征",
+  "result": "SKIP"
+ },
+ "CVE-2026-125539": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Windows Cloud Files 驱动本地提权, 非 HTTP 请求侧",
+  "result": "SKIP"
+ },
+ "CVE-2026-128008": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Windows IIS 协议层越界读 (网络栈), 攻击帧不进入 HTTP 请求检测",
+  "result": "SKIP"
+ },
+ "CVE-2026-128142": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Windows IIS 协议层堆溢出 (网络栈), 攻击帧不进入 HTTP 请求检测",
+  "result": "SKIP"
+ },
+ "CVE-2026-131683": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Windows Print Spooler UAF 本地提权, 非 HTTP 请求侧",
+  "result": "SKIP"
+ },
+ "CVE-2026-133062": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Moodle 外部数据库选课插件 SQLi, 依赖应用端点与认证态, 无通用高特异指纹",
+  "result": "SKIP"
+ },
+ "CVE-2026-134105": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "SQL Server 本地反序列化提权, 非 HTTP 请求侧",
+  "result": "SKIP"
+ },
+ "CVE-2026-134107": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "SQL Server 网络协议 UAF, 非 HTTP 请求侧",
+  "result": "SKIP"
+ },
+ "CVE-2026-142657": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "PowerShell 本地安全特性绕过, 非 HTTP 请求侧",
+  "result": "SKIP"
+ },
+ "CVE-2026-142670": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Windows SMB 客户端 UAF DoS, 非 HTTP 请求侧",
+  "result": "SKIP"
+ },
+ "CVE-2026-142680": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Windows 私有字符编辑器本地堆溢出, 非 HTTP 请求侧",
+  "result": "SKIP"
+ },
+ "CVE-2026-142716": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Windows HTTP Protocol Stack (http.sys) 协议层 DoS, 攻击帧不进入 WAF",
+  "result": "SKIP"
+ },
+ "CVE-2026-142731": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Windows DirectX 本地 UAF, 非 HTTP 请求侧",
+  "result": "SKIP"
+ },
+ "CVE-2026-142745": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Windows SMB 客户端类型混淆 DoS, 非 HTTP 请求侧",
+  "result": "SKIP"
+ },
+ "CVE-2026-142759": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "SQL Server TDS 网络协议 SQLi 提权, 非 HTTP 请求侧",
+  "result": "SKIP"
+ },
+ "CVE-2026-144357": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "SQL Server 网络协议堆溢出, 非 HTTP 请求侧",
+  "result": "SKIP"
+ },
+ "CVE-2026-157897": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "SeaDoc sdoc-server <=3.0.11 applyOperations() 原型污染 (CRITICAL 9.9): 仅拦同时含 __proto__ 路径与 slate set_node/insert_node 操作",
+  "result": "RULE"
+ },
+ "CVE-2026-157950": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Quarkus MCP 通知流 ID 可预测/所有权校验缺陷, 无请求侧高特异指纹",
+  "result": "SKIP"
+ },
+ "CVE-2026-159132": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "GoClaw 用户身份伪造 (认证态缺陷), user_id/X-GoClaw-User-Id 正常与攻击请求不可区分",
+  "result": "SKIP"
+ },
+ "CVE-2026-159133": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "GoClaw 多租户角色映射提权 (认证态缺陷), 无请求侧区分特征",
+  "result": "SKIP"
+ },
+ "CVE-2026-159138": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "eloquent-power-joins orderByPowerJoins SQLi, 依赖宿主应用排序参数, 已有通用 SQLi 规则覆盖",
+  "result": "SKIP"
+ },
+ "CVE-2026-159139": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Dagu 命令替换注入, 依赖 DAG 参数与 operator 权限, 已有通用命令注入规则覆盖",
+  "result": "SKIP"
+ },
+ "CVE-2026-159141": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "FileGator 缓存键大小写认证绕过, 请求侧与正常用户名不可区分",
+  "result": "SKIP"
+ },
+ "CVE-2026-159152": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "facileManager <=6.0.11 客户端安装分支未授权读 SSH 私钥 (CVSS 10.0, PoC 实证): 正常客户端只请求 ssh=user/key_pub, 锚定 key_priv + 固定 AUTHKEY default",
+  "result": "RULE"
+ },
+ "CVE-2026-159153": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Platypush <=1.4.1 /resources/<path> 未授权路径穿越 (CVSS 9.8, PoC 实证 ..%2f): uri 一次解码后 + 编码残留双层覆盖",
+  "result": "RULE"
+ },
+ "CVE-2026-159154": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Webmin save_user.cgi UID 范围越权, UID=0 在合法根账号编辑中亦存在, 误伤面不可接受",
+  "result": "SKIP"
+ },
+ "CVE-2026-159157": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "SonicJS 密码重置 Origin 投毒, 合法与伪造 Origin 无通用区分规则",
+  "result": "SKIP"
+ },
+ "CVE-2026-159159": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "libopenapi-validator 百分号编码路径校验绕过, 属路由归一化差异, 泛化拦截会误伤正常编码路径",
+  "result": "SKIP"
+ },
+ "CVE-2026-159160": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "libopenapi-validator base path 前缀剥离绕过 (/apistatus), 与正常 API 路径不可区分",
+  "result": "SKIP"
+ },
+ "CVE-2026-159162": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "openDCIM PanelPole2 属性 SQLi, 需认证写权限, 已有通用 SQLi 规则覆盖",
+  "result": "SKIP"
+ },
+ "CVE-2026-159168": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Directus apply-query 关系权限过滤丢失, 认证态/授权逻辑缺陷, 无请求侧指纹",
+  "result": "SKIP"
+ },
+ "CVE-2026-159169": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Directus <12.8.0 convertWildcards() 通配符别名内存耗尽 DoS (CVSS 7.5): 同时出现 fields=* 与 alias[*]",
+  "result": "RULE"
+ },
+ "CVE-2026-159172": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Workout-tracker auto_import_directory 路径设置越权, 合法配置与攻击路径均可为绝对路径, 无法区分",
+  "result": "SKIP"
+ },
+ "CVE-2026-159174": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "local-content-share <=37 五个文件处理端点路径穿越 (CVSS 9.8): 仅拦端点前缀 + 目录段穿越",
+  "result": "RULE"
+ },
+ "CVE-2026-159177": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "GoDoxy <0.36.0 分号路径参数/反斜杠鉴权绕过 (CVSS 7.5): 请求路径中出现 ..; / ..\\ / 编码残留形态",
+  "result": "RULE"
+ },
+ "CVE-2026-159184": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Filestash /onlyoffice/event SSRF, 合法回调本身携带内部 url 字段, 无法可靠区分恶意目标",
+  "result": "SKIP"
+ },
+ "CVE-2026-159269": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "mcp-for-stata dofile_path 命令注入, 未给出 HTTP 端点/PoC, 已有通用命令注入规则覆盖",
+  "result": "SKIP"
+ },
+ "CVE-2026-159270": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "alldata glueType/glueSource 命令注入, 未给出 HTTP 端点/PoC, 已有通用命令注入规则覆盖",
+  "result": "SKIP"
+ },
+ "CVE-2026-159271": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "edu_mall orderField SQLi, 未给出 HTTP 端点/PoC, 已有通用 SQLi 规则覆盖",
+  "result": "SKIP"
+ },
+ "CVE-2026-159272": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "GalleryCMS 硬编码会话密钥, 服务端密钥管理缺陷, 无请求侧特征",
+  "result": "SKIP"
+ },
+ "CVE-2026-159274": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "alldata querySql/tableName SQLi, 未给出 HTTP 端点/PoC, 已有通用 SQLi 规则覆盖",
+  "result": "SKIP"
+ },
+ "CVE-2026-159283": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "WrenAI saveDataSource 缺失认证, 授权/认证态缺陷, 无请求侧区分指纹",
+  "result": "SKIP"
+ },
+ "CVE-2026-159417": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Convex Auth 邮箱/手机参数混用账号接管, 认证流程逻辑缺陷, 无请求侧高特异指纹",
+  "result": "SKIP"
+ },
+ "CVE-2026-159418": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Tianji 自定义监控脚本 SSRF, 需 workspace 写权限且脚本内容任意, 已有通用 SSRF/CMDi 规则覆盖",
+  "result": "SKIP"
+ },
+ "CVE-2026-159420": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Convex Auth 验证码限流绕过 (邮箱变体), 限流逻辑缺陷, 需速率层而非规则层防护",
+  "result": "SKIP"
+ },
+ "CVE-2026-159421": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Convex Auth 仅 code 参数爆破绕过限流, 限流逻辑缺陷, 需速率层防护",
+  "result": "SKIP"
+ },
+ "CVE-2026-159426": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Certimate SSH 主机密钥校验缺失 (MITM), 属出站连接校验缺陷, 入站 WAF 不可见",
+  "result": "SKIP"
+ },
+ "CVE-2026-159427": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "rpc-websockets 非可迭代 params 未捕获异常 DoS, WebSocket 帧内容不在 HTTP 检测范围",
+  "result": "SKIP"
+ },
+ "CVE-2026-159430": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "phpRedisAdmin 导出 CRLF 注入, 需先污染 Redis 并在管理端重放, 无直接请求侧指纹",
+  "result": "SKIP"
+ },
+ "CVE-2026-159432": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Zr.Admin.NET 越权修改部门外用户, 认证态/数据域缺陷, 无请求侧区分特征",
+  "result": "SKIP"
+ },
+ "CVE-2026-159435": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "rConfig SSO 未审批账号重置密码提权, 认证状态缺陷, 请求侧不可区分",
+  "result": "SKIP"
+ },
+ "CVE-2026-159436": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "rConfig Apache 配置 symlink 权限缺陷, 本地提权链, 需已有代码执行权限",
+  "result": "SKIP"
+ },
+ "CVE-2026-159443": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "facileManager <=6.0.11 addserial POST 参数名 SQL 注入 (CVSS 10.0, PoC 实证): 锚定注入参数名 server_status='active' + addserial + 固定 AUTHKEY default",
+  "result": "RULE"
+ },
+ "CVE-2026-159444": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Platypush 音乐元数据存储型 XSS, 攻击经 MPD/流元数据注入, 无可靠请求侧特征",
+  "result": "SKIP"
+ },
+ "CVE-2026-159510": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "treg POST /run 参数注入, 依赖 allow-list CLI 与目录策略, 无通用高特异指纹",
+  "result": "SKIP"
+ },
+ "CVE-2026-159537": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Argo CD Chart.yaml home javascript: 存储型 XSS, 需Chart仓库控权与用户点击, 无请求侧攻击指纹",
+  "result": "SKIP"
+ },
+ "CVE-2026-159562": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Argo CD 已提交符号链接指向 .git 触发 RCE, 攻击载荷位于 Git 仓库内容, HTTP 请求与正常 manifest 请求不可区分",
+  "result": "SKIP"
+ },
+ "CVE-2026-159564": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Argo CD <3.4.19 Kustomize helmCharts.releaseName 参数注入 RCE (CVSS 9.9, 官方 PoC): 锚定 --post-renderer= 参数注入 + helmCharts/releaseName 上下文",
+  "result": "RULE"
+ },
+ "CVE-2026-159566": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Argo CD 预认证空 gRPC-Web 消息 nil pointer DoS, 无可用载荷指纹 (空消息)",
+  "result": "SKIP"
+ },
+ "CVE-2026-159568": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Argo CD /api/badge 存储型 XSS, 恶意标记位于 Application 状态字段而非 badge 请求本身",
+  "result": "SKIP"
+ },
+ "CVE-2026-159570": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Argo CD repository upsert 权限校验缺失, 认证态/授权逻辑缺陷, 无请求侧区分特征",
+  "result": "SKIP"
+ },
+ "CVE-2026-159571": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Argo CD 伪造 Argocd-User-Groups / Argocd-Target-Cluster-URL 头提权 (CVSS 8.2): 该头仅用于内部转发, 外部客户端携带即视为伪造",
+  "result": "RULE"
+ },
+ "CVE-2026-159572": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Argo CD GetManifestsWithFiles tar 解包符号链接穿越, 载荷为压缩归档二进制, 正则无法可靠识别",
+  "result": "SKIP"
+ },
+ "CVE-2026-159576": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Argo CD ApplicationSet 删除命名空间校验缺失, 认证态/授权逻辑缺陷, 无请求侧特征",
+  "result": "SKIP"
+ },
+ "CVE-2026-159577": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Argo CD /api/webhook 空路径仓库 URL 数组越界 panic, 需解析 webhook JSON 结构判空, 不宜用正则表达",
+  "result": "SKIP"
+ },
+ "CVE-2026-159579": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Argo CD ApplicationSet 集群凭证经由 annotation 泄漏, 授权/信息泄露逻辑缺陷, 无请求侧指纹",
+  "result": "SKIP"
+ },
+ "CVE-2026-159580": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Argo CD Bitbucket/AzureDevOps PR generator allowlist 绕过, 配置态授权缺陷, 无通用请求侧特征",
+  "result": "SKIP"
+ },
+ "CVE-2026-159594": {
+  "at": "2026-12-25T01:05:00Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "BlueZ ATT encode_pdu() 整数溢出, 蓝牙协议层漏洞, 非 HTTP 请求侧",
+  "result": "SKIP"
+ }
+}

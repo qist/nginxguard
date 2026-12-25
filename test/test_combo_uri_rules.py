@@ -18,6 +18,7 @@ import json
 import os
 import re
 import sys
+from urllib.parse import unquote
 
 PATH = os.path.join(os.path.dirname(__file__), '..', 'rule-config', 'combo.jsonl')
 
@@ -478,6 +479,135 @@ def test_llm_20261224(rules):
     return 1 if failed else 0
 
 
+def _eval_full(conds, method, url, body, hdrs):
+    """完整引擎视角求值 (uri 一次解码, args/body 原文, header 多行文本)。"""
+    if isinstance(conds, list):
+        op, subs = conds[0], conds[1:]
+        rs = [_eval_full(c, method, url, body, hdrs) for c in subs]
+        if op == 'AND':
+            return all(rs)
+        if op == 'OR':
+            return any(rs)
+        if op == 'NOT':
+            return not rs[0]
+        raise ValueError('unsupported op: %s' % op)
+    f, op, v = conds['cond'], conds.get('op', 're'), conds['value']
+    path, _, args = url.partition('?')
+    uri = unquote(path)
+    if f == 'method':
+        subject = method
+    elif f == 'uri':
+        subject = uri
+    elif f == 'args':
+        subject = args
+    elif f == 'body':
+        subject = body or ''
+    elif f == 'header':
+        subject = '\r\n'.join('%s: %s' % kv for kv in (hdrs or {}).items())
+    elif f == 'cookie':
+        subject = (hdrs or {}).get('Cookie', '')
+    else:
+        raise ValueError('unsupported cond: %s' % f)
+    if op == 'eq':
+        return subject.lower() == v.lower()
+    if op == 'contains':
+        return v.lower() in subject.lower()
+    if op == 'prefix':
+        return subject.lower().startswith(v.lower())
+    return bool(re.search(v, subject, re.I))
+
+
+def test_llm_20261225(rules):
+    """2026-12-25 人工复核入库规则回归 (9 条, 覆盖 uri/args/body/header 条件与解码语义)。"""
+    # (rule_id, method, url, body, headers, expect)
+    cases = [
+        # CVE-2026-157897 SeaDoc slate __proto__ 原型污染
+        ('CVE-2026-157897 sdoc slate __proto__ pollution', 'POST', '/api/v2.1/doc/abc',
+         '{"operations":[{"type":"set_node","path":["__proto__","isAdmin"],"properties":{}}]}', {}, True),
+        ('CVE-2026-157897 sdoc slate __proto__ pollution', 'POST', '/api/v2.1/doc/abc',
+         '{"operations":[{"type":"insert_node","path":["constructor"]}]}&k=%5f%5fproto%5f%5f', {}, True),
+        ('CVE-2026-157897 sdoc slate __proto__ pollution', 'POST', '/api/v2.1/doc/abc',
+         '{"operations":[{"type":"set_node","path":["data","title"]}]}', {}, False),
+        ('CVE-2026-157897 sdoc slate __proto__ pollution', 'POST', '/api/v2.1/doc/abc',
+         '{"config":{"__proto__":{}}}', {}, False),
+        # CVE-2026-159152 facileManager SSH 私钥泄漏
+        ('CVE-2026-159152 facilemanager ssh key_priv leak', 'POST', '/admin-servers.php?ssh=key_priv',
+         'module_name=fmDNS&module_type=CLIENT', {'AUTHKEY': 'default'}, True),
+        ('CVE-2026-159152 facilemanager ssh key_priv leak', 'POST', '/admin-servers.php?ssh=key%5fpriv',
+         'module_name=fmDNS', {'AuthKey': 'default'}, True),
+        ('CVE-2026-159152 facilemanager ssh key_priv leak', 'POST', '/admin-servers.php?ssh=key_pub',
+         'module_name=fmDNS', {'AUTHKEY': 'default'}, False),
+        ('CVE-2026-159152 facilemanager ssh key_priv leak', 'POST', '/admin-servers.php?ssh=key_priv',
+         'module_name=fmDNS', {'AUTHKEY': 'wrong'}, False),
+        # CVE-2026-159153 Platypush /resources/ 路径穿越
+        ('CVE-2026-159153 platypush resources traversal', 'GET', '/resources/photos/..%2f..%2fetc/passwd', '', {}, True),
+        ('CVE-2026-159153 platypush resources traversal', 'GET', '/resources/photos/%2e%2e%2fconfig.yaml', '', {}, True),
+        ('CVE-2026-159153 platypush resources traversal', 'GET', '/resources/photos/../../main.db', '', {}, True),
+        ('CVE-2026-159153 platypush resources traversal', 'GET', '/resources/photos/vacation.jpg', '', {}, False),
+        ('CVE-2026-159153 platypush resources traversal', 'GET', '/resources/photos/report..jpg', '', {}, False),
+        ('CVE-2026-159153 platypush resources traversal', 'GET', '/static/../../etc/passwd', '', {}, False),
+        # CVE-2026-159174 local-content-share 端点路径穿越
+        ('CVE-2026-159174 local-content-share traversal', 'GET', '/raw/..%2f..%2fetc/passwd', '', {}, True),
+        ('CVE-2026-159174 local-content-share traversal', 'POST', '/delete/%2e%2e%2fdata/x', '', {}, True),
+        ('CVE-2026-159174 local-content-share traversal', 'GET', '/download/../../etc/shadow', '', {}, True),
+        ('CVE-2026-159174 local-content-share traversal', 'GET', '/raw/report.txt', '', {}, False),
+        ('CVE-2026-159174 local-content-share traversal', 'GET', '/static/../../etc/passwd', '', {}, False),
+        # CVE-2026-159443 facileManager addserial 参数名 SQLi
+        ('CVE-2026-159443 facilemanager addserial param-name sqli', 'POST', '/admin-servers.php?addserial',
+         "module_name=fmDNS&update_from_client=1&server_status%3d%27active%27%2cserver_version%3d(SELECT/**/1)&server_os_distro=x",
+         {'AUTHKEY': 'default'}, True),
+        ('CVE-2026-159443 facilemanager addserial param-name sqli', 'POST', '/admin-servers.php?addserial',
+         "server_status='active',server_installed='yes'=x", {'AUTHKEY': 'default'}, True),
+        ('CVE-2026-159443 facilemanager addserial param-name sqli', 'POST', '/admin-servers.php?addserial',
+         'module_name=fmDNS&server_name=ns1', {'AUTHKEY': 'default'}, False),
+        ('CVE-2026-159443 facilemanager addserial param-name sqli', 'POST', '/admin-servers.php?genserial',
+         "server_status='active'", {'AUTHKEY': 'default'}, False),
+        # CVE-2026-159564 Argo CD helmCharts releaseName 参数注入
+        ('CVE-2026-159564 argocd helm post-renderer inject', 'POST', '/application.ApplicationService/GetManifestsWithFiles',
+         '{"helmCharts":[{"name":"test","releaseName":"--post-renderer=/bin/sh"}]}', {}, True),
+        ('CVE-2026-159564 argocd helm post-renderer inject', 'POST', '/application.ApplicationService/GetManifestsWithFiles',
+         'helmCharts\x12--post-renderer=/bin/sh', {}, True),
+        ('CVE-2026-159564 argocd helm post-renderer inject', 'POST', '/application.ApplicationService/GetManifestsWithFiles',
+         '{"helmCharts":[{"name":"test","releaseName":"my-release"}]}', {}, False),
+        ('CVE-2026-159564 argocd helm post-renderer inject', 'POST', '/api/webhook',
+         '{"cmd":"--post-renderer=/bin/sh"}', {}, False),
+        # CVE-2026-159177 GoDoxy 分号路径参数鉴权绕过
+        ('CVE-2026-159177 godoxy semicolon path bypass', 'GET', '/public/..;/admin', '', {}, True),
+        ('CVE-2026-159177 godoxy semicolon path bypass', 'GET', '/public/..%3b/admin', '', {}, True),
+        ('CVE-2026-159177 godoxy semicolon path bypass', 'GET', '/public/..%5cadmin', '', {}, True),
+        ('CVE-2026-159177 godoxy semicolon path bypass', 'GET', '/public/index.html', '', {}, False),
+        ('CVE-2026-159177 godoxy semicolon path bypass', 'GET', '/public/a/../b', '', {}, False),
+        # CVE-2026-159571 Argo CD 伪造身份头
+        ('CVE-2026-159571 argocd forged identity headers', 'GET', '/api/v1/applications',
+         '', {'Argocd-User-Groups': 'admin'}, True),
+        ('CVE-2026-159571 argocd forged identity headers', 'POST', '/application.ApplicationService/GetManifestsWithFiles',
+         '', {'Argocd-Target-Cluster-URL': 'https://evil.example'}, True),
+        ('CVE-2026-159571 argocd forged identity headers', 'GET', '/api/v1/applications',
+         '', {'Authorization': 'Bearer token'}, False),
+        ('CVE-2026-159571 argocd forged identity headers', 'GET', '/other/path',
+         '', {'Argocd-User-Groups': 'admin'}, False),
+        # CVE-2026-159169 Directus 通配符别名内存耗尽
+        ('CVE-2026-159169 directus wildcard alias dos', 'GET', '/items/test?fields=*&alias[*]=x', '', {}, True),
+        ('CVE-2026-159169 directus wildcard alias dos', 'POST', '/items/test',
+         'fields=%2a&alias%5b%2a%5d=x', {}, True),
+        ('CVE-2026-159169 directus wildcard alias dos', 'GET', '/items/test?fields=id,name&alias[x]=y', '', {}, False),
+        ('CVE-2026-159169 directus wildcard alias dos', 'GET', '/items/test?fields=*', '', {}, False),
+    ]
+    failed = 0
+    by_rule = {}
+    for rid, method, url, body, hdrs, expect in cases:
+        by_rule.setdefault(rid, []).append((method, url, body, hdrs, expect))
+        got = _eval_full(rules[rid], method, url, body, hdrs)
+        if got != expect:
+            print('     bad: %s %s %s %s expect=%s got=%s' % (rid, method, url[:60], body[:50], expect, got))
+            failed += 1
+    for rid, rcases in by_rule.items():
+        print('%-4s %s (%d 例)' % ('PASS' if not any(
+            _eval_full(rules[rid], m, u, b, h) != e for m, u, b, h, e in rcases) else 'FAIL',
+            rid.split(' ')[1], len(rcases)))
+    return failed
+
+
 def main():
     rules = load_rules()
     passed = failed = 0
@@ -502,6 +632,7 @@ def main():
     failed += test_llm_20261223(rules)
     failed += test_brevo_14436(rules)
     failed += test_llm_20261224(rules)
+    failed += test_llm_20261225(rules)
     print('----')
     print('pass=%d fail=%d' % (passed, failed))
     return 1 if failed else 0

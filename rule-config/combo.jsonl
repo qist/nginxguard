@@ -167,6 +167,26 @@
 # CVE-2026-158535: TOTOLINK cstecgi /var/kkkkkk 认证态绕过 — 拒绝入库: 攻击请求(敏感 topic 无 token)与
 # 正常管理请求/出厂初始化流量在 HTTP 层无可靠区分指纹, 拦 topicurl= 会误拦全部管理 CGI (同 2026-12-23 OAuth LinkAccount SKIP)
 
+# ===== 2026-12-25 LLM 旁路人工复核规则 (janus, 68-CVE 队列清空: 9 RULE + 59 SKIP) =====
+# CVE-2026-157897: SeaDoc sdoc-server <=3.0.11 applyOperations() 原型污染 (CRITICAL 9.9): 仅拦同时含 __proto__ 路径与 slate set_node/insert_node 操作
+{"id":"CVE-2026-157897 sdoc slate __proto__ pollution","if":["AND",{"cond":"body","op":"re","value":"(?i)(?:__proto__|%5f%5fproto%5f%5f|\\\\u005f\\\\u005fproto)"},{"cond":"body","op":"re","value":"(?i)(?:\\\"|%22)(?:set_node|insert_node)(?:\\\"|%22)"}],"action":"BLOCK"}
+# CVE-2026-159152: facileManager <=6.0.11 客户端安装分支未授权读 SSH 私钥 (CVSS 10.0, PoC 实证): 正常客户端只请求 ssh=user/key_pub, 锚定 key_priv + 固定 AUTHKEY default
+{"id":"CVE-2026-159152 facilemanager ssh key_priv leak","if":["AND",{"cond":"uri","op":"contains","value":"admin-servers.php"},{"cond":"args","op":"re","value":"(?i)(?:^|&)ssh(?:=|%3[dD])(?:key(?:_|%5[fF])|%6b%65%79%5[fF])?priv(?:&|$)"},{"cond":"header","op":"re","value":"(?i)authkey\\s*:\\s*default"}],"action":"BLOCK"}
+# CVE-2026-159153: Platypush <=1.4.1 /resources/<path> 未授权路径穿越 (CVSS 9.8, PoC 实证 ..%2f): uri 一次解码后 + 编码残留双层覆盖
+{"id":"CVE-2026-159153 platypush resources traversal","if":["AND",{"cond":"uri","op":"contains","value":"/resources/"},{"cond":"uri","op":"re","value":"(?:^|/|%2f|%5c|\\\\)(?:\\.\\.|%2e%2e)(?:/|%2f|%5c|\\\\|$)"}],"action":"BLOCK"}
+# CVE-2026-159174: local-content-share <=37 五个文件处理端点路径穿越 (CVSS 9.8): 仅拦端点前缀 + 目录段穿越
+{"id":"CVE-2026-159174 local-content-share traversal","if":["AND",{"cond":"uri","op":"re","value":"(?i)^/(?:raw|download|delete|edit|rename)/"},{"cond":"uri","op":"re","value":"(?:^|/|%2f|%5c|\\\\)(?:\\.\\.|%2e%2e)(?:/|%2f|%5c|\\\\|$)"}],"action":"BLOCK"}
+# CVE-2026-159443: facileManager <=6.0.11 addserial POST 参数名 SQL 注入 (CVSS 10.0, PoC 实证): 锚定注入参数名 server_status='active' + addserial + 固定 AUTHKEY default
+{"id":"CVE-2026-159443 facilemanager addserial param-name sqli","if":["AND",{"cond":"uri","op":"contains","value":"admin-servers.php"},{"cond":"args","op":"re","value":"(?i)(?:^|&)addserial(?:&|=|$)"},{"cond":"header","op":"re","value":"(?i)authkey\\s*:\\s*default"},{"cond":"body","op":"re","value":"(?i)server_status(?:%27|')?(?:=|%3[dD])(?:%27|')?active"}],"action":"BLOCK"}
+# CVE-2026-159564: Argo CD <3.4.19 Kustomize helmCharts.releaseName 参数注入 RCE (CVSS 9.9, 官方 PoC): 锚定 --post-renderer= 参数注入 + helmCharts/releaseName 上下文
+{"id":"CVE-2026-159564 argocd helm post-renderer inject","if":["AND",{"cond":"body","op":"re","value":"(?i)(?:--|%2d%2d)post[-_]renderer(?:=|%3[dD])"},{"cond":"body","op":"re","value":"(?i)helmCharts|releaseName|release%5fname"}],"action":"BLOCK"}
+# CVE-2026-159177: GoDoxy <0.36.0 分号路径参数/反斜杠鉴权绕过 (CVSS 7.5): 请求路径中出现 ..; / ..\ / 编码残留形态
+{"id":"CVE-2026-159177 godoxy semicolon path bypass","if":["AND",{"cond":"uri","op":"re","value":"(?:^|/)\\.\\."},{"cond":"uri","op":"re","value":"(?:;|%3[bB]|\\\\|%5[cC])"}],"action":"BLOCK"}
+# CVE-2026-159571: Argo CD 伪造 Argocd-User-Groups / Argocd-Target-Cluster-URL 头提权 (CVSS 8.2): 该头仅用于内部转发, 外部客户端携带即视为伪造
+{"id":"CVE-2026-159571 argocd forged identity headers","if":["AND",{"cond":"header","op":"re","value":"(?i)argocd-(?:user-groups|target-cluster-url)\\s*:"},{"cond":"uri","op":"re","value":"(?i)^/(?:api/|application\\.)"}],"action":"BLOCK"}
+# CVE-2026-159169: Directus <12.8.0 convertWildcards() 通配符别名内存耗尽 DoS (CVSS 7.5): 同时出现 fields=* 与 alias[*]
+{"id":"CVE-2026-159169 directus wildcard alias dos","if":["AND",["OR",{"cond":"args","op":"re","value":"(?i)(?:^|&)fields(?:=|%3[dD])(?:\\*|%2[aA])(?:&|$)"},{"cond":"body","op":"re","value":"(?i)(?:^|&)fields(?:=|%3[dD])(?:\\*|%2[aA])(?:&|$)"}],["OR",{"cond":"args","op":"re","value":"(?i)(?:^|&)alias(?:\\[|%5[bB])(?:\\*|%2[aA])(?:\\]|%5[dD])"},{"cond":"body","op":"re","value":"(?i)(?:^|&)alias(?:\\[|%5[bB])(?:\\*|%2[aA])(?:\\]|%5[dD])"}]],"action":"BLOCK"}
+
 # ===== 组合规则示例 (默认注释, 取消注释即启用) =====
 # 示例 1: 扫描器 UA 命中且访问 /api/ 前缀 -> 拦截
 # {"id":"scanner-ua-on-api","if":["AND","user_agent",{"cond":"uri","op":"prefix","value":"/api/"}],"action":"BLOCK"}
