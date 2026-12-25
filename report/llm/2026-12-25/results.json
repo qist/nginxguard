@@ -293,6 +293,41 @@
   "reason": "WrenAI saveDataSource 缺失认证, 授权/认证态缺陷, 无请求侧区分指纹",
   "result": "SKIP"
  },
+ "CVE-2026-159295": {
+  "at": "2026-12-25T01:46:38Z",
+  "confidence": "MEDIUM",
+  "model": "mistral",
+  "reason": "The CVE describes a missing authentication vulnerability in D-Link DIR-1260 via the Password argument in the cpe_end_point function of anweb. However, the provided PoC evidence is only a GitHub reposi",
+  "result": "SKIP"
+ },
+ "CVE-2026-159296": {
+  "at": "2026-12-25T01:46:38Z",
+  "confidence": "HIGH",
+  "model": "mistral",
+  "reason": "The CVE describes a resource consumption (DoS) vulnerability in the Linksys MR7350 lighttpd configuration file. The PoC reference directory name 'dos-maxconn42' suggests connection exhaustion, but no ",
+  "result": "SKIP"
+ },
+ "CVE-2026-159331": {
+  "at": "2026-12-25T01:46:38Z",
+  "confidence": "HIGH",
+  "model": "mistral",
+  "reason": "This is a hard-coded cryptographic key vulnerability in JWT authentication (backend/app/core/config.py). The attack vector involves forging JWT tokens using a known static secret key, which is a serve",
+  "result": "SKIP"
+ },
+ "CVE-2026-159334": {
+  "at": "2026-12-25T01:46:38Z",
+  "confidence": "HIGH",
+  "model": "mistral",
+  "reason": "The vulnerability is a hardcoded default credential (super_admin/harnessrouter) in the self-hosted Console authentication logic (selfhost-auth.ts). No specific request-side fingerprint (endpoint path,",
+  "result": "SKIP"
+ },
+ "CVE-2026-159336": {
+  "at": "2026-12-25T01:46:38Z",
+  "confidence": "-",
+  "model": "mistral",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): https://api.free.ai/v1: HTTP Error 429: Too Many Requests | https://ai-gateway.k",
+  "result": "ERROR"
+ },
  "CVE-2026-159417": {
   "at": "2026-12-25T01:05:00Z",
   "confidence": "HIGH",
