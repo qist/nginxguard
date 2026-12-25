@@ -1,4 +1,11 @@
 {
+ "CVE-2020-37295": {
+  "at": "2026-12-24T22:16:17Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
  "CVE-2022-20726": {
   "at": "2026-12-24T01:15:52Z",
   "confidence": "HIGH",
@@ -264,6 +271,13 @@
   "model": "janus",
   "reason": "The provided materials contain only generic descriptions and navigation/marketing text from the vendor and CISA pages. They contain no PoC payload, no vulnerable endpoint or parameter, and no request-",
   "result": "SKIP"
+ },
+ "CVE-2026-157897": {
+  "at": "2026-12-24T22:16:17Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
  },
  "CVE-2026-158145": {
   "at": "2026-12-24T01:15:52Z",
@@ -642,6 +656,48 @@
   "model": "janus",
   "reason": "描述明确指出：未认证攻击者通过 /?ws WebSocket 发送命令消息。该端点路径与 WebSocket 升级头组合可作为请求侧特征；由于缺少具体命令消息载荷，规则定位到 /?ws 的 WebSocket 握手。 | eq 值过短",
   "result": "REJECT"
+ },
+ "CVE-2026-159152": {
+  "at": "2026-12-24T22:16:17Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
+ "CVE-2026-159153": {
+  "at": "2026-12-24T22:16:17Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
+ "CVE-2026-159174": {
+  "at": "2026-12-24T22:16:17Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
+ "CVE-2026-159443": {
+  "at": "2026-12-24T22:16:17Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
+ "CVE-2026-159562": {
+  "at": "2026-12-24T22:16:17Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
+ },
+ "CVE-2026-159564": {
+  "at": "2026-12-24T22:16:17Z",
+  "confidence": "-",
+  "model": "openai/gpt-4o-mini",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): LLM 响应非 JSON: OK\r\n",
+  "result": "ERROR"
  },
  "CVE-2026-16995": {
   "at": "2026-12-24T01:15:52Z",
