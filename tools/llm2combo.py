@@ -6,13 +6,13 @@
 
 流程:
   state/bypass_queue.json + report/poc/<CVE>.json
-    -> 调 OpenAI 兼容 chat/completions (默认 GitHub Models: GITHUB_TOKEN + models:read;
-       可用 LLM_API_KEY / LLM_BASE_URL / LLM_MODEL 覆盖)
+    -> 调 OpenAI 兼容 chat/completions (默认匿名免费多端点兜底;
+       可用 LLM_API_KEY / LLM_BASE_URL / LLM_MODEL 指向自有兼容端点)
     -> 确定性校验: 规则结构白名单 + RE2 兼容 + 特异性护栏 + 测试用例本地模拟命中/不误伤 + 与现有规则去重
     -> 产出 report/llm/<date>/draft_combo.jsonl + draft_tests.json + report.md
     -> 已处理条目移出队列 (LLM 网络异常保留重试, 最多 3 次)
 
-无 LLM 凭据时直接跳过并保留队列, 不阻断流水线。
+匿名端点不可用时直接跳过并保留队列, 不阻断流水线。
 """
 import argparse, json, os, pathlib, re, secrets, sys, urllib.request
 from datetime import datetime, timezone
@@ -100,9 +100,9 @@ def llm_config():
                     {"api_key": "", "base_url": "https://text.pollinations.ai/openai", "model": "openai-fast",
                      "opencode_sim": False, "keyless": True},
                 ]}
-    return {"api_key": api_key or os.environ.get("GITHUB_TOKEN") or "",
-            "base_url": (base_override or "https://models.github.ai/inference").rstrip("/"),
-            "model": model_override or "openai/gpt-4o-mini", "opencode_sim": False, "keyless": False}
+    # 自定义 OpenAI 兼容端点 (如 OpenRouter); 不再回退已退役的 GitHub Models
+    return {"api_key": api_key, "base_url": (base_override or "https://openrouter.ai/api/v1").rstrip("/"),
+            "model": model_override or "openai/gpt-4o-mini", "opencode_sim": False, "keyless": bool(api_key)}
 
 
 def _is_free_model(m):
@@ -533,7 +533,7 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     cfg = llm_config()
     if not cfg["api_key"] and not cfg["opencode_sim"] and not cfg.get("keyless"):
-        msg = "未配置 LLM 凭据 (LLM_API_KEY 或 GITHUB_TOKEN), 跳过本轮; 队列保留 %d 条" % len(queue)
+        msg = "未配置 LLM_API_KEY 且匿名兜底不可用, 跳过本轮; 队列保留 %d 条" % len(queue)
         (out_dir / "report.md").write_text("# LLM 旁路转换报告 %s\n\n%s\n" % (today, msg), encoding="utf-8")
         print("llm2combo: " + msg)
         return
