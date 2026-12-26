@@ -671,6 +671,28 @@ def test_pr13_20261225(rules):
     return 0 if not bad else 1
 
 
+def test_llm_20261226(rules):
+    """2026-12-26 人工复核入库规则回归 (CVE-2026-159702 TastyIgniter 批量赋值提权)。"""
+    rid = 'CVE-2026-159702 tastyigniter account mass assignment'
+    cases = [
+        ('POST', '/admin/users/account', 'onSave=1&super_user=1&email=test@example.com', {}, True),
+        ('POST', '/admin/users/account', '{"super_user":1,"email":"a@b.c"}', {}, True),
+        ('POST', '/admin/users/account', '{"super_user": true}', {}, True),
+        ('POST', '/admin/users/account', 'onSave=1&super_user=0&email=test@example.com', {}, False),
+        ('POST', '/admin/users/account', 'onSave=1&super_user=10', {}, False),
+        ('POST', '/admin/users/account', 'onSave=1&not_super_user=1', {}, False),
+        ('GET', '/admin/users/account?super_user=1', '', {}, False),
+        ('POST', '/admin/other', 'super_user=1', {}, False),
+    ]
+    bad = []
+    for method, url, body, hdrs, expect in cases:
+        got = _eval_full(rules[rid], method, url, body, hdrs)
+        if got != expect:
+            bad.append((method, url[:40], body[:50], expect, got))
+    print('%-4s tastyigniter 159702 (%d 例)' % ('PASS' if not bad else 'FAIL', len(cases)))
+    return 0 if not bad else 1
+
+
 def main():
     rules = load_rules()
     passed = failed = 0
@@ -698,6 +720,7 @@ def main():
     failed += test_llm_20261225(rules)
     failed += test_pr12_20261225(rules)
     failed += test_pr13_20261225(rules)
+    failed += test_llm_20261226(rules)
     print('----')
     print('pass=%d fail=%d' % (passed, failed))
     return 1 if failed else 0

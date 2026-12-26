@@ -1,0 +1,23 @@
+[
+  {
+    "id": "CVE-2026-159702",
+    "cases": {
+      "attack": {
+        "method": "POST",
+        "url": "/admin/users/account",
+        "body": "onSave=1&super_user=1&email=test@example.com",
+        "headers": {
+          "Content-Type": "application/x-www-form-urlencoded"
+        }
+      },
+      "normal": {
+        "method": "POST",
+        "url": "/admin/users/account",
+        "body": "onSave=1&email=test@example.com&name=John",
+        "headers": {
+          "Content-Type": "application/x-www-form-urlencoded"
+        }
+      }
+    }
+  }
+]

@@ -1,0 +1,240 @@
+{
+ "CVE-2022-51037": {
+  "at": "2026-12-26T01:34:15Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "CVE-2022-51037 是 node-fetch 客户端库在处理服务器返回的重定向响应（Location 头/链式重定向）时的未捕获异常漏洞，利用需要攻击者控制外部服务器或重定向目标，材料未提供任何入站 HTTP 请求的 URI、参数、Body 或请求头特征，且明确标注 PoC 未采集到，无法锚定具体请求侧特征，故不得猜测生成规则。",
+  "result": "SKIP"
+ },
+ "CVE-2023-54429": {
+  "at": "2026-12-26T01:34:15Z",
+  "confidence": "-",
+  "model": "kilo-auto/free",
+  "reason": "LLM 输出不是合法 JSON",
+  "result": "REJECT"
+ },
+ "CVE-2026-159341": {
+  "at": "2026-12-26T01:43:20Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "材料仅指出 project_file.php 的 ID 参数可被操纵导致 SQL 注入，但未提供具体 PoC 载荷或请求侧高特异性指纹，无法在不猜测的情况下制定 WAF 规则。",
+  "result": "SKIP"
+ },
+ "CVE-2026-159342": {
+  "at": "2026-12-26T01:47:51Z",
+  "confidence": "-",
+  "model": "kilo-auto/free",
+  "reason": "LLM 输出不是合法 JSON",
+  "result": "REJECT"
+ },
+ "CVE-2026-159345": {
+  "at": "2026-12-26T01:47:51Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "材料仅指出 PENTAMIS MIS-Final-Project 的 calender_functions.php 中 addEvent 函数的 title/date/from/id 参数可导致 SQL 注入且为 POST 请求，但未提供具体请求路径、参数位于 args 还是 body，以及可用于指纹匹配的恶意 payload 样本，无法在不猜测端点或注入特征的情况下编写高特异性 WAF 规则。",
+  "result": "SKIP"
+ },
+ "CVE-2026-159350": {
+  "at": "2026-12-26T01:47:51Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "材料仅指出 ImageCMS <=4.12.1 的 application/third_party/filemanager/config/config.php 中 akey 参数存在缺失认证问题，但未给出具体请求 URI、akey 所在位置（query/body/cookie/header）、触发取值或实际 PoC 报文；提供的引用片段多为 GitHub 页面导航文本，不含可用于规则的请求侧特征，",
+  "result": "SKIP"
+ },
+ "CVE-2026-159353": {
+  "at": "2026-12-26T01:47:51Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "材料仅指出 profileStudentProcess.php 的 stdName 参数存在 SQL 注入，但未提供具体请求方法、参数位置（查询串或 body）、完整 URL 路径及任何 PoC payload 指纹，无法编写高特异请求侧规则，禁止猜测 SQL 注入载荷。",
+  "result": "SKIP"
+ },
+ "CVE-2026-159358": {
+  "at": "2026-12-26T01:47:51Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "材料仅说明 ExpressLRS-Configurator <=1.8.3 的 AmazonS3 Handler 存在 SSRF，且受影响函数为 unknown，未提供具体请求路径、参数名、参数值或可用的 PoC 请求样本；提交 caad3818 仅为 add-auth 合并，issue/PR 片段也未暴露请求侧特征。无法锚定具体端点或高特异 payload 指纹，任何规则均属猜测，因此跳过。",
+  "result": "SKIP"
+ },
+ "CVE-2026-159359": {
+  "at": "2026-12-26T01:47:51Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "PoC/证据片段未采集到，仅凭 CVE 描述无法确定请求侧特征（如具体参数名、SSRF 目标参数、URL 编码 payload 等），无法构建高特异性 WAF 规则，禁止猜测。",
+  "result": "SKIP"
+ },
+ "CVE-2026-159363": {
+  "at": "2026-12-26T01:34:15Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "材料仅提供 CVE 描述和受影响函数/文件，未提供 PoC 或具体请求侧特征（URI、参数、Payload 等），无法锚定具体端点或高特异 payload 指纹，禁止猜测，故输出 SKIP。",
+  "result": "SKIP"
+ },
+ "CVE-2026-159364": {
+  "at": "2026-12-26T01:34:15Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "材料仅提供函数名 n1_n2_message_transfer、文件路径和参数名 bcEmptyAreaList，未提供具体 HTTP 请求特征（URI 端点、方法、参数位置、Payload 格式），且 PoC/证据片段未采集到，无法锚定请求侧特征，禁止猜测。",
+  "result": "SKIP"
+ },
+ "CVE-2026-159543": {
+  "at": "2026-12-26T01:43:20Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The CVE description states the vulnerability is in 'some unknown functionality' of the anweb component causing uncontrolled recursion via JSON-RPC. The provided PoC evidence is only a GitHub repositor",
+  "result": "SKIP"
+ },
+ "CVE-2026-159545": {
+  "at": "2026-12-26T01:43:20Z",
+  "confidence": "-",
+  "model": "kilo-auto/free",
+  "reason": "LLM 输出不是合法 JSON",
+  "result": "REJECT"
+ },
+ "CVE-2026-159624": {
+  "at": "2026-12-26T01:43:20Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "材料不足以确定 NginxGuard WAF 规则的请求侧特征。CVE 描述涉及 SIP 协议和 SHA-512 摘要响应，但 NginxGuard 规则针对 HTTP/HTTPS 请求，且无法直接映射 SIP Digest 认证头的具体结构。PoC 片段指向 Kamailio 源码行号，而非 HTTP 请求特征。",
+  "result": "SKIP"
+ },
+ "CVE-2026-159625": {
+  "at": "2026-12-26T01:30:39Z",
+  "confidence": "-",
+  "model": "kilo-auto/free",
+  "reason": "LLM 输出不是合法 JSON",
+  "result": "REJECT"
+ },
+ "CVE-2026-159626": {
+  "at": "2026-12-26T01:30:39Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "CVE-2026-159626 是 HAProxy TLS 层在 do-ocsp-request 期间处理客户端证书 oversized serialNumber 时的堆缓冲区溢出（ssl_ocsp_create_request_details()），发生在 TLS 握手/OCSP 请求构造阶段，不暴露于 HTTP 请求的 uri/args/body/header/cookie/method/co",
+  "result": "SKIP"
+ },
+ "CVE-2026-159630": {
+  "at": "2026-12-26T01:43:20Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "材料不足以确定 NginxGuard WAF 规则所需的请求侧特征。CVE-2026-159630 描述的是 libp2p DHT 协议层面的内存耗尽漏洞，涉及 protobuf 消息解码和 unbounded repeated fields，与 Web 服务器的 HTTP/HTTPS 请求处理无直接对应关系。无法提取可映射到 URI、参数、Header、Body 等 NginxGuard 支持的",
+  "result": "SKIP"
+ },
+ "CVE-2026-159631": {
+  "at": "2026-12-26T01:34:15Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "该漏洞为本地检查点文件反序列化：torch.load() 在 --model_path 指定的 pickle 文件上以 weights_only=False 加载，攻击载荷是恶意 checkpoint 文件而非 HTTP 请求特征；材料中未提供 PoC，也无法从 URI/args/body/header/cookie 中锚定请求侧特征，强制编写规则将属于猜测。",
+  "result": "SKIP"
+ },
+ "CVE-2026-159632": {
+  "at": "2026-12-26T01:43:20Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "材料仅描述服务器端 httpRequest()/sendHop() 对 literal-IP redirect 跳过校验，并未提供可用于 WAF 的入侵请求端点、参数名、请求体结构或高特异 payload 指纹；PoC 片段仅为 GitHub 页面导航 HTML 与提交元数据，不含实际攻击请求，无法锚定具体端点，禁止猜测。",
+  "result": "SKIP"
+ },
+ "CVE-2026-159645": {
+  "at": "2026-12-26T01:34:15Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The vulnerability is a server-side information disclosure flaw in Huginn's WebhookAgent that copies Cookie/Authorization headers into event payloads. The attack requires an authenticated attacker to f",
+  "result": "SKIP"
+ },
+ "CVE-2026-159646": {
+  "at": "2026-12-26T01:50:03Z",
+  "confidence": "HIGH",
+  "model": "openai-fast",
+  "reason": "给定材料仅包含漏洞文字描述与 GitHub 文件/提交引用，未提供可触发 LiquidInterpolatable#valid? 绕过的具体 HTTP 请求端点、查询参数、Body 内容或 Payload 指纹（例如 PushbulletAgent#create_device 对应的回调路径及触发 Liquid 错误的参数），无法锚定具体端点或高特异请求特征，且禁止猜测，故无法生成 WAF 规则。",
+  "result": "SKIP"
+ },
+ "CVE-2026-159657": {
+  "at": "2026-12-26T01:43:20Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "材料不足以确定请求侧特征。CVE 描述仅提及 'manipulation of the argument Event leads to uncaught exception'，未提供参数位置 (uri/args/body/header/cookie)、参数类型、攻击载荷细节或正则特征。PoC 片段缺失，无法锚定具体端点或高特异 payload 指纹。",
+  "result": "SKIP"
+ },
+ "CVE-2026-159660": {
+  "at": "2026-12-26T01:47:51Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "给定材料仅说明 COROS APEX 2 Pro 至 3.1808.0 的 Bluetooth Low Energy File-Transfer Protocol Handler 存在因传输偏移未限制导致的越界写入/认证绕过，未提供任何 HTTP 请求侧特征（无具体 URI、参数名、Body 或 Header 指纹），无法锚定具体端点或高特异 payload，不得猜测构造规则，因此跳过。",
+  "result": "SKIP"
+ },
+ "CVE-2026-159661": {
+  "at": "2026-12-26T01:47:51Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "材料仅说明 COROS APEX 2 Pro 蓝牙命令处理组件存在栈溢出，未提供 HTTP 请求路径、查询参数、请求体载荷或可用于 Nginx WAF 匹配的端点/指纹；PoC 片段为网站导航文本，不含攻击请求细节，无法锚定具体端点或高特异 payload，故不构建规则。",
+  "result": "SKIP"
+ },
+ "CVE-2026-159689": {
+  "at": "2026-12-26T01:50:03Z",
+  "confidence": "LOW",
+  "model": "openai-fast",
+  "reason": "材料不足以确定请求侧特征。CVE-2026-159689 描述的是授权绕过漏洞，攻击者可作为已认证编辑者向 actions 端点发送任意工作流调用。但提供的材料中未包含具体的请求路径、参数结构、Body 格式或 Header 字段等技术细节。缺少这些特征，无法构建锚定具体端点或高特异 payload 指纹的 WAF 规则。",
+  "result": "SKIP"
+ },
+ "CVE-2026-159691": {
+  "at": "2026-12-26T01:30:39Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "材料仅包含 CVE 文字描述和参考链接，未提供 PoC 或具体请求侧特征（如 URI 路径、HTTP 方法、查询参数、请求体或头部指纹），无法锚定具体端点或高特异 payload 指纹，不得猜测生成 WAF 规则。",
+  "result": "SKIP"
+ },
+ "CVE-2026-159698": {
+  "at": "2026-12-26T01:43:20Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "材料不足以确定请求侧特征。CVE-2026-159698 描述的是后端业务逻辑漏洞（订单总额与项目数量不同步），未提供具体的攻击请求路径、参数、Body 或 Payload 格式。仅知存在 payment method 切换与 order total 篡改的业务流程，缺乏可供 WAF 规则锚定的技术细节（如 URI、参数名、Payload 结构）。",
+  "result": "SKIP"
+ },
+ "CVE-2026-159700": {
+  "at": "2026-12-26T01:30:39Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "This is a stored XSS vulnerability where the attack payload is injected via a customer registration form (name field) and later rendered unescaped in admin table widgets. The provided PoC and referenc",
+  "result": "SKIP"
+ },
+ "CVE-2026-159701": {
+  "at": "2026-12-26T01:34:15Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "No PoC or evidence snippet was collected. While the description mentions PATCH to /api/reviews/{id} with nested customer/location objects, the exact JSON body structure (field names, nesting depth, pa",
+  "result": "SKIP"
+ },
+ "CVE-2026-159702": {
+  "at": "2026-12-26T01:50:35Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "TastyIgniter 员工账户表单批量赋值提权 (CVSS 8.8): POST /admin/users/account 顶层注入 super_user=1/true; 正则加边界避免 super_user=10/not_super_user 误报",
+  "result": "RULE"
+ },
+ "CVE-2026-160020": {
+  "at": "2026-12-26T01:30:39Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "材料仅描述 ai-jail 沙箱中 --protect-git-metadata 的本地文件系统/进程逃逸特征（.git/commondir、worktree .git 指针、core.fsmonitor 等），未提供任何 HTTP 请求侧 PoC 或可锚定的 URI/args/body/header 特征，无法生成 WAF 规则。",
+  "result": "SKIP"
+ },
+ "CVE-2026-160021": {
+  "at": "2026-12-26T01:30:39Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "This is an authorization bypass (IDOR) vulnerability in Taskosaur's JiraSyncService where jiraIssueId values are matched globally across tenants. The attack requires an authenticated user to first con",
+  "result": "SKIP"
+ },
+ "CVE-2026-160022": {
+  "at": "2026-12-26T01:34:15Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "仅凭 CVE 文字描述，未采集到 PoC/证据片段，且未提供具体请求端点、参数名、参数值或请求体/负载指纹，无法锚定高特异性请求侧特征，按要求禁止猜测，故输出 SKIP。",
+  "result": "SKIP"
+ },
+ "CVE-2026-160024": {
+  "at": "2026-12-26T01:50:35Z",
+  "confidence": "HIGH",
+  "model": "manual-review",
+  "reason": "Websoft9 apphub 缺失 API Key 校验 (CVSS 8.8): 攻击前提为容器内网横向, 合法管理面同样调用 /api/integrations/ 等路由, 边缘 WAF 按前缀拦截会误伤正常管理流量",
+  "result": "SKIP"
+ }
+}

@@ -197,6 +197,10 @@
 # CVE-2026-119155: wpForo Forum <=3.2.2 href[locale] 时间盲注 (CVSS 7.5): POST /wp-admin/admin-ajax.php + body 含 sleep(数字)
 {"id":"CVE-2026-119155 wpforo admin-ajax sqli","if":["AND",{"cond":"method","op":"eq","value":"POST"},{"cond":"uri","op":"contains","value":"/wp-admin/admin-ajax.php"},{"cond":"body","op":"re","value":"(?i)\\bsleep\\s*(?:\\(|%28)\\s*\\d"}],"action":"BLOCK"}
 
+# ===== 2026-12-26 人工复核队列规则 (kilo-auto/free + manual-review, 34 条队列清空: 1 RULE + 29 SKIP + 4 REJECT) =====
+# CVE-2026-159702: TastyIgniter ti-ext-user 4.0.0 <4.4.3 / core <4.6.5 员工账户表单批量赋值提权 (CVSS 8.8): POST /admin/users/account 顶层注入 super_user=1/true
+{"id":"CVE-2026-159702 tastyigniter account mass assignment","if":["AND",{"cond":"method","op":"eq","value":"POST"},{"cond":"uri","op":"contains","value":"/admin/users/account"},{"cond":"body","op":"re","value":"(?i)(?:^|&|[{,])\\s*\"?super_user\"?\\s*(?:=|%3[dD]|:)\\s*(?:1|true)(?:\\s*(?:&|,|}|$))"}],"action":"BLOCK"}
+
 # ===== 组合规则示例 (默认注释, 取消注释即启用) =====
 # 示例 1: 扫描器 UA 命中且访问 /api/ 前缀 -> 拦截
 # {"id":"scanner-ua-on-api","if":["AND","user_agent",{"cond":"uri","op":"prefix","value":"/api/"}],"action":"BLOCK"}

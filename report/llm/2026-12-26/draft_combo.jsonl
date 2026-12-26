@@ -1,0 +1,1 @@
+{"id": "CVE-2026-159702 tastyigniter account mass assignment", "if": ["AND", {"cond": "method", "op": "eq", "value": "POST"}, {"cond": "uri", "op": "contains", "value": "/admin/users/account"}, {"cond": "body", "op": "re", "value": "(?i)(?:^|&|[{,])\\s*\"?super_user\"?\\s*(?:=|%3[dD]|:)\\s*(?:1|true)(?:\\s*(?:&|,|}|$))"}], "action": "BLOCK"}
