@@ -198,6 +198,15 @@ url = tests[0]["attack"]["url"]
 check("F13 测试 URL 占位符已实例化且无空格",
       status == "HIGH" and " " not in url and "123" in url, repr(url))
 
+# ---- F14: 嵌套函数表达式 ({{to_upper(rand_text_alpha(16))}}) 应剥离, 不得误触发 ssti ----
+tpl = {"id": "cve-nested", "info": {"name": "nested", "severity": "critical"},
+       "variables": {"amz_day": "{{date_time(\"20060102\")}}"},
+       "http": [{"raw": ["GET /?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential={{to_upper(rand_text_alpha(16))}}"
+                         "%2F{{amz_day}}%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=0 HTTP/1.1\n"
+                         "Host: {{Hostname}}"]}]}
+status, rule, note, tests = nc.convert(tpl)
+check("F14 嵌套函数表达式不触发 ssti 指纹", status == "SKIP", repr(note))
+
 cc.time.sleep = real_sleep
 print("----")
 print("pass=%d fail=%d" % (passed, failed))

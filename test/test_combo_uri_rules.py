@@ -648,6 +648,29 @@ def test_pr12_20261225(rules):
     return failed
 
 
+def test_pr13_20261225(rules):
+    """PR #13 (2026-12-25) nuclei2combo 入库规则回归 (CVE-2026-119155 wpForo SQLi)。"""
+    rid = 'CVE-2026-119155 wpforo admin-ajax sqli'
+    cases = [
+        ('POST', '/wp-admin/admin-ajax.php',
+         "action=wpforo_get_member_template&_wpfnonce=123&href[slug]=community&href[locale]=x'+OR+(SELECT+1+FROM+(SELECT+SLEEP(0))a))+--+", True),
+        ('POST', '/wp-admin/admin-ajax.php',
+         'action=wpforo_get_member_template&href[locale]=x%27+OR+(SELECT+SLEEP%286%29)+--+', True),
+        ('POST', '/wp-admin/admin-ajax.php',
+         'action=wpforo_get_member_template&_wpfnonce=123&href[slug]=community&href[locale]=en', False),
+        ('GET', '/wp-admin/admin-ajax.php?action=wpforo_get_member_template&href[locale]=SLEEP(0)', '', False),
+        ('POST', '/wp-admin/admin.php', "sortby=1' AND SLEEP(5)-- -", False),
+        ('POST', '/wp-admin/admin-ajax.php', 'message=asleep(2) later', False),
+    ]
+    bad = []
+    for method, url, body, expect in cases:
+        got = _eval_full(rules[rid], method, url, body, {})
+        if got != expect:
+            bad.append((method, url[:40], body[:50], expect, got))
+    print('%-4s wpForo 119155 (%d 例)' % ('PASS' if not bad else 'FAIL', len(cases)))
+    return 0 if not bad else 1
+
+
 def main():
     rules = load_rules()
     passed = failed = 0
@@ -674,6 +697,7 @@ def main():
     failed += test_llm_20261224(rules)
     failed += test_llm_20261225(rules)
     failed += test_pr12_20261225(rules)
+    failed += test_pr13_20261225(rules)
     print('----')
     print('pass=%d fail=%d' % (passed, failed))
     return 1 if failed else 0

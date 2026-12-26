@@ -193,6 +193,10 @@
 # CVE-2026-159336: itsourcecode Stock Management System 1.0 php_action/core.php 鉴权跳转不终止 (公开 PoC): 锚定 /php_action/*.php 且无 PHPSESSID 会话 cookie
 {"id":"CVE-2026-159336 stock management php_action auth bypass","if":["AND",{"cond":"uri","op":"re","value":"(?i)(?:^|/)php_action/[a-z0-9_]+\\.php$"},["NOT",{"cond":"cookie","op":"re","value":"(?i)\\bPHPSESSID\\s*="}]],"action":"BLOCK"}
 
+# ===== 2026-12-25 PR#13 nuclei2combo 规则 (1 HIGH; 其余 4 模板 SKIP) =====
+# CVE-2026-119155: wpForo Forum <=3.2.2 href[locale] 时间盲注 (CVSS 7.5): POST /wp-admin/admin-ajax.php + body 含 sleep(数字)
+{"id":"CVE-2026-119155 wpforo admin-ajax sqli","if":["AND",{"cond":"method","op":"eq","value":"POST"},{"cond":"uri","op":"contains","value":"/wp-admin/admin-ajax.php"},{"cond":"body","op":"re","value":"(?i)\\bsleep\\s*(?:\\(|%28)\\s*\\d"}],"action":"BLOCK"}
+
 # ===== 组合规则示例 (默认注释, 取消注释即启用) =====
 # 示例 1: 扫描器 UA 命中且访问 /api/ 前缀 -> 拦截
 # {"id":"scanner-ua-on-api","if":["AND","user_agent",{"cond":"uri","op":"prefix","value":"/api/"}],"action":"BLOCK"}

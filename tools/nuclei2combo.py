@@ -34,7 +34,7 @@ FINGERPRINTS = [
     ("sqli-extractvalue",   r"extractvalue\s*(?:\(|%28)"),
     ("sqli-concat0x",       r"concat\s*(?:\(|%28)\s*0x[0-9a-fA-F]"),
     ("sqli-union",          r"union(?:\s|%20|\+)+(?:all(?:\s|%20|\+)+)?select"),
-    ("sqli-sleep",          r"sleep\s*(?:\(|%28)\s*\d"),
+    ("sqli-sleep",          r"\bsleep\s*(?:\(|%28)\s*\d"),
     ("sqli-benchmark",      r"benchmark\s*(?:\(|%28)"),
     ("sqli-loadfile",       r"load_file\s*(?:\(|%28)"),
     ("sqli-schema",         r"information_schema\."),
@@ -57,7 +57,8 @@ FINGERPRINTS = [
 ]
 # el-injection 覆盖 jndi/env 等表达式注入; SSTI 与 EL 的 {{}}/$() 形态分开
 
-NUCLEI_VAR = re.compile(r"\{\{\s*(?:BaseURL|Hostname|RootURL|HostPort|interactsh-url|[a-zA-Z_][\w-]*|rand_[a-z_]+\([^)]*\)|base64(?:_decode|_encode)?\([^)]*\)|url_encode\([^)]*\)|trim(?:_prefix|_suffix)?\([^)]*\)|regex\([^)]*\)|reverse\([^)]*\)|md5\([^)]*\)|upper\([^)]*\)|lower\([^)]*\)|date\([^)]*\)|to_lower\([^)]*\))\s*\}\}")
+# nuclei 表达式: 变量名或函数调用 (支持一层嵌套, 如 to_upper(rand_text_alpha(16)))
+NUCLEI_VAR = re.compile(r"\{\{\s*(?:[a-zA-Z_][\w-]*\((?:[^()]|\([^()]*\))*\)|[a-zA-Z_][\w-]*)\s*\}\}")
 
 SKIP_HINT = {
     "exposure": "信息泄露类: 漏洞在响应内容, 利用请求通常与正常流量无差异",
