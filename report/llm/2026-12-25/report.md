@@ -1,6 +1,6 @@
 # LLM 旁路转换报告 2026-12-25
 
-模型: `mistral` + `manual-review` | PR#12 5 条人工复核 (2 RULE + 3 SKIP) | 队列剩余 0 条
+模型: `openai-fast` | 本轮处理 8 条 | 当日累计 81 条 | 当日草稿 2 条 | 队列剩余 34 条
 
 | CVE | 结果 | 置信度 | 说明 |
 |---|---|---|---|
@@ -77,5 +77,13 @@
 | CVE-2026-159579 | SKIP | HIGH | Argo CD ApplicationSet 集群凭证经由 annotation 泄漏, 授权/信息泄露逻辑缺陷, 无请求侧指纹 |
 | CVE-2026-159580 | SKIP | HIGH | Argo CD Bitbucket/AzureDevOps PR generator allowlist 绕过, 配置态授权缺陷, 无通用请求侧特征 |
 | CVE-2026-159594 | SKIP | HIGH | BlueZ ATT encode_pdu() 整数溢出, 蓝牙协议层漏洞, 非 HTTP 请求侧 |
+| CVE-2026-159629 | SKIP | HIGH | CFDP (CCSDS Compact Data Transfer Protocol) is a space communications protocol operating over proprietary binary links, not HTTP. The vulnerability is in FilesystemBasedFilestore.constructTarget() whi |
+| CVE-2026-159635 | SKIP | MEDIUM | The vulnerability is a two-stage attack: (1) an authenticated user pushes a git tag containing shell metacharacters, then (2) requests the tagList API to trigger command execution. The PoC/reference m |
+| CVE-2026-159640 | SKIP | MEDIUM | The vulnerability is a stored OS command injection via the patch filePath field in Dokploy's patch.create/patch.saveFileAsPatch API. The payload is persisted in the database and later executed during  |
+| CVE-2026-159697 | REJECT | - | LLM 输出不是合法 JSON |
+| CVE-2026-159702 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): https://text.pollinations.ai/openai: HTTP Error 402: Payment Required / https:// |
+| CVE-2026-160023 | SKIP | LOW | 材料不足以确定请求侧特征。CVE-2026-160023 描述的是 Magnitude CLI ACN 本地方案中 CORS 起源验证缺失的漏洞，涉及 null 和 file:// 起源接受以及 /health /rpc 端点。但提供的材料仅为 GitHub 仓库导航链接和提交信息，未给出具体的 HTTP 请求结构、攻击 payload 格式或正常流量特征。无法提取出可用于构建 NginxGuar |
+| CVE-2026-160024 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): https://text.pollinations.ai/openai: HTTP Error 402: Payment Required / https:// |
+| CVE-2026-160025 | SKIP | LOW | 材料不足以确定请求侧特征。CVE-2026-160025 描述的是配置文件中硬编码凭证的存储漏洞，攻击者通过代码执行获取密钥后访问特定 API 端点。提供的参考链接指向 config.ini、main.py 和平台同步脚本的源码路径，但未提供实际的漏洞利用请求示例、具体的 API 路径模式或请求特征。无法从中推导出可供 WAF 规则锚定的具体端点或 payload 指纹。 |
 
 > 草稿仅写入 report/llm/2026-12-25/, 需人工审核后转入 rule-config/combo.jsonl; 本工具不直接改检测规则。

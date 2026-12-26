@@ -1,1 +1,44 @@
-[]
+[
+  {
+    "id": "CVE-2026-119155",
+    "cases": [
+      {
+        "attack": {
+          "method": "POST",
+          "url": "/wp-admin/admin-ajax.php",
+          "body": "action=wpforo_get_member_template&_wpfnonce=123&href[slug]=community&href[locale]=x'+OR+(SELECT+1+FROM+(SELECT+SLEEP(0))a))+--+\n",
+          "expect": "BLOCK",
+          "reason": "payload 含指纹: ['sqli-sleep']"
+        },
+        "normal": {
+          "method": "POST",
+          "url": "/wp-admin/admin-ajax.php",
+          "body": null,
+          "expect": "PASS",
+          "reason": "同端点无指纹"
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2026-64854",
+    "cases": [
+      {
+        "attack": {
+          "method": "GET",
+          "url": "/?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential={{to_upper(rand_text_alpha(16))}}%2F123%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=123&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=0000000000000000000000000000000000000000000000000000000000000000",
+          "body": null,
+          "expect": "BLOCK",
+          "reason": "payload 含指纹: ['ssti']"
+        },
+        "normal": {
+          "method": "GET",
+          "url": "/?X-Amz-Algorithm=1&X-Amz-Credential=1&X-Amz-Date=1&X-Amz-Expires=1&X-Amz-SignedHeaders=1&X-Amz-Signature=1",
+          "body": null,
+          "expect": "PASS",
+          "reason": "同端点无指纹"
+        }
+      }
+    ]
+  }
+]
