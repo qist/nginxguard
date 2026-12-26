@@ -1,6 +1,6 @@
 # LLM 旁路转换报告 2026-12-26
 
-模型: `kilo-auto/free` + `manual-review` | 2026-12-26 人工复核清空 34 条队列 (1 RULE + 29 SKIP + 4 REJECT) | 队列剩余 0 条
+模型: `kilo-auto/free` | 本轮处理 8 条 | 当日累计 42 条 | 当日草稿 1 条 | 队列剩余 48 条
 
 | CVE | 结果 | 置信度 | 说明 |
 |---|---|---|---|
@@ -38,5 +38,13 @@
 | CVE-2026-160021 | SKIP | MEDIUM | This is an authorization bypass (IDOR) vulnerability in Taskosaur's JiraSyncService where jiraIssueId values are matched globally across tenants. The attack requires an authenticated user to first con |
 | CVE-2026-160022 | SKIP | HIGH | 仅凭 CVE 文字描述，未采集到 PoC/证据片段，且未提供具体请求端点、参数名、参数值或请求体/负载指纹，无法锚定高特异性请求侧特征，按要求禁止猜测，故输出 SKIP。 |
 | CVE-2026-160024 | SKIP | HIGH | Websoft9 apphub 缺失 API Key 校验 (CVSS 8.8): 攻击前提为容器内网横向, 合法管理面同样调用 /api/integrations/ 等路由, 边缘 WAF 按前缀拦截会误伤正常管理流量 |
+| CVE-2026-160086 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): https://ai-gateway.kilo.ai/api/v1: LLM 响应内容为空: {"id":"01a2b431-2be1-7598-b9f5-74 |
+| CVE-2026-160131 | SKIP | HIGH | This is a server-side Node.js library vulnerability (OS command injection in convertWordFiles() via unquoted outputDir/extOutput passed to execSync()). The vulnerability is in the library's internal f |
+| CVE-2026-160190 | SKIP | LOW | 材料仅提供漏洞类型（缺少关键功能身份验证导致身份绕过）和影响版本（before 2027.01.02），未提供具体端点、请求参数、Payload 或 PoC 片段，无法锚定请求侧特征，必须输出 SKIP。 |
+| CVE-2026-160191 | SKIP | HIGH | CVE描述仅提及PruvaSoft Apinizer API GW中存在硬编码加密密钥导致认证绕过，但未提供PoC片段，无法确定具体的请求侧特征（如特定端点路径、特定header值、特定payload格式等）。硬编码密钥漏洞的利用方式未知，无法构造可靠的WAF规则。 |
+| CVE-2026-160205 | SKIP | HIGH | The vulnerability is a code injection via Gradio's advanced script panel passed to exec(). The provided reference materials are GitHub page navigation boilerplate and do not contain actual source code |
+| CVE-2026-160222 | SKIP | MEDIUM | The CVE describes eval injection via get_timedelta() through from/to query parameters on the HTTP export data endpoint and PNG plot theme parameter. However, the provided PoC/reference snippets contai |
+| CVE-2026-160227 | SKIP | HIGH | 给定材料仅指出漏洞存在于 application/controllers/user.php 的 resetPassword() 动作，且攻击者可在知道账号邮箱的情况下暴力破解弱 TOTP 重置码；但材料未提供具体请求路径（URI）、参数名（如 email、code）、HTTP 方法、内容类型或请求体格式，所列 GitHub 引用片段也未展示实际代码或 HTTP 请求示例。无法锚定具体端点或高特异性 |
+| CVE-2026-160235 | SKIP | HIGH | 材料仅提供受影响路径前缀 /ycode/api/* 及认证绕过描述，PoC 片段为 GitHub 页面占位符，未包含实际 proxy.ts 代码、具体 API 端点、触发绕过的请求载荷、头部或参数特征，也无法从请求侧区分合法认证请求与绕过请求；不足以锚定高特异指纹或构造满足 normal 不命中的规则。 |
 
 > 草稿仅写入 report/llm/2026-12-26/, 需人工审核后转入 rule-config/combo.jsonl; 本工具不直接改检测规则。
