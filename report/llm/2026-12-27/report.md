@@ -1,6 +1,6 @@
 # LLM 旁路转换报告 2026-12-27
 
-模型: `kilo-auto/free` + `manual-review` | 2026-12-27 人工复核清空 48 条队列 (5 RULE + 35 SKIP + 8 REJECT) | 队列剩余 0 条
+模型: `kilo-auto/free` | 本轮处理 8 条 | 当日累计 56 条 | 当日草稿 7 条 | 队列剩余 78 条
 
 | CVE | 结果 | 置信度 | 说明 |
 |---|---|---|---|
@@ -29,6 +29,9 @@
 | CVE-2026-160126 | REJECT | - | LLM 输出不是合法 JSON |
 | CVE-2026-160127 | SKIP | MEDIUM | The CVE is a missing authorization (broken access control) vulnerability in UserApiKeyController. The PoC/reference snippets are truncated GitHub page navigations and do not reveal the exact API endpo |
 | CVE-2026-160128 | REJECT | - | LLM 输出不是合法 JSON |
+| CVE-2026-160176 | SKIP | MEDIUM | The CVE description identifies the vulnerable function (mydlink_set_hostname in aoni_ipc) and the vulnerability type (OS command injection), but the provided PoC/evidence only contains a GitHub reposi |
+| CVE-2026-160180 | SKIP | HIGH | The CVE describes an authentication bypass via session exception path in Linksys E5600's mod_session component. However, the provided PoC evidence is insufficient: the GitHub page only shows a directo |
+| CVE-2026-160185 | SKIP | MEDIUM | The vulnerability is an OS command injection in the backend shell script /bin/v-change-web-domain-ftp-path via the ftp_path argument. The provided materials (CVE description, commit metadata, PR title |
 | CVE-2026-160189 | SKIP | HIGH | CVE描述仅提及PruvaSoft Apinizer API GW中存在密码学签名验证不当导致认证绕过，但未提供PoC、具体端点路径、请求头字段名或任何可识别的请求侧特征。无法确定触发该漏洞的具体请求模式，不能构造有效规则。 |
 | CVE-2026-160203 | SKIP | HIGH | CVE-2026-160203 is a path traversal vulnerability in Project Zomboid's Lua mod sandbox (ServerSettings.saveSpawnPointsFile). The attack vector is a malicious Lua mod file executed locally on the game  |
 | CVE-2026-160204 | SKIP | HIGH | The vulnerability is a local privilege escalation through an unauthenticated Windows named pipe (MuseHubUpdaterService), not an HTTP request path or web-facing endpoint, so no NginxGuard HTTP WAF rule |
@@ -49,8 +52,13 @@
 | CVE-2026-160238 | SKIP | HIGH | fused-render 终端 DNS 重绑定: 合法前端同样携带 X-Fused 头调用 POST /api/terminal, 按该头拦截会误伤正常终端功能; 修复点在 Host 校验而非请求指纹 |
 | CVE-2026-160239 | RULE | MEDIUM | rustguac 受限 API token 签发全权限 token (MEDIUM): 人工收紧为 POST /api/me/tokens + JSON + Authorization Bearer (token 调用) 且 body 缺 max_role/expires_at, 避开浏览器登录态正常签发 |
 | CVE-2026-160240 | SKIP | HIGH | rustguac 用户管理员越权签发 token: POST /api/admin/user-tokens 为合法管理员功能, 攻击与正常请求仅角色权限不同, WAF 请求侧无法区分 |
+| CVE-2026-160307 | SKIP | MEDIUM | The vulnerability is a missing authorization flaw on the WebSocket endpoint /ws/containerShell. The PoC is a PDF that cannot be parsed for specific request-side signatures. Since the issue is purely a |
+| CVE-2026-160308 | REJECT | MEDIUM | The disclosed issue is missing authorization on the Easypanel tRPC procedure projects.getDockerContainers. A request-side fingerprint is the procedure name in the decoded request path, so block reques / AND 至少需要 2 个子条件 |
+| CVE-2026-160309 | RULE | MEDIUM | The CVE identifies the WebSocket endpoint /ws/serviceLogs and the injectable argument composeInternalService. The rule anchors on that endpoint and detects shell metacharacters in the composeInternalS |
+| CVE-2026-160310 | RULE | MEDIUM | Anchors the known vulnerable endpoint /api/upload-code and blocks requests where the serviceName argument contains a path-traversal sequence, covering both query-string and request-body forms and comm |
 | CVE-2026-160330 | SKIP | HIGH | The provided materials describe the vulnerability and the fix, but do not include a concrete HTTP request path, method, or request body schema needed to anchor a WAF rule without guessing. |
 | CVE-2026-160332 | SKIP | HIGH | Dozzle 未认证 DNS 重绑定: /api/events/stream 与 /api/hosts/{host}/containers/{id}/exec 是正常日志流/终端接口, 无条件拦截会破坏合法功能; 应按 Host/认证态判断 |
 | CVE-2026-160333 | RULE | MEDIUM | Dozzle 通知接口 no-cors CSRF (MEDIUM): POST /api/notifications/ 且 Content-Type 为 text/plain, 合法前端使用 application/json |
+| CVE-2026-160415 | SKIP | HIGH | The provided materials describe the vulnerability and affected methods, but do not include a concrete HTTP request path, Socket.IO transport framing, or exact payload encoding needed to build a reliab |
 
 > 草稿仅写入 report/llm/2026-12-27/, 需人工审核后转入 rule-config/combo.jsonl; 本工具不直接改检测规则。

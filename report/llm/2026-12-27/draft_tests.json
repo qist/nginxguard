@@ -101,5 +101,43 @@
         }
       }
     }
+  },
+  {
+    "id": "CVE-2026-160309",
+    "cases": [
+      {
+        "attack": {
+          "method": "GET",
+          "url": "/ws/serviceLogs?composeInternalService=foo;id",
+          "body": null,
+          "headers": {}
+        },
+        "normal": {
+          "method": "GET",
+          "url": "/ws/serviceLogs?composeInternalService=true",
+          "body": null,
+          "headers": {}
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2026-160310",
+    "cases": [
+      {
+        "attack": {
+          "method": "POST",
+          "url": "/api/upload-code?serviceName=../../etc/passwd",
+          "body": null,
+          "headers": {}
+        },
+        "normal": {
+          "method": "POST",
+          "url": "/api/upload-code?serviceName=my-service",
+          "body": null,
+          "headers": {}
+        }
+      }
+    ]
   }
 ]
