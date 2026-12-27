@@ -693,6 +693,30 @@ def test_llm_20261226(rules):
     return 0 if not bad else 1
 
 
+def test_pr14_20261226(rules):
+    """PR #14 (2026-12-26) 人工收紧规则回归 (CVE-2026-127006 Nexi XPay 反射 XSS)。"""
+    rid = 'CVE-2026-127006 nexi xpay googlepay xss'
+    p = '/?rest_route=/woocommerce-gateway-nexi-xpay/googlepay/panonly/1'
+    cases = [
+        ('GET', p + '&id=1</script><img%20src=x%20onerror=alert(document.domain)>', '', {}, True),
+        ('GET', p + '&id=1%3Cscript%3E', '', {}, True),
+        ('GET', p + '&id=1%27%3Balert(1)//', '', {}, True),
+        ('GET', '/?rest_route=%2Fwoocommerce-gateway-nexi-xpay%2Fgooglepay%2Fpanonly%2F1&id=1%3Cscript%3E', '', {}, True),
+        ('GET', '/wp-json/woocommerce-gateway-nexi-xpay/googlepay/panonly/1?id=1</script>', '', {}, True),
+        ('GET', p + '&id=1', '', {}, False),
+        ('GET', '/wp-json/woocommerce-gateway-nexi-xpay/googlepay/panonly/1?id=123', '', {}, False),
+        ('GET', '/?rest_route=/other&id=1</script>', '', {}, False),
+        ('GET', p + '&id=1&onerror=alert(1)', '', {}, False),
+    ]
+    bad = []
+    for method, url, body, hdrs, expect in cases:
+        got = _eval_full(rules[rid], method, url, body, hdrs)
+        if got != expect:
+            bad.append((method, url[:60], expect, got))
+    print('%-4s nexi xpay 127006 (%d 例)' % ('PASS' if not bad else 'FAIL', len(cases)))
+    return 0 if not bad else 1
+
+
 def main():
     rules = load_rules()
     passed = failed = 0
@@ -721,6 +745,7 @@ def main():
     failed += test_pr12_20261225(rules)
     failed += test_pr13_20261225(rules)
     failed += test_llm_20261226(rules)
+    failed += test_pr14_20261226(rules)
     print('----')
     print('pass=%d fail=%d' % (passed, failed))
     return 1 if failed else 0

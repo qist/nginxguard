@@ -201,6 +201,10 @@
 # CVE-2026-159702: TastyIgniter ti-ext-user 4.0.0 <4.4.3 / core <4.6.5 员工账户表单批量赋值提权 (CVSS 8.8): POST /admin/users/account 顶层注入 super_user=1/true
 {"id":"CVE-2026-159702 tastyigniter account mass assignment","if":["AND",{"cond":"method","op":"eq","value":"POST"},{"cond":"uri","op":"contains","value":"/admin/users/account"},{"cond":"body","op":"re","value":"(?i)(?:^|&|[{,])\\s*\"?super_user\"?\\s*(?:=|%3[dD]|:)\\s*(?:1|true)(?:\\s*(?:&|,|}|$))"}],"action":"BLOCK"}
 
+# ===== 2026-12-26 PR#14 nuclei2combo 人工收紧规则 (1 HIGH) =====
+# CVE-2026-127006: Nexi XPay <8.5.0 Google Pay REST 响应 id 参数反射 XSS (CVSS 7.1): 锚定 woocommerce-gateway-nexi-xpay/googlepay/panonly 路由 + id 参数含 HTML/事件/JS 载荷
+{"id":"CVE-2026-127006 nexi xpay googlepay xss","if":["AND",["OR",{"cond":"uri","op":"contains","value":"/woocommerce-gateway-nexi-xpay/googlepay/panonly"},{"cond":"args","op":"re","value":"(?i)woocommerce-gateway-nexi-xpay(?:/|%2[fF])googlepay(?:/|%2[fF])panonly"}],{"cond":"args","op":"re","value":"(?i)(?:^|&)id=[^&]*(?:<|%3[cC]|['\\\"]|%27|%22|javascript(?:%3[aA]|:)|\\\\bon[a-z]{3,}\\\\s*(?:=|%3[dD]))"}],"action":"BLOCK"}
+
 # ===== 组合规则示例 (默认注释, 取消注释即启用) =====
 # 示例 1: 扫描器 UA 命中且访问 /api/ 前缀 -> 拦截
 # {"id":"scanner-ua-on-api","if":["AND","user_agent",{"cond":"uri","op":"prefix","value":"/api/"}],"action":"BLOCK"}
