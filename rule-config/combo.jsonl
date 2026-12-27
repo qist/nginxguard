@@ -205,6 +205,18 @@
 # CVE-2026-127006: Nexi XPay <8.5.0 Google Pay REST 响应 id 参数反射 XSS (CVSS 7.1): 锚定 woocommerce-gateway-nexi-xpay/googlepay/panonly 路由 + id 参数含 HTML/事件/JS 载荷
 {"id":"CVE-2026-127006 nexi xpay googlepay xss","if":["AND",["OR",{"cond":"uri","op":"contains","value":"/woocommerce-gateway-nexi-xpay/googlepay/panonly"},{"cond":"args","op":"re","value":"(?i)woocommerce-gateway-nexi-xpay(?:/|%2[fF])googlepay(?:/|%2[fF])panonly"}],{"cond":"args","op":"re","value":"(?i)(?:^|&)id=[^&]*(?:<|%3[cC]|['\\\"]|%27|%22|javascript(?:%3[aA]|:)|\\\\bon[a-z]{3,}\\\\s*(?:=|%3[dD]))"}],"action":"BLOCK"}
 
+# ===== 2026-12-27 人工复核队列规则 (kilo-auto/free + manual-review, 48 条队列清空: 5 RULE + 35 SKIP + 8 REJECT) =====
+# CVE-2026-160086: authentik outpost 路径穿越绕过 (HIGH): 锚定 /outpost.goauthentik.io 前缀 + uri 含 .. 或 %2e%2e 编码残留, 特异度高
+{"id":"CVE-2026-160086 authentik outpost traversal","if":["AND",{"cond":"uri","op":"prefix","value":"/outpost.goauthentik.io"},{"cond":"uri","op":"re","value":"(?i)(?:%2e%2e|\\.\\.)"}],"action":"BLOCK"}
+# CVE-2026-160117: cloudcmd move/copy 路径穿越 (MEDIUM): PUT /api/v1/(move|copy) 且 body 含 ../ 或编码形态, 锚定端点与载荷
+{"id":"CVE-2026-160117 cloudcmd move copy traversal","if":["AND",{"cond":"method","op":"eq","value":"PUT"},{"cond":"uri","op":"re","value":"^/api/v1/(move|copy)$"},{"cond":"body","op":"re","value":"(\\.\\.[\\\\/]|%2[eE]%2[eE](%2[fF]|/|%5[cC]))"}],"action":"BLOCK"}
+# CVE-2026-160239: rustguac 受限 API token 签发全权限 token (MEDIUM): 人工收紧为 POST /api/me/tokens + JSON + Authorization Bearer (token 调用) 且 body 缺 max_role/expires_at, 避开浏览器登录态正常签发
+{"id":"CVE-2026-160239 rustguac token cap bypass","if":["AND",{"cond":"method","op":"eq","value":"POST"},{"cond":"uri","op":"contains","value":"/api/me/tokens"},{"cond":"content_type","op":"contains","value":"application/json","icase":true},{"cond":"header","op":"re","value":"(?i)\\bauthorization\\s*:\\s*bearer\\b"},["NOT",{"cond":"body","op":"contains","value":"max_role"}],["NOT",{"cond":"body","op":"contains","value":"expires_at"}]],"action":"BLOCK"}
+# CVE-2026-160333: Dozzle 通知接口 no-cors CSRF (MEDIUM): POST /api/notifications/ 且 Content-Type 为 text/plain, 合法前端使用 application/json
+{"id":"CVE-2026-160333 dozzle notifications csrf","if":["AND",{"cond":"method","op":"eq","value":"POST"},{"cond":"uri","op":"contains","value":"/api/notifications/"},{"cond":"content_type","op":"contains","value":"text/plain","icase":true}],"action":"BLOCK"}
+# CVE-2026-160220: Dash /_dash-update-component 过滤器代码注入 (MEDIUM): 锚定端点 + body 含 __import__/exec(/eval(/os.system 等代码执行特征
+{"id":"CVE-2026-160220 dash update component code injection","if":["AND",{"cond":"method","op":"eq","value":"POST"},{"cond":"uri","op":"contains","value":"/_dash-update-component"},{"cond":"body","op":"re","value":"(?i)(?:__import__|\\bexec\\s*\\(|\\beval\\s*\\(|os\\.system|\\bsubprocess\\b|\\bpopen\\b|\\bbuiltins\\b|\\bgetattr\\s*\\()"}],"action":"BLOCK"}
+
 # ===== 组合规则示例 (默认注释, 取消注释即启用) =====
 # 示例 1: 扫描器 UA 命中且访问 /api/ 前缀 -> 拦截
 # {"id":"scanner-ua-on-api","if":["AND","user_agent",{"cond":"uri","op":"prefix","value":"/api/"}],"action":"BLOCK"}

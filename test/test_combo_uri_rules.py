@@ -506,6 +506,8 @@ def _eval_full(conds, method, url, body, hdrs):
         subject = '\r\n'.join('%s: %s' % kv for kv in (hdrs or {}).items())
     elif f == 'cookie':
         subject = (hdrs or {}).get('Cookie', '')
+    elif f == 'content_type':
+        subject = (hdrs or {}).get('Content-Type', '')
     else:
         raise ValueError('unsupported cond: %s' % f)
     if op == 'eq':
@@ -717,6 +719,64 @@ def test_pr14_20261226(rules):
     return 0 if not bad else 1
 
 
+def test_llm_20261227(rules):
+    """2026-12-27 人工复核入库规则回归 (5 条: authentik/cloudcmd/rustguac/dozzle/dash)。"""
+    cases = [
+        # CVE-2026-160086 authentik outpost 路径穿越
+        ('CVE-2026-160086 authentik outpost traversal', 'GET', '/outpost.goauthentik.io/../api/v1/secret', '', {}, True),
+        ('CVE-2026-160086 authentik outpost traversal', 'GET', '/outpost.goauthentik.io/%2e%2e/api/v1/secret', '', {}, True),
+        ('CVE-2026-160086 authentik outpost traversal', 'GET', '/outpost.goauthentik.io/%252e%252e/api', '', {}, True),
+        ('CVE-2026-160086 authentik outpost traversal', 'GET', '/outpost.goauthentik.io/api/v1/secret', '', {}, False),
+        ('CVE-2026-160086 authentik outpost traversal', 'GET', '/other/../api', '', {}, False),
+        # CVE-2026-160117 cloudcmd move/copy 路径穿越
+        ('CVE-2026-160117 cloudcmd move copy traversal', 'PUT', '/api/v1/move', '{"names":["../etc/passwd"]}', {}, True),
+        ('CVE-2026-160117 cloudcmd move copy traversal', 'PUT', '/api/v1/copy', '{"names":["..\\\\secret"]}', {}, True),
+        ('CVE-2026-160117 cloudcmd move copy traversal', 'PUT', '/api/v1/move', '{"names":["%2e%2e%2fetc"]}', {}, True),
+        ('CVE-2026-160117 cloudcmd move copy traversal', 'PUT', '/api/v1/move', '{"names":["docs/file.txt"]}', {}, False),
+        ('CVE-2026-160117 cloudcmd move copy traversal', 'POST', '/api/v1/move', '{"names":["../x"]}', {}, False),
+        # CVE-2026-160239 rustguac token cap bypass
+        ('CVE-2026-160239 rustguac token cap bypass', 'POST', '/api/me/tokens', '{"label":"ci"}',
+         {'Content-Type': 'application/json', 'Authorization': 'Bearer tok_limited'}, True),
+        ('CVE-2026-160239 rustguac token cap bypass', 'POST', '/api/me/tokens',
+         '{"label":"ci","max_role":"poweruser"}',
+         {'Content-Type': 'application/json', 'Authorization': 'Bearer tok_limited'}, False),
+        ('CVE-2026-160239 rustguac token cap bypass', 'POST', '/api/me/tokens',
+         '{"label":"ci","expires_at":"2027-01-01"}',
+         {'Content-Type': 'application/json', 'Authorization': 'Bearer tok_limited'}, False),
+        ('CVE-2026-160239 rustguac token cap bypass', 'POST', '/api/me/tokens', '{"label":"ci"}',
+         {'Content-Type': 'application/json', 'Cookie': 'session=abc'}, False),
+        ('CVE-2026-160239 rustguac token cap bypass', 'POST', '/api/me/tokens', '{"label":"ci"}',
+         {'Content-Type': 'text/plain', 'Authorization': 'Bearer tok_limited'}, False),
+        # CVE-2026-160333 dozzle notifications CSRF
+        ('CVE-2026-160333 dozzle notifications csrf', 'POST', '/api/notifications/test', '{}',
+         {'Content-Type': 'text/plain'}, True),
+        ('CVE-2026-160333 dozzle notifications csrf', 'POST', '/api/notifications/test', '{}',
+         {'Content-Type': 'application/json'}, False),
+        ('CVE-2026-160333 dozzle notifications csrf', 'GET', '/api/notifications/test', '',
+         {'Content-Type': 'text/plain'}, False),
+        # CVE-2026-160220 Dash 过滤器代码注入
+        ('CVE-2026-160220 dash update component code injection', 'POST', '/_dash-update-component',
+         '{"inputs":[{"value":"__import__(\'os\').system(\'id\')"}]}', {}, True),
+        ('CVE-2026-160220 dash update component code injection', 'POST', '/_dash-update-component',
+         '{"inputs":[{"value":"eval(1+1)"}]}', {}, True),
+        ('CVE-2026-160220 dash update component code injection', 'POST', '/_dash-update-component',
+         '{"inputs":[{"value":"sales > 100"}]}', {}, False),
+        ('CVE-2026-160220 dash update component code injection', 'GET', '/_dash-update-component', '', {}, False),
+    ]
+    bad = []
+    by_rule = {}
+    for rid, method, url, body, hdrs, expect in cases:
+        by_rule.setdefault(rid, []).append((method, url, body, hdrs, expect))
+        got = _eval_full(rules[rid], method, url, body, hdrs)
+        if got != expect:
+            bad.append((rid, method, url[:50], expect, got))
+    for rid, rcases in by_rule.items():
+        print('%-4s %s (%d 例)' % ('PASS' if not any(
+            _eval_full(rules[rid], m, u, b, h) != e for m, u, b, h, e in rcases) else 'FAIL',
+            rid.split(' ')[1], len(rcases)))
+    return len(bad)
+
+
 def main():
     rules = load_rules()
     passed = failed = 0
@@ -746,6 +806,7 @@ def main():
     failed += test_pr13_20261225(rules)
     failed += test_llm_20261226(rules)
     failed += test_pr14_20261226(rules)
+    failed += test_llm_20261227(rules)
     print('----')
     print('pass=%d fail=%d' % (passed, failed))
     return 1 if failed else 0

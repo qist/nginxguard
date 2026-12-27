@@ -1,0 +1,105 @@
+[
+  {
+    "id": "CVE-2026-160086",
+    "cases": {
+      "attack": {
+        "method": "GET",
+        "url": "/outpost.goauthentik.io/../api/v1/secret",
+        "body": null,
+        "headers": {}
+      },
+      "normal": {
+        "method": "GET",
+        "url": "/outpost.goauthentik.io/api/v1/secret",
+        "body": null,
+        "headers": {}
+      }
+    }
+  },
+  {
+    "id": "CVE-2026-160117",
+    "cases": {
+      "attack": {
+        "method": "PUT",
+        "url": "/api/v1/move",
+        "body": "{\"names\":[\"../etc/passwd\"]}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "normal": {
+        "method": "PUT",
+        "url": "/api/v1/move",
+        "body": "{\"names\":[\"docs/file.txt\"]}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      }
+    }
+  },
+  {
+    "id": "CVE-2026-160239",
+    "cases": {
+      "attack": {
+        "method": "POST",
+        "url": "/api/me/tokens",
+        "body": "{\"label\":\"ci\"}",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer tok_limited"
+        }
+      },
+      "normal": {
+        "method": "POST",
+        "url": "/api/me/tokens",
+        "body": "{\"label\":\"ci\",\"max_role\":\"poweruser\",\"expires_at\":\"2027-01-01\"}",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer tok_limited"
+        }
+      }
+    }
+  },
+  {
+    "id": "CVE-2026-160333",
+    "cases": {
+      "attack": {
+        "method": "POST",
+        "url": "/api/notifications/test",
+        "body": "{}",
+        "headers": {
+          "Content-Type": "text/plain"
+        }
+      },
+      "normal": {
+        "method": "POST",
+        "url": "/api/notifications/test",
+        "body": "{}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      }
+    }
+  },
+  {
+    "id": "CVE-2026-160220",
+    "cases": {
+      "attack": {
+        "method": "POST",
+        "url": "/_dash-update-component",
+        "body": "{\"inputs\":[{\"value\":\"__import__('os').system('id')\"}]}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "normal": {
+        "method": "POST",
+        "url": "/_dash-update-component",
+        "body": "{\"inputs\":[{\"value\":\"sales > 100\"}]}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      }
+    }
+  }
+]
