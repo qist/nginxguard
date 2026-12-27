@@ -4248,6 +4248,7 @@ http/cves/2026/CVE-2026-12609.yaml
 http/cves/2026/CVE-2026-126380.yaml
 http/cves/2026/CVE-2026-126752.yaml
 http/cves/2026/CVE-2026-126997.yaml
+http/cves/2026/CVE-2026-127006.yaml
 http/cves/2026/CVE-2026-12741.yaml
 http/cves/2026/CVE-2026-1277.yaml
 http/cves/2026/CVE-2026-12800.yaml

@@ -1,18 +1,18 @@
 [
   {
-    "id": "CVE-2026-119155",
+    "id": "CVE-2026-127006",
     "cases": [
       {
         "attack": {
-          "method": "POST",
-          "url": "/wp-admin/admin-ajax.php",
-          "body": "action=wpforo_get_member_template&_wpfnonce=123&href[slug]=community&href[locale]=x'+OR+(SELECT+1+FROM+(SELECT+SLEEP(0))a))+--+\n",
+          "method": "GET",
+          "url": "/?rest_route=/woocommerce-gateway-nexi-xpay/googlepay/panonly/1&id=1</script><img%20src=x%20onerror=alert(document.domain)>",
+          "body": null,
           "expect": "BLOCK",
-          "reason": "payload 含指纹: ['sqli-sleep']"
+          "reason": "payload 含指纹: ['xss-event']"
         },
         "normal": {
-          "method": "POST",
-          "url": "/wp-admin/admin-ajax.php",
+          "method": "GET",
+          "url": "/?rest_route=1&id=1",
           "body": null,
           "expect": "PASS",
           "reason": "同端点无指纹"

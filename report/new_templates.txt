@@ -1,5 +1,1 @@
-/tmp/nuclei-templates/http/cves/2026/CVE-2026-119155.yaml
-/tmp/nuclei-templates/http/cves/2026/CVE-2026-44573.yaml
-/tmp/nuclei-templates/http/cves/2026/CVE-2026-64854.yaml
-/tmp/nuclei-templates/http/cves/2026/CVE-2026-94599.yaml
-/tmp/nuclei-templates/http/cves/2026/CVE-2026-95858.yaml
+/tmp/nuclei-templates/http/cves/2026/CVE-2026-127006.yaml
