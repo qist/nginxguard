@@ -217,6 +217,24 @@
 # CVE-2026-160220: Dash /_dash-update-component 过滤器代码注入 (MEDIUM): 锚定端点 + body 含 __import__/exec(/eval(/os.system 等代码执行特征
 {"id":"CVE-2026-160220 dash update component code injection","if":["AND",{"cond":"method","op":"eq","value":"POST"},{"cond":"uri","op":"contains","value":"/_dash-update-component"},{"cond":"body","op":"re","value":"(?i)(?:__import__|\\bexec\\s*\\(|\\beval\\s*\\(|os\\.system|\\bsubprocess\\b|\\bpopen\\b|\\bbuiltins\\b|\\bgetattr\\s*\\()"}],"action":"BLOCK"}
 
+
+# ===== 2026-12-28 人工复核 PR#15 草稿规则 (Easypanel 两例, 同批 5 条已于 12-27 入库 d6137fc) =====
+# CVE-2026-160309: Easypanel /ws/serviceLogs composeInternalService 命令注入 (MEDIUM): 锚定端点 + 参数值内 shell 元字符/编码形态, [^&]* 限定在参数值内不跨参数; 人工收紧: 字符类去除裸 & (查询串结构分隔符, 多参数正常请求整条误拦), 保留 %26 编码形态
+{"id":"CVE-2026-160309 easypanel servicelogs cmdi","if":["AND",{"cond":"uri","op":"contains","value":"/ws/serviceLogs"},{"cond":"args","op":"re","value":"composeInternalService[^&]*([;|`$(){}]|%3[abAB]|%7[cC]|%26|%60|%24|%28|%29|%7[bBdD]|%0[aAdD])"}],"action":"BLOCK"}
+# CVE-2026-160310: Easypanel /api/upload-code serviceName 路径穿越 (MEDIUM): 锚定端点 + 参数名后 100 字符内穿越字面/编码形态, args/body 双载体 OR 覆盖
+{"id":"CVE-2026-160310 easypanel upload-code traversal","if":["AND",{"cond":"uri","op":"contains","value":"/api/upload-code"},["OR",{"cond":"args","op":"re","value":"serviceName[^&\\r\\n]{0,100}(?:\\.\\./|\\.\\.\\\\|\\.\\.%2f|\\.\\.%5c|%2e%2e/|%2e%2e\\\\|%2e%2e%2f|%2e%2e%5c)"},{"cond":"body","op":"re","value":"serviceName[^&\\r\\n]{0,100}(?:\\.\\./|\\.\\.\\\\|\\.\\.%2f|\\.\\.%5c|%2e%2e/|%2e%2e\\\\|%2e%2e%2f|%2e%2e%5c)"}]],"action":"BLOCK"}
+
+
+# ===== 2026-12-28 人工复核 bypass 队列规则 (首轮 48 条: 4 RULE + 1 REJECT, 其余 SKIP) =====
+# CVE-2026-160556: omxremote httpRemoveFile 任意删除 (HIGH): POST /remove + body file 参数值含 ../ 序列; 人工收紧: 补 file 参数名锚点 (form file= / JSON "file":), 避免 /remove 端点 body 任意位置穿越误拦
+{"id":"CVE-2026-160556 omxremote remove file traversal","if":["AND",{"cond":"uri","op":"eq","value":"/remove"},{"cond":"method","op":"eq","value":"POST"},{"cond":"body","op":"re","value":"file(?:=|%3[dD]|\"\\s*:)[^&\\r\\n]{0,40}(\\.|%2e)(\\.|%2e)(/|%2f)"}],"action":"BLOCK"}
+# CVE-2026-160550: Conquest DICOM Ladle web 路由穿越 (HIGH): 锚定 /app/luiz/ 与 /app/ohiftop/third_party/ 两路由 + uri 穿越; 一次解码语义下 ..%2f 由 \.\./ 分支覆盖
+{"id":"CVE-2026-160550 conquest ladle app traversal","if":["OR",["AND",{"cond":"uri","op":"contains","value":"/app/luiz/"},{"cond":"uri","op":"re","value":"(?:\\.\\./|%2e%2e(?:%2f|/))"}],["AND",{"cond":"uri","op":"contains","value":"/app/ohiftop/third_party/"},{"cond":"uri","op":"re","value":"(?:\\.\\./|%2e%2e(?:%2f|/))"}]],"action":"BLOCK"}
+# CVE-2026-160552: canSnippet tags.php SQLite LIKE 注入 (HIGH): /tags.php + tag 参数值含引号 (字面/%27/%22), (?:^|&) 锚定参数名避免 subtag 子串误匹配
+{"id":"CVE-2026-160552 cansnippet tags sqli","if":["AND",{"cond":"uri","op":"contains","value":"/tags.php"},{"cond":"args","op":"re","value":"(?:^|&)tag=[^&]*(?:'|%27|%22)"}],"action":"BLOCK"}
+# CVE-2026-160558: OSHMI proxy.php file:// 双重编码 LFI (HIGH): 锚定 /proxy.php + file 协议字面/单层/双层/三层编码形态, http 等其他协议不受影响
+{"id":"CVE-2026-160558 oshmi proxy file lfi","if":["AND",{"cond":"uri","op":"contains","value":"/proxy.php"},{"cond":"args","op":"re","value":"file(?:%3[aA]|%253[aA]|%25253[aA]|:)(?:/|%2[fF]|%252[fF]|%25252[fF]){2,}"}],"action":"BLOCK"}
+
 # ===== 组合规则示例 (默认注释, 取消注释即启用) =====
 # 示例 1: 扫描器 UA 命中且访问 /api/ 前缀 -> 拦截
 # {"id":"scanner-ua-on-api","if":["AND","user_agent",{"cond":"uri","op":"prefix","value":"/api/"}],"action":"BLOCK"}
@@ -232,3 +250,4 @@
 
 # 示例 5: 只观测不拦截 (灰度阶段)
 # {"id":"observe-post","if":["AND","post",{"cond":"method","op":"eq","value":"POST"}],"action":"LOG"}
+

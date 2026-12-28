@@ -1,0 +1,105 @@
+[
+  {
+    "id": "CVE-2026-160556",
+    "cases": [
+      {
+        "attack": {
+          "method": "POST",
+          "url": "/remove",
+          "body": "file=../../../etc/passwd",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded"
+          }
+        },
+        "normal": {
+          "method": "POST",
+          "url": "/remove",
+          "body": "file=media/song.mp3",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2026-160560",
+    "cases": [
+      {
+        "attack": {
+          "method": "POST",
+          "url": "/api/password/1",
+          "body": "{\"password\":\"Pwned123\"}",
+          "headers": {
+            "Content-Type": "application/json"
+          }
+        },
+        "normal": {
+          "method": "POST",
+          "url": "/api/passwords/1",
+          "body": "{\"password\":\"normal\"}",
+          "headers": {
+            "Content-Type": "application/json"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2026-160550",
+    "cases": [
+      {
+        "attack": {
+          "method": "GET",
+          "url": "/app/luiz/../../dicom.ini",
+          "body": null,
+          "headers": {}
+        },
+        "normal": {
+          "method": "GET",
+          "url": "/app/luiz/static/app.js?x=1",
+          "body": null,
+          "headers": {}
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2026-160552",
+    "cases": [
+      {
+        "attack": {
+          "method": "GET",
+          "url": "/tags.php?tag=%27%20OR%201=1--",
+          "body": null,
+          "headers": {}
+        },
+        "normal": {
+          "method": "GET",
+          "url": "/tags.php?tag=php",
+          "body": null,
+          "headers": {}
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2026-160558",
+    "cases": [
+      {
+        "attack": {
+          "method": "GET",
+          "url": "/proxy.php?url=file%253A%252F%252F%252Fetc%252Fpasswd",
+          "body": null,
+          "headers": {}
+        },
+        "normal": {
+          "method": "GET",
+          "url": "/proxy.php?url=http://example.com/test",
+          "body": null,
+          "headers": {}
+        }
+      }
+    ]
+  }
+]

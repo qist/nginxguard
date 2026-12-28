@@ -777,6 +777,96 @@ def test_llm_20261227(rules):
     return len(bad)
 
 
+def test_pr15_20261228(rules):
+    """PR #15 (2026-12-28) 人工复核入库规则回归 (Easypanel 两例: ws/serviceLogs 命令注入 + upload-code 路径穿越)。"""
+    cases = [
+        # CVE-2026-160309 /ws/serviceLogs composeInternalService 命令注入
+        ('CVE-2026-160309 easypanel servicelogs cmdi', 'GET', '/ws/serviceLogs?composeInternalService=foo;id', '', {}, True),
+        ('CVE-2026-160309 easypanel servicelogs cmdi', 'GET', '/ws/serviceLogs?composeInternalService=foo%3bid', '', {}, True),
+        ('CVE-2026-160309 easypanel servicelogs cmdi', 'GET', '/ws/serviceLogs?composeInternalService=foo|id', '', {}, True),
+        ('CVE-2026-160309 easypanel servicelogs cmdi', 'GET', '/ws/serviceLogs?composeInternalService=foo$(id)', '', {}, True),
+        ('CVE-2026-160309 easypanel servicelogs cmdi', 'GET', '/ws/serviceLogs?composeInternalService=foo%24%28id%29', '', {}, True),
+        ('CVE-2026-160309 easypanel servicelogs cmdi', 'GET', '/ws/serviceLogs?composeInternalService=web', '', {}, False),
+        ('CVE-2026-160309 easypanel servicelogs cmdi', 'GET', '/ws/serviceLogs?composeInternalService=web&other=x;id', '', {}, False),
+        ('CVE-2026-160309 easypanel servicelogs cmdi', 'GET', '/ws/other?composeInternalService=foo;id', '', {}, False),
+        # CVE-2026-160310 /api/upload-code serviceName 路径穿越 (args/body 双载体)
+        ('CVE-2026-160310 easypanel upload-code traversal', 'POST', '/api/upload-code?serviceName=../../etc/passwd', '', {}, True),
+        ('CVE-2026-160310 easypanel upload-code traversal', 'POST', '/api/upload-code?serviceName=%2e%2e%2fetc%2fpasswd', '', {}, True),
+        ('CVE-2026-160310 easypanel upload-code traversal', 'POST', '/api/upload-code?serviceName=my-service', '', {}, False),
+        ('CVE-2026-160310 easypanel upload-code traversal', 'POST', '/api/upload-code', '{"serviceName":"../../x"}', {}, True),
+        ('CVE-2026-160310 easypanel upload-code traversal', 'POST', '/api/upload-code', '{"serviceName":"..\\\\x"}', {}, True),
+        ('CVE-2026-160310 easypanel upload-code traversal', 'POST', '/api/upload-code', '{"serviceName":"..%2fx"}', {}, True),
+        ('CVE-2026-160310 easypanel upload-code traversal', 'POST', '/api/upload-code', '{"serviceName":"app"}', {}, False),
+        ('CVE-2026-160310 easypanel upload-code traversal', 'GET', '/api/upload-code?serviceName=../../x', '', {}, True),
+        ('CVE-2026-160310 easypanel upload-code traversal', 'POST', '/api/other?serviceName=../../x', '', {}, False),
+    ]
+    bad = []
+    by_rule = {}
+    for rid, method, url, body, hdrs, expect in cases:
+        by_rule.setdefault(rid, []).append((method, url, body, hdrs, expect))
+        got = _eval_full(rules[rid], method, url, body, hdrs)
+        if got != expect:
+            bad.append((rid, method, url[:50], body[:40], expect, got))
+    for rid, rcases in by_rule.items():
+        print('%-4s %s (%d 例)' % ('PASS' if not any(
+            _eval_full(rules[rid], m, u, b, h) != e for m, u, b, h, e in rcases) else 'FAIL',
+            rid.split(' ')[1], len(rcases)))
+    for b in bad:
+        print('     bad:', b)
+    return len(bad)
+
+
+def test_llm_20261228(rules):
+    """2026-12-28 bypass 队列首轮入库规则回归 (4 条: omxremote/conquest/cansnippet/oshmi; 160560 iot-master REJECT 未入库)。"""
+    cases = [
+        # CVE-2026-160556 omxremote POST /remove file 参数穿越 (人工收紧: 补 file 锚点)
+        ('CVE-2026-160556 omxremote remove file traversal', 'POST', '/remove', 'file=../../etc/passwd', {}, True),
+        ('CVE-2026-160556 omxremote remove file traversal', 'POST', '/remove', '{"file":"../../x"}', {}, True),
+        ('CVE-2026-160556 omxremote remove file traversal', 'POST', '/remove', 'file=%2e%2e%2fmedia', {}, True),
+        ('CVE-2026-160556 omxremote remove file traversal', 'POST', '/remove', 'file=media/song.mp3', {}, False),
+        ('CVE-2026-160556 omxremote remove file traversal', 'POST', '/remove', '{"filename":"../../x"}', {}, False),
+        ('CVE-2026-160556 omxremote remove file traversal', 'POST', '/remove', 'id=3', {}, False),
+        ('CVE-2026-160556 omxremote remove file traversal', 'POST', '/other', 'file=../../x', {}, False),
+        # CVE-2026-160550 Conquest Ladle 双路由穿越
+        ('CVE-2026-160550 conquest ladle app traversal', 'GET', '/app/luiz/../../dicom.ini', '', {}, True),
+        ('CVE-2026-160550 conquest ladle app traversal', 'GET', '/app/luiz/viewer.js', '', {}, False),
+        ('CVE-2026-160550 conquest ladle app traversal', 'GET', '/app/ohiftop/third_party/%2e%2e%2fdicom.ini', '', {}, True),
+        ('CVE-2026-160550 conquest ladle app traversal', 'GET', '/app/ohiftop/third_party/x/%2e%2e/dicom.ini', '', {}, True),
+        ('CVE-2026-160550 conquest ladle app traversal', 'GET', '/app/luiz/%252e%252e%252fdicom.ini', '', {}, True),
+        ('CVE-2026-160550 conquest ladle app traversal', 'GET', '/app/ohiftop/third_party/%252e%252e%252fdicom.ini', '', {}, True),
+        ('CVE-2026-160550 conquest ladle app traversal', 'GET', '/app/other/../../x', '', {}, False),
+        ('CVE-2026-160550 conquest ladle app traversal', 'GET', '/app/luiz2/../../x', '', {}, False),
+        # CVE-2026-160552 canSnippet tags.php tag 参数引号注入
+        ('CVE-2026-160552 cansnippet tags sqli', 'GET', '/tags.php?tag=%27', '', {}, True),
+        ('CVE-2026-160552 cansnippet tags sqli', 'GET', '/tags.php?tag=php%27+OR+1%3D1', '', {}, True),
+        ('CVE-2026-160552 cansnippet tags sqli', 'GET', '/tags.php?tag=php', '', {}, False),
+        ('CVE-2026-160552 cansnippet tags sqli', 'GET', '/tags.php?subtag=%27', '', {}, False),
+        ('CVE-2026-160552 cansnippet tags sqli', 'GET', '/index.php?tag=%27', '', {}, False),
+        # CVE-2026-160558 OSHMI proxy.php file:// 多层编码 LFI
+        ('CVE-2026-160558 oshmi proxy file lfi', 'GET', '/proxy.php?file=file:///etc/passwd', '', {}, True),
+        ('CVE-2026-160558 oshmi proxy file lfi', 'GET', '/proxy.php?file=file%3a%2f%2f%2fetc%2fpasswd', '', {}, True),
+        ('CVE-2026-160558 oshmi proxy file lfi', 'GET', '/proxy.php?file=file%253a%252f%252fetc%252fpasswd', '', {}, True),
+        ('CVE-2026-160558 oshmi proxy file lfi', 'GET', '/proxy.php?file=file%25253a%25252f%25252fetc%25252fpasswd', '', {}, True),
+        ('CVE-2026-160558 oshmi proxy file lfi', 'GET', '/proxy.php?url=http://evil/x', '', {}, False),
+        ('CVE-2026-160558 oshmi proxy file lfi', 'GET', '/proxy.php?file=http://evil/x', '', {}, False),
+        ('CVE-2026-160558 oshmi proxy file lfi', 'GET', '/other.php?file=file:///etc/passwd', '', {}, False),
+    ]
+    bad = []
+    by_rule = {}
+    for rid, method, url, body, hdrs, expect in cases:
+        by_rule.setdefault(rid, []).append((method, url, body, hdrs, expect))
+        got = _eval_full(rules[rid], method, url, body, hdrs)
+        if got != expect:
+            bad.append((rid, method, url[:50], body[:40], expect, got))
+    for rid, rcases in by_rule.items():
+        print('%-4s %s (%d 例)' % ('PASS' if not any(
+            _eval_full(rules[rid], m, u, b, h) != e for m, u, b, h, e in rcases) else 'FAIL',
+            rid.split(' ')[1], len(rcases)))
+    for b in bad:
+        print('     bad:', b)
+    return len(bad)
+
+
 def main():
     rules = load_rules()
     passed = failed = 0
@@ -807,6 +897,8 @@ def main():
     failed += test_llm_20261226(rules)
     failed += test_pr14_20261226(rules)
     failed += test_llm_20261227(rules)
+    failed += test_pr15_20261228(rules)
+    failed += test_llm_20261228(rules)
     print('----')
     print('pass=%d fail=%d' % (passed, failed))
     return 1 if failed else 0
