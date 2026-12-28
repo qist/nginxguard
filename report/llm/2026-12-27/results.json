@@ -174,6 +174,27 @@
   "reason": "LLM 输出不是合法 JSON",
   "result": "REJECT"
  },
+ "CVE-2026-160176": {
+  "at": "2026-12-27T21:40:44Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "The CVE description identifies the vulnerable function (mydlink_set_hostname in aoni_ipc) and the vulnerability type (OS command injection), but the provided PoC/evidence only contains a GitHub reposi",
+  "result": "SKIP"
+ },
+ "CVE-2026-160180": {
+  "at": "2026-12-27T21:40:44Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The CVE describes an authentication bypass via session exception path in Linksys E5600's mod_session component. However, the provided PoC evidence is insufficient: the GitHub page only shows a directo",
+  "result": "SKIP"
+ },
+ "CVE-2026-160185": {
+  "at": "2026-12-27T21:40:44Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "The vulnerability is an OS command injection in the backend shell script /bin/v-change-web-domain-ftp-path via the ftp_path argument. The provided materials (CVE description, commit metadata, PR title",
+  "result": "SKIP"
+ },
  "CVE-2026-160189": {
   "at": "2026-12-27T01:42:36Z",
   "confidence": "HIGH",
@@ -314,6 +335,34 @@
   "reason": "rustguac 用户管理员越权签发 token: POST /api/admin/user-tokens 为合法管理员功能, 攻击与正常请求仅角色权限不同, WAF 请求侧无法区分",
   "result": "SKIP"
  },
+ "CVE-2026-160307": {
+  "at": "2026-12-27T21:40:44Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "The vulnerability is a missing authorization flaw on the WebSocket endpoint /ws/containerShell. The PoC is a PDF that cannot be parsed for specific request-side signatures. Since the issue is purely a",
+  "result": "SKIP"
+ },
+ "CVE-2026-160308": {
+  "at": "2026-12-27T21:40:44Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "The disclosed issue is missing authorization on the Easypanel tRPC procedure projects.getDockerContainers. A request-side fingerprint is the procedure name in the decoded request path, so block reques | AND 至少需要 2 个子条件",
+  "result": "REJECT"
+ },
+ "CVE-2026-160309": {
+  "at": "2026-12-27T21:40:44Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "The CVE identifies the WebSocket endpoint /ws/serviceLogs and the injectable argument composeInternalService. The rule anchors on that endpoint and detects shell metacharacters in the composeInternalS",
+  "result": "RULE"
+ },
+ "CVE-2026-160310": {
+  "at": "2026-12-27T21:40:44Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "Anchors the known vulnerable endpoint /api/upload-code and blocks requests where the serviceName argument contains a path-traversal sequence, covering both query-string and request-body forms and comm",
+  "result": "RULE"
+ },
  "CVE-2026-160330": {
   "at": "2026-12-27T01:53:37Z",
   "confidence": "HIGH",
@@ -334,5 +383,12 @@
   "model": "manual-review",
   "reason": "Dozzle 通知接口 no-cors CSRF (MEDIUM): POST /api/notifications/ 且 Content-Type 为 text/plain, 合法前端使用 application/json",
   "result": "RULE"
+ },
+ "CVE-2026-160415": {
+  "at": "2026-12-27T21:40:44Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The provided materials describe the vulnerability and affected methods, but do not include a concrete HTTP request path, Socket.IO transport framing, or exact payload encoding needed to build a reliab",
+  "result": "SKIP"
  }
 }
