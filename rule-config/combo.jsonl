@@ -234,6 +234,10 @@
 {"id":"CVE-2026-160552 cansnippet tags sqli","if":["AND",{"cond":"uri","op":"contains","value":"/tags.php"},{"cond":"args","op":"re","value":"(?:^|&)tag=[^&]*(?:'|%27|%22)"}],"action":"BLOCK"}
 # CVE-2026-160558: OSHMI proxy.php file:// 双重编码 LFI (HIGH): 锚定 /proxy.php + file 协议字面/单层/双层/三层编码形态, http 等其他协议不受影响
 {"id":"CVE-2026-160558 oshmi proxy file lfi","if":["AND",{"cond":"uri","op":"contains","value":"/proxy.php"},{"cond":"args","op":"re","value":"file(?:%3[aA]|%253[aA]|%25253[aA]|:)(?:/|%2[fF]|%252[fF]|%25252[fF]){2,}"}],"action":"BLOCK"}
+# CVE-2026-160777: HaloPSA /api/Tickets Slack 导入标志鉴权绕过 (CRITICAL): 锚定端点 + 同时要求 _isimport/_importtype=slack, (?:^|&) 避免参数名子串误匹配
+{"id":"CVE-2026-160777 halopsa tickets slack import bypass","if":["AND",{"cond":"uri","op":"re","value":"(?i)^/api/tickets(?:/|$)"},{"cond":"args","op":"re","value":"(?i)(?:^|&)_isimport(?:%3[dD]|=)slack"},{"cond":"args","op":"re","value":"(?i)(?:^|&)_importtype(?:%3[dD]|=)slack"}],"action":"BLOCK"}
+# CVE-2026-160960: TranslateBooksWithLLMs translation_id 路径穿越 (CRITICAL): DELETE + /api/translations/ 首段内穿越, 一层解码语义下 .. 与 %2e%2e 均归一化命中
+{"id":"CVE-2026-160960 translatebookswithllms translation_id traversal","if":["AND",{"cond":"method","op":"eq","value":"DELETE"},{"cond":"uri","op":"re","value":"(?i)^/api/translations/[^/]*(?:\\.\\.|%2e%2e|%252e%252e)"}],"action":"BLOCK"}
 
 # ===== 组合规则示例 (默认注释, 取消注释即启用) =====
 # 示例 1: 扫描器 UA 命中且访问 /api/ 前缀 -> 拦截

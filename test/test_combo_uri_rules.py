@@ -867,6 +867,45 @@ def test_llm_20261228(rules):
     return len(bad)
 
 
+def test_pr16_20261229(rules):
+    """2026-12-29 PR#16 LLM 旁路入库 (2 条: HaloPSA Slack 导入绕过 / TranslateBooksWithLLMs 穿越)。"""
+    cases = [
+        # CVE-2026-160777 HaloPSA /api/Tickets _isimport & _importtype=slack 鉴权绕过
+        ('CVE-2026-160777 halopsa tickets slack import bypass', 'POST', '/api/Tickets?_isimport=slack&_importtype=slack', '', {}, True),
+        ('CVE-2026-160777 halopsa tickets slack import bypass', 'GET', '/api/tickets?_importtype=slack&_isimport=slack', '', {}, True),
+        ('CVE-2026-160777 halopsa tickets slack import bypass', 'POST', '/api/Tickets?_isimport%3Dslack&_importtype%3Dslack', '', {}, True),
+        ('CVE-2026-160777 halopsa tickets slack import bypass', 'POST', '/api/Tickets?x=1&_isimport=slack&_importtype=slack', '', {}, True),
+        ('CVE-2026-160777 halopsa tickets slack import bypass', 'POST', '/api/Tickets?_isimport=slack', '', {}, False),
+        ('CVE-2026-160777 halopsa tickets slack import bypass', 'POST', '/api/Tickets?_importtype=slack', '', {}, False),
+        ('CVE-2026-160777 halopsa tickets slack import bypass', 'POST', '/api/Tickets?_isimport=normal&_importtype=slack', '', {}, False),
+        ('CVE-2026-160777 halopsa tickets slack import bypass', 'POST', '/api/Tickets?x_isimport=slack&_importtype=slack', '', {}, False),
+        ('CVE-2026-160777 halopsa tickets slack import bypass', 'POST', '/api/Tickets', '', {}, False),
+        ('CVE-2026-160777 halopsa tickets slack import bypass', 'POST', '/api/Other?_isimport=slack&_importtype=slack', '', {}, False),
+        # CVE-2026-160960 TranslateBooksWithLLMs DELETE translation_id 路径穿越
+        ('CVE-2026-160960 translatebookswithllms translation_id traversal', 'DELETE', '/api/translations/..%2f..%2fetc%2fpasswd/checkpoint', '', {}, True),
+        ('CVE-2026-160960 translatebookswithllms translation_id traversal', 'DELETE', '/api/translations/%2e%2e%2fsecret/checkpoint', '', {}, True),
+        ('CVE-2026-160960 translatebookswithllms translation_id traversal', 'DELETE', '/api/translations/%252e%252e%252fsecret/checkpoint', '', {}, True),
+        ('CVE-2026-160960 translatebookswithllms translation_id traversal', 'DELETE', '/api/translations/abc/../../etc/checkpoint', '', {}, False),
+        ('CVE-2026-160960 translatebookswithllms translation_id traversal', 'DELETE', '/api/translations/abc123def456/checkpoint', '', {}, False),
+        ('CVE-2026-160960 translatebookswithllms translation_id traversal', 'GET', '/api/translations/../../etc/checkpoint', '', {}, False),
+        ('CVE-2026-160960 translatebookswithllms translation_id traversal', 'DELETE', '/api/other/../../etc/checkpoint', '', {}, False),
+    ]
+    bad = []
+    by_rule = {}
+    for rid, method, url, body, hdrs, expect in cases:
+        by_rule.setdefault(rid, []).append((method, url, body, hdrs, expect))
+        got = _eval_full(rules[rid], method, url, body, hdrs)
+        if got != expect:
+            bad.append((rid, method, url[:60], body[:40], expect, got))
+    for rid, rcases in by_rule.items():
+        print('%-4s %s (%d 例)' % ('PASS' if not any(
+            _eval_full(rules[rid], m, u, b, h) != e for m, u, b, h, e in rcases) else 'FAIL',
+            rid.split(' ')[1], len(rcases)))
+    for b in bad:
+        print('     bad:', b)
+    return len(bad)
+
+
 def main():
     rules = load_rules()
     passed = failed = 0
@@ -899,6 +938,7 @@ def main():
     failed += test_llm_20261227(rules)
     failed += test_pr15_20261228(rules)
     failed += test_llm_20261228(rules)
+    failed += test_pr16_20261229(rules)
     print('----')
     print('pass=%d fail=%d' % (passed, failed))
     return 1 if failed else 0
