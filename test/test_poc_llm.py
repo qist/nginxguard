@@ -220,6 +220,65 @@ check("L3 经 janus 保留完整模型名与鉴权",
       and headers2.get("Authorization") == "Bearer k" and "tools" not in payload2, repr(payload2.get("model")))
 lc.list_models = real_list
 
+# ---- L4: 非 JSON 响应兜底 + 推理文本解析 ----
+check("L4 <think> 推理段 + 尾部说明中抽出 decision",
+      (lc.parse_json_content('<think>让我思考 {"a":1}</think>\n```json\n{"decision":"SKIP","reason":"无特征"}\n```\n以上') or {}).get("decision") == "SKIP")
+check("L4 纯非 JSON 返回 None", lc.parse_json_content("HTTP 402 Payment Required") is None)
+
+primary = {"api_key": "", "base_url": "https://a.example/v1", "model": "m1"}
+backup = {"api_key": "", "base_url": "https://b.example/v1", "model": "m2"}
+seen = []
+real_failover = lc.complete_with_failover
+
+
+def flaky(messages, cfg):
+    seen.append(cfg["base_url"])
+    if cfg["base_url"] == primary["base_url"]:
+        return "模型正在思考, 未输出合法 JSON"
+    return json.dumps({"decision": "SKIP", "confidence": "HIGH", "reason": "ok"})
+
+
+lc.chat_completion = flaky
+content, used = lc.complete_with_failover([], primary, [backup])
+check("L4 非 JSON 响应自动切兜底端点",
+      used is backup and json.loads(content)["decision"] == "SKIP" and len(seen) == 2, repr(seen))
+
+lc.chat_completion = lambda messages, cfg: "完全不是 JSON"
+try:
+    lc.complete_with_failover([], primary, [backup])
+    check("L4 全端点非 JSON 抛错保留重试", False)
+except RuntimeError:
+    check("L4 全端点非 JSON 抛错保留重试", True)
+
+# 端点轮换: 主端点 402 后优先切兜底, 但主端点仍留在链中, 不永久钉死/丢弃
+chains = []
+real_llm_config = lc.llm_config
+real_complete = lc.complete_with_failover
+
+
+def spy(messages, first, fallbacks=None):
+    chains.append([first["base_url"]] + [c["base_url"] for c in (fallbacks or [])])
+    return real_complete(messages, first, fallbacks)
+
+
+def partial_fail(messages, cfg):
+    if cfg["base_url"] == primary["base_url"]:
+        raise RuntimeError("HTTP Error 402: Payment Required")
+    return json.dumps(GOOD)
+
+
+lc.complete_with_failover = spy
+lc.chat_completion = partial_fail
+lc.llm_config = lambda: {**primary, "model": "m1", "opencode_sim": False,
+                         "keyless": True, "fallbacks": [backup]}
+lc.save_queue(state, {"CVE-2026-9001": cand, "CVE-2026-9002": {**cand, "cve": "CVE-2026-9002"}})
+d = run_llm("out-rotate")
+check("L4 端点失败后轮换而非永久钉死", len(chains) == 2 and chains[0][0] == primary["base_url"]
+      and chains[1][0] == backup["base_url"] and primary["base_url"] in chains[1], repr(chains))
+check("L4 轮换后兜底端点仍产出草稿", (d / "draft_combo.jsonl").exists())
+lc.complete_with_failover = real_complete
+lc.llm_config = real_llm_config
+
 lc.chat_completion = real_chat
 os.environ.clear()
 os.environ.update(real_env)

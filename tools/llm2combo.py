@@ -160,7 +160,7 @@ def build_chat_request(messages, cfg):
     model = cfg["model"]
     if cfg.get("opencode_sim") and "opencode.ai" in cfg["base_url"] and model.startswith("opencode/"):
         model = model.split("/", 1)[1]  # 直连 opencode.ai 时模型名不带 provider 前缀
-    payload = {"model": model, "messages": messages, "temperature": 0, "max_tokens": 2500}
+    payload = {"model": model, "messages": messages, "temperature": 0, "max_tokens": 4096}
     if cfg.get("reasoning_effort"):
         payload["reasoning_effort"] = cfg["reasoning_effort"]
     headers = {"Content-Type": "application/json", "Accept": "application/json"}
@@ -199,19 +199,26 @@ def chat_completion(messages, cfg):
         content = data["choices"][0]["message"]["content"]
     except (KeyError, IndexError, TypeError):
         raise ValueError("LLM 响应缺少 choices: %s" % raw[:120])
+    if isinstance(content, list):
+        content = "\n".join(str(p.get("text", "")) for p in content if isinstance(p, dict))
     if not content or not str(content).strip():
         raise ValueError("LLM 响应内容为空: %s" % raw[:120])
     return content
 
 
-def complete_with_failover(messages, cfg):
+def complete_with_failover(messages, cfg, fallbacks=None):
+    """按优先级尝试端点; 响应非合法 JSON 视为该端点失败, 继续兜底 (不永久淘汰端点)"""
     errs = []
-    for cand in [cfg] + list(cfg.get("fallbacks") or []):
+    chain = [cfg] + list(fallbacks if fallbacks is not None else (cfg.get("fallbacks") or []))
+    for cand in chain:
         try:
-            return chat_completion(messages, cand), cand
+            content = chat_completion(messages, cand)
+            if parse_json_content(content) is None:
+                raise ValueError("LLM 响应非 JSON: %s" % str(content)[:80].replace("\n", " "))
+            return content, cand
         except Exception as e:
             errs.append("%s: %s" % (cand["base_url"], str(e)[:80]))
-    raise RuntimeError(" | ".join(errs[:3]))
+    raise RuntimeError(" | ".join(errs[:4]))
 
 
 def load_queue(state_dir):
@@ -496,23 +503,28 @@ def build_messages(cand, ev):
 
 
 def parse_json_content(text):
+    """容忍 <think> 推理段、markdown 代码块、前后解释文字, 提取首个完整 JSON 对象"""
     if not isinstance(text, str):
         return None
-    s = text.strip()
+    s = re.sub(r"<think>.*?</think>", "", text.strip(), flags=re.S).strip()
     if s.startswith("```"):
         s = re.sub(r"^```[a-zA-Z]*\s*", "", s)
         s = re.sub(r"\s*```$", "", s)
-    try:
-        return json.loads(s)
-    except json.JSONDecodeError:
-        pass
-    i, j = s.find("{"), s.rfind("}")
-    if i >= 0 and j > i:
+    decoder = json.JSONDecoder()
+    objs = []
+    for start in [0] + [i for i, ch in enumerate(s) if ch == "{"]:
+        if start and s[start] != "{":
+            continue
         try:
-            return json.loads(s[i:j + 1])
+            obj, _ = decoder.raw_decode(s[start:])
         except json.JSONDecodeError:
-            return None
-    return None
+            continue
+        if isinstance(obj, dict):
+            objs.append(obj)
+    for obj in objs:
+        if "decision" in obj:
+            return obj
+    return objs[0] if objs else None
 
 
 def main():
@@ -541,31 +553,28 @@ def main():
     existing_ids, existing_conds = load_existing(args.existing)
     cands = sorted(queue.values(), key=bypass_priority)[:max(args.max, 0)]
     rules, tests_out, rows, processed = [], [], [], []
-    failover_chain = list(cfg.get("fallbacks") or [])
+    # 端点轮换: 每条 CVE 都从当前优先端点开始遍历全部端点, 成功的提到队首,
+    # 全体失败时把当前队首轮到末尾, 避免一次 402/429 永久钉死在降级端点上
+    chain = [cfg] + list(cfg.get("fallbacks") or [])
     for cand in cands:
         if len(rules) >= args.max_rules:
             break
         cve = cand["cve"]
         ev = load_poc(args.poc, cve)
-        attempt_cfg = dict(cfg)
-        attempt_cfg["fallbacks"] = failover_chain
         try:
-            content, used_cfg = complete_with_failover(build_messages(cand, ev), attempt_cfg)
-            cfg = dict(used_cfg)
-            cfg["fallbacks"] = failover_chain
+            content, used_cfg = complete_with_failover(build_messages(cand, ev), chain[0], chain[1:])
         except Exception as e:
+            chain = chain[1:] + chain[:1]
             cand["attempts"] = int(cand.get("attempts") or 0) + 1
             if cand["attempts"] >= MAX_RETRY:
                 processed.append(cve)
-                rows.append((cve, "ERROR", "-", "LLM 调用失败 %d 次, 放弃: %s" % (cand["attempts"], str(e)[:80])))
+                rows.append((cve, "ERROR", "-", "LLM 调用失败 %d 次, 放弃: %s" % (cand["attempts"], str(e)[:200])))
             else:
-                rows.append((cve, "ERROR", "-", "LLM 调用失败 (第 %d 次, 下轮重试): %s" % (cand["attempts"], str(e)[:80])))
+                rows.append((cve, "ERROR", "-", "LLM 调用失败 (第 %d 次, 下轮重试): %s" % (cand["attempts"], str(e)[:200])))
             continue
+        chain = [used_cfg] + [c for c in chain if c is not used_cfg]
+        cfg = dict(used_cfg)
         obj = parse_json_content(content)
-        if obj is None:
-            processed.append(cve)
-            rows.append((cve, "REJECT", "-", "LLM 输出不是合法 JSON"))
-            continue
         decision = str(obj.get("decision") or "").upper()
         confidence = str(obj.get("confidence") or "LOW").upper()
         reason = str(obj.get("reason") or "")[:200]
