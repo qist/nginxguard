@@ -1,0 +1,44 @@
+[
+  {
+    "id": "CVE-2026-160777",
+    "cases": [
+      {
+        "attack": {
+          "method": "POST",
+          "url": "/api/Tickets?_isimport=slack&_importtype=slack",
+          "body": "{\"title\":\"test\"}",
+          "headers": {
+            "Content-Type": "application/json"
+          }
+        },
+        "normal": {
+          "method": "POST",
+          "url": "/api/Tickets",
+          "body": "{\"title\":\"test\"}",
+          "headers": {
+            "Content-Type": "application/json"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2026-160960",
+    "cases": [
+      {
+        "attack": {
+          "method": "DELETE",
+          "url": "/api/translations/..%2f..%2f..%2fetc%2fpasswd/checkpoint",
+          "body": null,
+          "headers": {}
+        },
+        "normal": {
+          "method": "DELETE",
+          "url": "/api/translations/abc123def456/checkpoint",
+          "body": null,
+          "headers": {}
+        }
+      }
+    ]
+  }
+]
