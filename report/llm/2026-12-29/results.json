@@ -35,24 +35,24 @@
   "result": "SKIP"
  },
  "CVE-2026-160777": {
-  "at": "2026-12-29T01:22:26Z",
-  "confidence": "-",
-  "model": "openai-fast",
-  "reason": "LLM 输出不是合法 JSON",
-  "result": "REJECT"
+  "at": "2026-12-29T03:56:57Z",
+  "confidence": "HIGH",
+  "model": "mistral",
+  "reason": "CVE description explicitly states that setting query parameters _isimport and _importtype to 'slack' on the /api/Tickets endpoint triggers the authentication bypass. These are highly specific, non-sta",
+  "result": "RULE"
  },
  "CVE-2026-160954": {
-  "at": "2026-12-29T01:22:26Z",
-  "confidence": "-",
-  "model": "openai-fast",
-  "reason": "LLM 调用失败 (第 1 次, 下轮重试): https://text.pollinations.ai/openai: HTTP Error 402: Payment Required | https://",
-  "result": "ERROR"
+  "at": "2026-12-29T03:56:57Z",
+  "confidence": "MEDIUM",
+  "model": "mistral",
+  "reason": "The vulnerability is SQL injection via an unescaped session key in the SOGo session cookie (SOGoSessionX). While the attack vector is clear (crafted cookie value), the PoC/evidence snippets contain on",
+  "result": "SKIP"
  },
  "CVE-2026-160960": {
-  "at": "2026-12-29T01:22:26Z",
-  "confidence": "-",
-  "model": "openai-fast",
-  "reason": "LLM 调用失败 (第 1 次, 下轮重试): https://text.pollinations.ai/openai: HTTP Error 402: Payment Required | https://",
-  "result": "ERROR"
+  "at": "2026-12-29T03:56:57Z",
+  "confidence": "MEDIUM",
+  "model": "mistral",
+  "reason": "CVE describes path traversal via the translation_id URL segment in a delete checkpoint API endpoint. The fix commit message confirms the issue is an unchecked job id being turned into a filesystem pat",
+  "result": "RULE"
  }
 }

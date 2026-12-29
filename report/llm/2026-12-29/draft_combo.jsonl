@@ -1,0 +1,2 @@
+{"id": "CVE-2026-160777 (llm draft)", "if": ["AND", {"cond": "uri", "op": "re", "value": "(?i)/api/tickets"}, {"cond": "args", "op": "re", "value": "(?i)_isimport=slack"}, {"cond": "args", "op": "re", "value": "(?i)_importtype=slack"}], "action": "BLOCK"}
+{"id": "CVE-2026-160960 (llm draft)", "if": ["AND", {"cond": "uri", "op": "prefix", "value": "/api/translations/"}, {"cond": "method", "op": "eq", "value": "DELETE"}, {"cond": "uri", "op": "re", "value": "\\.\\.|%2e%2e|%2E%2E|%252e%252e"}], "action": "BLOCK"}
