@@ -1,0 +1,58 @@
+{
+ "CVE-2026-107101": {
+  "at": "2026-12-30T23:01:34Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The CVE description only states 'authentication bypass via host header injection' without specifying the targeted endpoint, the spoofed Host header value, or any other request-side fingerprint. The re",
+  "result": "SKIP"
+ },
+ "CVE-2026-107105": {
+  "at": "2026-12-30T23:01:34Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The available materials (NVD description and CISA KEV listing) do not provide any specific request-side indicators such as endpoint paths, payload patterns, headers, or query parameters. The descripti",
+  "result": "SKIP"
+ },
+ "CVE-2026-13403": {
+  "at": "2026-12-30T23:01:34Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "The CVE description mentions a 'PDF generation endpoint' and an 'arbitrary code query parameter' but does not provide the actual URI path of the endpoint nor the exact parameter name. The reference li",
+  "result": "SKIP"
+ },
+ "CVE-2026-149566": {
+  "at": "2026-12-30T23:01:34Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "材料不足以确定请求侧特征。CVE-2026-149566 描述仅提及 'sendmail workflow' 和 'authenticated attacker with administrative privileges'，未提供具体的请求路径、参数名称、Body 结构或 URL 模式。缺少这些特征，无法构建锚定端点或高特异 payload 指纹的 WAF 规则。",
+  "result": "SKIP"
+ },
+ "CVE-2026-160616": {
+  "at": "2026-12-30T23:01:34Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "The provided material only describes an access-control weakness in an unspecified external API and does not include a concrete endpoint, method, parameter, payload, or other request-side fingerprint n",
+  "result": "SKIP"
+ },
+ "CVE-2026-160618": {
+  "at": "2026-12-30T23:01:34Z",
+  "confidence": "-",
+  "model": "kilo-auto/free",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): https://ai-gateway.kilo.ai/api/v1: HTTP Error 404: Not Found | https://text.pollinations.ai/openai: HTTP Error 402: Payment Required | https://api.free.ai/v1: HTTP Error 402: Payment Required | https:",
+  "result": "ERROR"
+ },
+ "CVE-2026-160619": {
+  "at": "2026-12-30T23:01:34Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The CVE description states the vulnerability involves deserialization of untrusted data via a 'device integration' that requires the attacker to 'write a crafted file into a sensitive location.' This ",
+  "result": "SKIP"
+ },
+ "CVE-2026-94182": {
+  "at": "2026-12-30T23:01:34Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "The CVE description and PoC references indicate a weak authentication / unauthenticated token leak in PaperCut's XML-RPC system (specifically the Release Station component), but no concrete request-si",
+  "result": "SKIP"
+ }
+}
