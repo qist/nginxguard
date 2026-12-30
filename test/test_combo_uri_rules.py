@@ -906,6 +906,79 @@ def test_pr16_20261229(rules):
     return len(bad)
 
 
+def test_pr17_20261229(rules):
+    """2026-12-29 PR#17 人工复核入库 (4 条: NPMplus 穿越 / PHPNuxBill 盲注 / OpenCloud 鉴权绕过 / GLPI 穿越删除)。"""
+    cases = [
+        # CVE-2026-102738 NPMplus /images/ 前缀 + 穿越序列
+        ('CVE-2026-102738 npmplus images traversal', 'GET', '/images/gravatar../env.sha512sum', '', {}, True),
+        ('CVE-2026-102738 npmplus images traversal', 'GET', '/images/gravatar..%2fenv.sha512sum', '', {}, True),
+        ('CVE-2026-102738 npmplus images traversal', 'GET', '/images/%252e%252e%252fenv.sha512sum', '', {}, True),
+        ('CVE-2026-102738 npmplus images traversal', 'GET', '/images/gravatar.png', '', {}, False),
+        ('CVE-2026-102738 npmplus images traversal', 'GET', '/images/', '', {}, False),
+        ('CVE-2026-102738 npmplus images traversal', 'GET', '/other/images/../env.sha512sum', '', {}, False),
+        ('CVE-2026-102738 npmplus images traversal', 'GET', '/imagesx/../env.sha512sum', '', {}, False),
+        # CVE-2026-108107 PHPNuxBill POST /radius.php + body SLEEP(数字)
+        ('CVE-2026-108107 phpnuxbill radius sqli', 'POST', '/radius.php?action=authenticate',
+         "password=123&username=x'+OR+(SELECT+1+FROM+(SELECT+SLEEP(3))a)--+-", {}, True),
+        ('CVE-2026-108107 phpnuxbill radius sqli', 'POST', '/radius.php',
+         "username=x'+OR+(SELECT+1+FROM+(SELECT+SLEEP%287%29)a)--+-", {}, True),
+        ('CVE-2026-108107 phpnuxbill radius sqli', 'POST', '/app/radius.php', 'x=SLEEP (5)', {}, True),
+        ('CVE-2026-108107 phpnuxbill radius sqli', 'POST', '/radius.php?action=authenticate',
+         'username=admin&password=secret', {}, False),
+        ('CVE-2026-108107 phpnuxbill radius sqli', 'POST', '/radius.php', '', {}, False),
+        ('CVE-2026-108107 phpnuxbill radius sqli', 'GET', '/radius.php?x=SLEEP(3)', '', {}, False),
+        ('CVE-2026-108107 phpnuxbill radius sqli', 'POST', '/other.php',
+         "username=x'+OR+(SELECT+SLEEP(3))a)--", {}, False),
+        # CVE-2026-150156 OpenCloud PROPFIND /archiver/ + 穿越序列
+        ('CVE-2026-150156 opencloud archiver auth bypass', 'PROPFIND',
+         '/archiver/..%2fcaldav/alice/?public-token=abc', '', {}, True),
+        ('CVE-2026-150156 opencloud archiver auth bypass', 'PROPFIND',
+         '/archiver/%252e%252e%252fcarddav/x/', '', {}, True),
+        ('CVE-2026-150156 opencloud archiver auth bypass', 'PROPFIND', '/archiver/', '', {}, False),
+        ('CVE-2026-150156 opencloud archiver auth bypass', 'PROPFIND', '/archiver/public/x', '', {}, False),
+        ('CVE-2026-150156 opencloud archiver auth bypass', 'PROPFIND', '/caldav/..%2farchiver/', '', {}, False),
+        ('CVE-2026-150156 opencloud archiver auth bypass', 'GET', '/archiver/..%2fcaldav/alice/', '', {}, False),
+        ('CVE-2026-150156 opencloud archiver auth bypass', 'PROPFIND', '/archiverx/../caldav/', '', {}, False),
+        # CVE-2020-15175 GLPI /front/pluginimage.send.php 真实 PoC 参数锚定 (plugin=.. / name=.htaccess)
+        ('CVE-2020-15175 glpi pluginimage traversal', 'GET',
+         '/front/pluginimage.send.php?plugin=..&name=.htaccess&clean', '', {}, True),
+        ('CVE-2020-15175 glpi pluginimage traversal', 'GET',
+         '/front/pluginimage.send.php?plugin=..&name=index.php&clean', '', {}, True),
+        ('CVE-2020-15175 glpi pluginimage traversal', 'GET',
+         '/front/pluginimage.send.php?plugin=%2e%2e&name=a.png', '', {}, True),
+        ('CVE-2020-15175 glpi pluginimage traversal', 'GET',
+         '/front/pluginimage.send.php?plugin=myplugin&name=.htaccess', '', {}, True),
+        ('CVE-2020-15175 glpi pluginimage traversal', 'GET',
+         '/front/pluginimage.send.php?plugin=myplugin&name=%2ehtaccess', '', {}, True),
+        ('CVE-2020-15175 glpi pluginimage traversal', 'GET',
+         '/front/pluginimage.send.php?plugin=myplugin&name=logo.png', '', {}, False),
+        ('CVE-2020-15175 glpi pluginimage traversal', 'GET',
+         '/front/pluginimage.send.php?type=image&path=images/icon.png', '', {}, False),
+        ('CVE-2020-15175 glpi pluginimage traversal', 'GET',
+         '/front/pluginimage.send.php?plugin=myplugin&name=files/icon.png', '', {}, False),
+        ('CVE-2020-15175 glpi pluginimage traversal', 'GET',
+         '/front/pluginimage.send.php?plugin=..data&name=logo.png', '', {}, False),
+        ('CVE-2020-15175 glpi pluginimage traversal', 'GET',
+         '/front/pluginimage.send.php?plugin=myplugin&name=.htaccess2', '', {}, False),
+        ('CVE-2020-15175 glpi pluginimage traversal', 'GET',
+         '/other/pluginimage.send.php?plugin=..&name=.htaccess', '', {}, False),
+    ]
+    bad = []
+    by_rule = {}
+    for rid, method, url, body, hdrs, expect in cases:
+        by_rule.setdefault(rid, []).append((method, url, body, hdrs, expect))
+        got = _eval_full(rules[rid], method, url, body, hdrs)
+        if got != expect:
+            bad.append((rid, method, url[:60], body[:40], expect, got))
+    for rid, rcases in by_rule.items():
+        print('%-4s %s (%d 例)' % ('PASS' if not any(
+            _eval_full(rules[rid], m, u, b, h) != e for m, u, b, h, e in rcases) else 'FAIL',
+            rid.split(' ')[1], len(rcases)))
+    for b in bad:
+        print('     bad:', b)
+    return len(bad)
+
+
 def main():
     rules = load_rules()
     passed = failed = 0
@@ -939,6 +1012,7 @@ def main():
     failed += test_pr15_20261228(rules)
     failed += test_llm_20261228(rules)
     failed += test_pr16_20261229(rules)
+    failed += test_pr17_20261229(rules)
     print('----')
     print('pass=%d fail=%d' % (passed, failed))
     return 1 if failed else 0

@@ -1,18 +1,60 @@
 [
   {
-    "id": "CVE-2026-127006",
+    "id": "CVE-2026-102738",
     "cases": [
       {
         "attack": {
           "method": "GET",
-          "url": "/?rest_route=/woocommerce-gateway-nexi-xpay/googlepay/panonly/1&id=1</script><img%20src=x%20onerror=alert(document.domain)>",
+          "url": "/images/gravatar../env.sha512sum",
           "body": null,
           "expect": "BLOCK",
-          "reason": "payload 含指纹: ['xss-event']"
+          "reason": "payload 含指纹: ['traversal']"
         },
         "normal": {
           "method": "GET",
-          "url": "/?rest_route=1&id=1",
+          "url": "/images/",
+          "body": null,
+          "expect": "PASS",
+          "reason": "同端点无指纹"
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2026-108107",
+    "cases": [
+      {
+        "attack": {
+          "method": "POST",
+          "url": "/radius.php?action=authenticate",
+          "body": "password=123&username=x'+OR+(SELECT+1+FROM+(SELECT+SLEEP(3))a)--+-\n",
+          "expect": "BLOCK",
+          "reason": "payload 含指纹: ['sqli-sleep']"
+        },
+        "normal": {
+          "method": "POST",
+          "url": "/radius.php?action=1",
+          "body": null,
+          "expect": "PASS",
+          "reason": "同端点无指纹"
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2026-150156",
+    "cases": [
+      {
+        "attack": {
+          "method": "PROPFIND",
+          "url": "/archiver/..%2fcaldav/123/?public-token=123",
+          "body": null,
+          "expect": "BLOCK",
+          "reason": "payload 含指纹: ['traversal']"
+        },
+        "normal": {
+          "method": "PROPFIND",
+          "url": "/archiver/",
           "body": null,
           "expect": "PASS",
           "reason": "同端点无指纹"

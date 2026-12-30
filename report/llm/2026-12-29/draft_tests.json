@@ -40,5 +40,26 @@
         }
       }
     ]
+  },
+  {
+    "id": "CVE-2020-15175",
+    "cases": [
+      {
+        "attack": {
+          "method": "GET",
+          "url": "/front/pluginimage.send.php?type=image&path=../../files/.htaccess",
+          "body": null,
+          "headers": {},
+          "note": "Path traversal targeting .htaccess deletion via crafted parameters"
+        },
+        "normal": {
+          "method": "GET",
+          "url": "/front/pluginimage.send.php?type=image&path=images/icon.png",
+          "body": null,
+          "headers": {},
+          "note": "Legitimate image request from a plugin"
+        }
+      }
+    ]
   }
 ]

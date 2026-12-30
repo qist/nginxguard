@@ -1,4 +1,18 @@
 {
+ "CVE-2019-0813": {
+  "at": "2026-12-29T22:54:49Z",
+  "confidence": "LOW",
+  "model": "openai-fast",
+  "reason": "CVE-2019-0813 是 Windows Admin Center 服务器端权限提升漏洞，与 Web 服务器前端请求特征无关。PoC 证据片段缺失，仅凭描述无法确定请求侧特征 (uri/args/header/body)，必须输出 SKIP。",
+  "result": "SKIP"
+ },
+ "CVE-2020-15175": {
+  "at": "2026-12-29T22:54:49Z",
+  "confidence": "MEDIUM",
+  "model": "openai-fast",
+  "reason": "The CVE targets the pluginimage.send.php endpoint in GLPI < 9.5.2 where crafted parameters are used to delete the .htaccess file for the files directory. The endpoint path is a specific, high-specific",
+  "result": "RULE"
+ },
  "CVE-2022-37454": {
   "at": "2026-12-29T01:22:26Z",
   "confidence": "HIGH",
@@ -18,6 +32,13 @@
   "confidence": "HIGH",
   "model": "openai-fast",
   "reason": "The provided materials only describe CVE-2026-139968 as a 'code injection vulnerability' allowing 'arbitrary Perl code' execution in Movable Type, and reference external PoC/scanner repositories. No a",
+  "result": "SKIP"
+ },
+ "CVE-2026-149358": {
+  "at": "2026-12-29T22:54:49Z",
+  "confidence": "HIGH",
+  "model": "openai-fast",
+  "reason": "该漏洞为使用弱凭据/可预测凭据访问内置特权账户的问题，属于认证层面的缺陷，不涉及特定请求侧payload特征。无PoC片段，无法确定具体的URI端点、请求参数或请求体中的攻击指纹。仅凭描述无法构造精确的WAF规则。",
   "result": "SKIP"
  },
  "CVE-2026-152654": {
@@ -54,5 +75,40 @@
   "model": "mistral",
   "reason": "CVE describes path traversal via the translation_id URL segment in a delete checkpoint API endpoint. The fix commit message confirms the issue is an unchecked job id being turned into a filesystem pat",
   "result": "RULE"
+ },
+ "CVE-2026-161211": {
+  "at": "2026-12-29T22:54:49Z",
+  "confidence": "MEDIUM",
+  "model": "openai-fast",
+  "reason": "The vulnerability involves supplying a malicious Schematron schema to the nu.validator checker web service. While the attack vector is clear (malicious schema in request body), the available materials",
+  "result": "SKIP"
+ },
+ "CVE-2026-161356": {
+  "at": "2026-12-29T22:54:49Z",
+  "confidence": "-",
+  "model": "openai-fast",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): https://text.pollinations.ai/openai: HTTP Error 402: Payment Required | https://ai-gateway.kilo.ai/api/v1: HTTP Error 422: Unprocessable Entity | https://api.free.ai/v1: HTTP Error 429: Too Many Reque",
+  "result": "ERROR"
+ },
+ "CVE-2026-161499": {
+  "at": "2026-12-29T22:54:49Z",
+  "confidence": "LOW",
+  "model": "openai-fast",
+  "reason": "The provided material only describes a backend function and argument name, but does not identify the HTTP endpoint, request method, parameter transport, or payload format needed for a WAF rule.",
+  "result": "SKIP"
+ },
+ "CVE-2026-161571": {
+  "at": "2026-12-29T22:54:49Z",
+  "confidence": "-",
+  "model": "openai-fast",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): https://ai-gateway.kilo.ai/api/v1: HTTP Error 422: Unprocessable Entity | https://api.free.ai/v1: HTTP Error 429: Too Many Requests | https://opencode.ai/inference/openai/v1: HTTP Error 429: Too Many ",
+  "result": "ERROR"
+ },
+ "CVE-2026-52728": {
+  "at": "2026-12-29T22:54:49Z",
+  "confidence": "HIGH",
+  "model": "openai-fast",
+  "reason": "The vulnerability is a code injection via PHP locale-file generation when a custom object type is renamed. The PoC and commit references do not reveal the specific HTTP endpoint, request parameters, o",
+  "result": "SKIP"
  }
 }

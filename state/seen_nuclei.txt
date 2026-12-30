@@ -4107,6 +4107,7 @@ http/cves/2026/CVE-2026-100885.yaml
 http/cves/2026/CVE-2026-101767.yaml
 http/cves/2026/CVE-2026-102359.yaml
 http/cves/2026/CVE-2026-102657.yaml
+http/cves/2026/CVE-2026-102738.yaml
 http/cves/2026/CVE-2026-102764.yaml
 http/cves/2026/CVE-2026-102782.yaml
 http/cves/2026/CVE-2026-102878.yaml
@@ -4133,6 +4134,7 @@ http/cves/2026/CVE-2026-107654.yaml
 http/cves/2026/CVE-2026-107659.yaml
 http/cves/2026/CVE-2026-10768.yaml
 http/cves/2026/CVE-2026-107844.yaml
+http/cves/2026/CVE-2026-108107.yaml
 http/cves/2026/CVE-2026-108123.yaml
 http/cves/2026/CVE-2026-10818.yaml
 http/cves/2026/CVE-2026-10823.yaml
@@ -4202,6 +4204,7 @@ http/cves/2026/CVE-2026-119199.yaml
 http/cves/2026/CVE-2026-119302.yaml
 http/cves/2026/CVE-2026-119485.yaml
 http/cves/2026/CVE-2026-119495.yaml
+http/cves/2026/CVE-2026-11964.yaml
 http/cves/2026/CVE-2026-119757.yaml
 http/cves/2026/CVE-2026-119977.yaml
 http/cves/2026/CVE-2026-120201.yaml
@@ -4315,10 +4318,12 @@ http/cves/2026/CVE-2026-14870.yaml
 http/cves/2026/CVE-2026-14894.yaml
 http/cves/2026/CVE-2026-1492.yaml
 http/cves/2026/CVE-2026-15015.yaml
+http/cves/2026/CVE-2026-150156.yaml
 http/cves/2026/CVE-2026-15090.yaml
 http/cves/2026/CVE-2026-15094.yaml
 http/cves/2026/CVE-2026-154269.yaml
 http/cves/2026/CVE-2026-1557.yaml
+http/cves/2026/CVE-2026-156125.yaml
 http/cves/2026/CVE-2026-156569.yaml
 http/cves/2026/CVE-2026-15733.yaml
 http/cves/2026/CVE-2026-157914.yaml

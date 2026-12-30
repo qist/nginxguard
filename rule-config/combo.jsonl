@@ -239,6 +239,16 @@
 # CVE-2026-160960: TranslateBooksWithLLMs translation_id 路径穿越 (CRITICAL): DELETE + /api/translations/ 首段内穿越, 一层解码语义下 .. 与 %2e%2e 均归一化命中
 {"id":"CVE-2026-160960 translatebookswithllms translation_id traversal","if":["AND",{"cond":"method","op":"eq","value":"DELETE"},{"cond":"uri","op":"re","value":"(?i)^/api/translations/[^/]*(?:\\.\\.|%2e%2e|%252e%252e)"}],"action":"BLOCK"}
 
+# ===== 2026-12-29 PR#17 人工复核规则 (3 nuclei2combo HIGH + 1 LLM MEDIUM; 均人工收紧) =====
+# CVE-2026-102738: NPMplus <2026-07-23-r1 /images 本地头像缓存 nginx alias 尾斜杠不一致导致路径穿越读任意文件 (CVSS 10.0, nuclei 公开模板): 锚定 /images/ 前缀 + 穿越序列
+{"id":"CVE-2026-102738 npmplus images traversal","if":["AND",{"cond":"uri","op":"prefix","value":"/images/"},{"cond":"uri","op":"re","value":"(?i)(?:\\.\\./|\\.\\.\\\\|\\.\\.%2f|\\.\\.%5c|%2e%2e%2f|%2e%2e%5c|%2e%2e/)"}],"action":"BLOCK"}
+# CVE-2026-108107: PHPNuxBill <=2025.3.20 radius.php 未认证时间盲注 (CVSS 9.8, nuclei 公开模板): POST /radius.php + body SLEEP(数字)
+{"id":"CVE-2026-108107 phpnuxbill radius sqli","if":["AND",{"cond":"method","op":"eq","value":"POST"},{"cond":"uri","op":"re","value":"(?i)(?:^|/)radius\\.php$"},{"cond":"body","op":"re","value":"(?i)\\bsleep\\s*(?:\\(|%28)\\s*\\d"}],"action":"BLOCK"}
+# CVE-2026-150156: OpenCloud >=5.0.0 /archiver 原始路径与归一化路径不一致导致代理鉴权绕过访问 CalDAV/CardDAV (CVSS 9.1, nuclei 公开模板): PROPFIND + /archiver/ 前缀 + 穿越序列
+{"id":"CVE-2026-150156 opencloud archiver auth bypass","if":["AND",{"cond":"method","op":"eq","value":"PROPFIND"},{"cond":"uri","op":"prefix","value":"/archiver/"},{"cond":"uri","op":"re","value":"(?i)(?:\\.\\./|\\.\\.\\\\|\\.\\.%2f|\\.\\.%5c|%2e%2e%2f|%2e%2e%5c|%2e%2e/)"}],"action":"BLOCK"}
+# CVE-2020-15175: GLPI <9.5.2 front/pluginimage.send.php plugin=.. 目录穿越删除 files/.htaccess / 读取 files 下文件 (MEDIUM, 公开 PoC GLPwn): 锚定端点 + plugin 参数值为 .. 或 name=.htaccess; 人工收紧: 去除草案裸 files/ 过宽分支, 改为真实 PoC 参数锚定
+{"id":"CVE-2020-15175 glpi pluginimage traversal","if":["AND",{"cond":"uri","op":"contains","value":"/front/pluginimage.send.php"},["OR",{"cond":"args","op":"re","value":"(?i)(?:^|&)plugin=(?:\\.|%2e){2}(?:&|$)"},{"cond":"args","op":"re","value":"(?i)(?:^|&)name=(?:\\.|%2e|%252e)htaccess(?:&|$)"}]],"action":"BLOCK"}
+
 # ===== 组合规则示例 (默认注释, 取消注释即启用) =====
 # 示例 1: 扫描器 UA 命中且访问 /api/ 前缀 -> 拦截
 # {"id":"scanner-ua-on-api","if":["AND","user_agent",{"cond":"uri","op":"prefix","value":"/api/"}],"action":"BLOCK"}
