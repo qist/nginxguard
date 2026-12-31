@@ -249,6 +249,12 @@
 # CVE-2020-15175: GLPI <9.5.2 front/pluginimage.send.php plugin=.. 目录穿越删除 files/.htaccess / 读取 files 下文件 (MEDIUM, 公开 PoC GLPwn): 锚定端点 + plugin 参数值为 .. 或 name=.htaccess; 人工收紧: 去除草案裸 files/ 过宽分支, 改为真实 PoC 参数锚定
 {"id":"CVE-2020-15175 glpi pluginimage traversal","if":["AND",{"cond":"uri","op":"contains","value":"/front/pluginimage.send.php"},["OR",{"cond":"args","op":"re","value":"(?i)(?:^|&)plugin=(?:\\.|%2e){2}(?:&|$)"},{"cond":"args","op":"re","value":"(?i)(?:^|&)name=(?:\\.|%2e|%252e)htaccess(?:&|$)"}]],"action":"BLOCK"}
 
+# ===== 2026-12-31 PR#18 LLM 旁路草稿人工复核入库 (2 条; 162000/160797 因高误拦拒绝) =====
+# CVE-2026-161356: DRYTRIX TimeTracker <5.23.0 AUTH_METHOD=saml 时 POST /login 仅用户名无密码鉴权绕过 (CRITICAL): 锚定 /login + username 参数 + 无 password 参数; 人工收紧: uri 由 contains 收紧为 eq, username 不限 admin, NOT 改为参数名锚定避免 x=password 干扰绕过; 注: SAML 模式下 password 参数被忽略, 攻击者附加 password 参数仍可绕本规则, 仅拦标准无密码利用形态且不误伤本地登录
+{"id":"CVE-2026-161356 timetracker saml login bypass","if":["AND",{"cond":"method","op":"eq","value":"POST"},{"cond":"uri","op":"eq","value":"/login"},{"cond":"body","op":"re","value":"(?:^|&)username=[^&\\s]+(?:&|$)"},["NOT",{"cond":"body","op":"re","value":"(?:^|&)password(?:=|&|$)"}]],"action":"BLOCK"}
+# CVE-2026-162577: Youtube-dl-REST POST /y2b/subtitle locale 校验被注释直接插值 yt-dlp shell 命令 (CRITICAL, 未认证): 端点仅 body-parser.json; 人工修正: 草案按 form 参数匹配不适用, 改为 JSON locale 键锚定 + 单引号字面/\u0027 转义 + 其后 shell 元字符(含 \n/\r 转义形态), 不跨 JSON 字符串边界
+{"id":"CVE-2026-162577 youtube-dl-rest subtitle locale command injection","if":["AND",{"cond":"method","op":"eq","value":"POST"},{"cond":"uri","op":"eq","value":"/y2b/subtitle"},{"cond":"body","op":"re","value":"(?i)\"locale\"\\s*:\\s*\"[^\"]*(?:'|\\\\u0027)[^\"]*(?:;|\\||&|`|\\$\\(|\\\\[nr]|\\\\u000[aAdD])"}],"action":"BLOCK"}
+
 # ===== 组合规则示例 (默认注释, 取消注释即启用) =====
 # 示例 1: 扫描器 UA 命中且访问 /api/ 前缀 -> 拦截
 # {"id":"scanner-ua-on-api","if":["AND","user_agent",{"cond":"uri","op":"prefix","value":"/api/"}],"action":"BLOCK"}
