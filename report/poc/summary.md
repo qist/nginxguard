@@ -2,11 +2,11 @@
 
 | CVE | 优先级 | 来源数 | 来源类型 |
 |---|---|---|---|
-| CVE-2026-107101 | KEV | 1 | reference |
-| CVE-2026-13403 | KEV | 1 | reference |
-| CVE-2026-160619 | KEV | 2 | nomi-poc, reference |
-| CVE-2026-94182 | KEV | 2 | nomi-poc, reference |
-| CVE-2026-107105 | KEV | 1 | reference |
-| CVE-2026-149566 | KEV | 0 | 无 |
-| CVE-2026-160616 | KEV | 0 | 无 |
-| CVE-2026-160618 | KEV | 0 | 无 |
+| CVE-2026-160777 | KEV | 2 | nomi-poc, trickest-cve |
+| CVE-2026-162635 | CRITICAL | 1 | reference |
+| CVE-2026-162739 | CRITICAL | 2 | reference, trickest-cve |
+| CVE-2026-162740 | CRITICAL | 1 | reference |
+| CVE-2026-162750 | CRITICAL | 2 | reference |
+| CVE-2026-162950 | CRITICAL | 1 | reference |
+| CVE-2022-51038 | CRITICAL | 3 | reference |
+| CVE-2026-162879 | CRITICAL | 3 | reference |

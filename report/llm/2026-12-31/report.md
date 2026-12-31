@@ -1,6 +1,6 @@
 # LLM 旁路转换报告 2026-12-31
 
-模型: `openai-fast` | 本轮处理 6 条 | 当日累计 93 条 | 当日草稿 4 条 | 队列剩余 0 条
+模型: `kilo-auto/free` | 本轮处理 8 条 | 当日累计 101 条 | 当日草稿 7 条 | 队列剩余 93 条
 
 | CVE | 结果 | 置信度 | 说明 |
 |---|---|---|---|
@@ -9,6 +9,7 @@
 | CVE-2018-8609 | SKIP | LOW | 仅凭 CVE 描述，未采集到 PoC 或具体请求侧特征（受影响 URI、参数、Payload 指纹），无法锚定具体端点或高特异性请求特征，不得猜测，故输出 SKIP。 |
 | CVE-2021-21480 | SKIP | LOW | The provided material only describes the vulnerability at a high level and does not identify a concrete request endpoint, parameter, or payload fingerprint needed to build a safe WAF rule. |
 | CVE-2022-25890 | SKIP | LOW | 材料仅提供 wifey 包 connect() 函数命令注入的泛化描述，未提供 PoC 或具体请求侧特征（URI、参数、payload 等），无法锚定具体端点或高特异指纹，禁止猜测，故输出 SKIP。 |
+| CVE-2022-51038 | ERROR | - | LLM 调用失败 (第 1 次, 下轮重试): https://ai-gateway.kilo.ai/api/v1: LLM 响应内容为空: {"id":"01a2ce50-e22f-730d-ad51-b59a5f9ab187","object":"chat.completi / https://api.free.ai/v1: HTTP Error 429: Too Many Requests / https://opencode.ai/in |
 | CVE-2023-26114 | SKIP | LOW | The provided material only states that code-server before 4.10.1 lacks Origin validation during WebSocket handshakes; it does not identify a concrete endpoint, path, or request-side payload fingerprin |
 | CVE-2024-3596 | SKIP | HIGH | CVE-2024-3596 是 RADIUS 协议（RFC 2865）中 MD5 Response Authenticator 的选前缀碰撞伪造漏洞，属于网络/传输层协议问题，而非 HTTP 应用层请求；材料未提供任何可被 NginxGuard 检测的 HTTP 请求侧特征（URI、查询参数、请求体、头部指纹），且 PoC 片段明确未采集，无法锚定具体端点或高特异 payload，故不得猜测生成规 |
 | CVE-2026-139920 | SKIP | HIGH | 仅凭 CVE 描述无法确定请求侧特征（无具体端点、参数或 payload 指纹），且 PoC 片段未采集到，禁止猜测。 |
@@ -21,6 +22,7 @@
 | CVE-2026-157839 | SKIP | HIGH | This is a Linux kernel TCP receive-path type confusion vulnerability, not an HTTP application-layer request pattern that can be anchored to a specific endpoint or payload fingerprint in NginxGuard. |
 | CVE-2026-157840 | SKIP | HIGH | This is a Linux kernel vulnerability in ICMP error handling (tcp_v4_err/udp_err) for IPv6 sockets. The attack vector involves crafting malicious ICMP error packets at the network/transport layer, not  |
 | CVE-2026-160618 | SKIP | HIGH | CVE 描述仅说明 PaperCut MF 存在外部控制文件名/路径漏洞，允许特权攻击者写入任意位置，但未提供 PoC 或任何请求侧特征（无具体端点、参数名、payload 指纹）。无法确定可锚定的 URI、查询参数或请求体特征，不满足规则生成条件。 |
+| CVE-2026-160777 | RULE | HIGH | CVE description explicitly identifies the /api/Tickets endpoint and the specific query parameters _isimport and _importtype=slack as the authentication bypass mechanism. These are highly specific indi |
 | CVE-2026-160778 | SKIP | LOW | The description identifies the vulnerable anonymous endpoint but does not provide the request parameter names, negative-feedback trigger, or additional action payload needed to distinguish malicious r |
 | CVE-2026-160789 | SKIP | HIGH | The provided material contains only a library-level vulnerability description and explicitly no PoC/request sample. It does not identify an HTTP endpoint, method, parameter, encoding form, or surround |
 | CVE-2026-160797 | RULE | MEDIUM | The description identifies the vulnerable REST endpoint and the dangerous capability strings that must appear in the stored settings payload, so a request-side rule can anchor on the endpoint plus web |
@@ -62,6 +64,12 @@
 | CVE-2026-162577 | RULE | HIGH | CVE description explicitly identifies the vulnerable endpoint (POST /y2b/subtitle), the vulnerable parameter (locale), and the injection technique (single quote + shell metacharacters interpolated int |
 | CVE-2026-162586 | SKIP | LOW | 材料不足：仅有 CVE 文字描述，未提供 PoC 片段，也未给出具体 URI 路径、token 参数名、注入 payload 格式等请求侧特征，无法锚定具体端点或高特异 payload 指纹，不得猜测生成 WAF 规则。 |
 | CVE-2026-162590 | SKIP | LOW | 材料不足以确定请求侧特征。CVE-2026-162590 描述的是 Portr SSH 服务器中 cancel-tcpip-forward 请求的授权绕过漏洞，属于 SSH 协议层面的安全问题。提供的材料为 GitHub 代码链接和漏洞描述，未包含具体的 HTTP/Web 请求特征、URL 路径、查询参数、HTTP 头部或请求体模式。NginxGuard WAF 规则仅适用于 HTTP/HTTPS |
+| CVE-2026-162635 | SKIP | MEDIUM | The vulnerability is a stack-based buffer overflow in the ADCS Power Control Telecommand Handler of upsat-ecss-services, a satellite embedded system. The PoC reference page content is truncated and do |
+| CVE-2026-162739 | SKIP | MEDIUM | The CVE describes OS command injection via the ParameterArray argument in the Lan1_SetIpv4StaticIp/Lan2_SetIpv4StaticIp functions of ICP DAS UA-2200. However, the provided materials do not reveal the  |
+| CVE-2026-162740 | SKIP | MEDIUM | The PoC reference page did not yield the actual exploit payload or HTTP request details. While the CVE description identifies the vulnerable endpoint (/app/Web/Server/ArmAngstromInstructionSet.js), th |
+| CVE-2026-162750 | SKIP | MEDIUM | 材料仅指出 InHand IR302 至 3.5.119 的 tcpdump.cgi 存在通过 iface 参数的远程 OS 命令注入，但所给 PoC/证据片段为 GitHub 页面导航 UI 文本，未披露实际 iface 注入载荷或 shell 元字符模式；无法锚定高特异性请求侧指纹，若仅按 tcpdump.cgi 含 iface 拦截会误拦截合法功能，故不构造规则。 |
+| CVE-2026-162879 | RULE | HIGH | The CVE describes unauthenticated path traversal through the file parameter on the download-pdf and download-txt endpoints. The rule anchors both specific endpoints and blocks requests whose raw query |
+| CVE-2026-162950 | RULE | MEDIUM | 材料仅明确了受影响端点 /goform/WifiExtraSet 及易受攻击参数 wpapsk_crypto，未提供具体溢出负载、长度阈值或参数位置（查询串/请求体），因此规则锚定该端点与参数名，不猜测具体攻击载荷。 |
 | CVE-2026-22855 | SKIP | LOW | The vulnerability is in FreeRDP's RDP smartcard SetAttrib path and no HTTP request-side feature or PoC is provided; NginxGuard WAF rules cannot safely target this non-HTTP/binary protocol behavior. |
 | CVE-2026-22857 | SKIP | HIGH | CVE-2026-22857 is a heap use-after-free in FreeRDP's irp_thread_func, which is a client-side RDP protocol implementation vulnerability. There is no HTTP request-side attack surface — the vulnerability |
 | CVE-2026-24425 | SKIP | HIGH | 材料仅包含 CVE 文字描述与参考链接，未提供 PoC/证据片段，无法确定 HTTP 请求侧的具体 URI、参数名、Payload 指纹等特征，不足以编写锚定端点或高特异 payload 的 WAF 规则，禁止猜测，故输出 SKIP。 |

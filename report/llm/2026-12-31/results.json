@@ -34,6 +34,13 @@
   "reason": "材料仅提供 wifey 包 connect() 函数命令注入的泛化描述，未提供 PoC 或具体请求侧特征（URI、参数、payload 等），无法锚定具体端点或高特异指纹，禁止猜测，故输出 SKIP。",
   "result": "SKIP"
  },
+ "CVE-2022-51038": {
+  "at": "2026-12-31T22:56:04Z",
+  "confidence": "-",
+  "model": "kilo-auto/free",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): https://ai-gateway.kilo.ai/api/v1: LLM 响应内容为空: {\"id\":\"01a2ce50-e22f-730d-ad51-b59a5f9ab187\",\"object\":\"chat.completi | https://api.free.ai/v1: HTTP Error 429: Too Many Requests | https://opencode.ai/in",
+  "result": "ERROR"
+ },
  "CVE-2023-26114": {
   "at": "2026-12-31T01:10:16Z",
   "confidence": "LOW",
@@ -117,6 +124,13 @@
   "model": "mistral",
   "reason": "CVE 描述仅说明 PaperCut MF 存在外部控制文件名/路径漏洞，允许特权攻击者写入任意位置，但未提供 PoC 或任何请求侧特征（无具体端点、参数名、payload 指纹）。无法确定可锚定的 URI、查询参数或请求体特征，不满足规则生成条件。",
   "result": "SKIP"
+ },
+ "CVE-2026-160777": {
+  "at": "2026-12-31T22:56:04Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "CVE description explicitly identifies the /api/Tickets endpoint and the specific query parameters _isimport and _importtype=slack as the authentication bypass mechanism. These are highly specific indi",
+  "result": "RULE"
  },
  "CVE-2026-160778": {
   "at": "2026-12-31T01:23:51Z",
@@ -404,6 +418,48 @@
   "model": "kilo-auto/free",
   "reason": "材料不足以确定请求侧特征。CVE-2026-162590 描述的是 Portr SSH 服务器中 cancel-tcpip-forward 请求的授权绕过漏洞，属于 SSH 协议层面的安全问题。提供的材料为 GitHub 代码链接和漏洞描述，未包含具体的 HTTP/Web 请求特征、URL 路径、查询参数、HTTP 头部或请求体模式。NginxGuard WAF 规则仅适用于 HTTP/HTTPS",
   "result": "SKIP"
+ },
+ "CVE-2026-162635": {
+  "at": "2026-12-31T22:56:04Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "The vulnerability is a stack-based buffer overflow in the ADCS Power Control Telecommand Handler of upsat-ecss-services, a satellite embedded system. The PoC reference page content is truncated and do",
+  "result": "SKIP"
+ },
+ "CVE-2026-162739": {
+  "at": "2026-12-31T22:56:04Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "The CVE describes OS command injection via the ParameterArray argument in the Lan1_SetIpv4StaticIp/Lan2_SetIpv4StaticIp functions of ICP DAS UA-2200. However, the provided materials do not reveal the ",
+  "result": "SKIP"
+ },
+ "CVE-2026-162740": {
+  "at": "2026-12-31T22:56:04Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "The PoC reference page did not yield the actual exploit payload or HTTP request details. While the CVE description identifies the vulnerable endpoint (/app/Web/Server/ArmAngstromInstructionSet.js), th",
+  "result": "SKIP"
+ },
+ "CVE-2026-162750": {
+  "at": "2026-12-31T22:56:04Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "材料仅指出 InHand IR302 至 3.5.119 的 tcpdump.cgi 存在通过 iface 参数的远程 OS 命令注入，但所给 PoC/证据片段为 GitHub 页面导航 UI 文本，未披露实际 iface 注入载荷或 shell 元字符模式；无法锚定高特异性请求侧指纹，若仅按 tcpdump.cgi 含 iface 拦截会误拦截合法功能，故不构造规则。",
+  "result": "SKIP"
+ },
+ "CVE-2026-162879": {
+  "at": "2026-12-31T22:56:04Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The CVE describes unauthenticated path traversal through the file parameter on the download-pdf and download-txt endpoints. The rule anchors both specific endpoints and blocks requests whose raw query",
+  "result": "RULE"
+ },
+ "CVE-2026-162950": {
+  "at": "2026-12-31T22:56:04Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "材料仅明确了受影响端点 /goform/WifiExtraSet 及易受攻击参数 wpapsk_crypto，未提供具体溢出负载、长度阈值或参数位置（查询串/请求体），因此规则锚定该端点与参数名，不猜测具体攻击载荷。",
+  "result": "RULE"
  },
  "CVE-2026-22855": {
   "at": "2026-12-31T01:08:31Z",
