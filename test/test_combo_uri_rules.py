@@ -979,6 +979,67 @@ def test_pr17_20261229(rules):
     return len(bad)
 
 
+def test_pr18_20261231(rules):
+    """2026-12-31 PR#18 LLM 旁路草稿人工复核入库 (2 条: TimeTracker SAML 登录绕过 / Youtube-dl-REST locale 命令注入; 162000/160797 高误拦拒绝)。"""
+    cases = [
+        # CVE-2026-161356 TimeTracker POST /login username 无 password 绕过 (人工收紧: uri eq + 任意用户名 + 参数名锚定 NOT)
+        ('CVE-2026-161356 timetracker saml login bypass', 'POST', '/login', 'username=admin', {}, True),
+        ('CVE-2026-161356 timetracker saml login bypass', 'POST', '/login?next=/', 'username=john.doe', {}, True),
+        ('CVE-2026-161356 timetracker saml login bypass', 'POST', '/login', 'username=%61dmin', {}, True),
+        ('CVE-2026-161356 timetracker saml login bypass', 'POST', '/login', 'username=admin&x=password', {}, True),
+        ('CVE-2026-161356 timetracker saml login bypass', 'POST', '/login', 'username=admin&passwordless=1', {}, True),
+        ('CVE-2026-161356 timetracker saml login bypass', 'POST', '/login', 'username=admin&password=secret', {}, False),
+        ('CVE-2026-161356 timetracker saml login bypass', 'POST', '/login', 'username=admin&password=', {}, False),
+        ('CVE-2026-161356 timetracker saml login bypass', 'POST', '/login', 'xusername=admin', {}, False),
+        ('CVE-2026-161356 timetracker saml login bypass', 'POST', '/login', 'password=secret', {}, False),
+        ('CVE-2026-161356 timetracker saml login bypass', 'GET', '/login?username=admin', '', {}, False),
+        ('CVE-2026-161356 timetracker saml login bypass', 'POST', '/api/login', 'username=admin', {}, False),
+        # CVE-2026-162577 Youtube-dl-REST POST /y2b/subtitle JSON locale 单引号 + shell 元字符
+        ('CVE-2026-162577 youtube-dl-rest subtitle locale command injection', 'POST', '/y2b/subtitle',
+         '{"id":"abcdefghijk","ext":".vtt","type":"native","locale":"en\';cat /etc/passwd"}', {}, True),
+        ('CVE-2026-162577 youtube-dl-rest subtitle locale command injection', 'POST', '/y2b/subtitle',
+         '{"locale":"en\'$(id)"}', {}, True),
+        ('CVE-2026-162577 youtube-dl-rest subtitle locale command injection', 'POST', '/y2b/subtitle',
+         '{"locale":"en\'|id"}', {}, True),
+        ('CVE-2026-162577 youtube-dl-rest subtitle locale command injection', 'POST', '/y2b/subtitle',
+         '{"locale" : "en\';id"}', {}, True),
+        ('CVE-2026-162577 youtube-dl-rest subtitle locale command injection', 'POST', '/y2b/subtitle',
+         '{"locale":"en\\u0027;id"}', {}, True),
+        ('CVE-2026-162577 youtube-dl-rest subtitle locale command injection', 'POST', '/y2b/subtitle',
+         '{"locale":"en\'\\nid"}', {}, True),
+        ('CVE-2026-162577 youtube-dl-rest subtitle locale command injection', 'POST', '/y2b/subtitle',
+         '{"locale":"en_US"}', {}, False),
+        ('CVE-2026-162577 youtube-dl-rest subtitle locale command injection', 'POST', '/y2b/subtitle',
+         '{"locale":"en-US"}', {}, False),
+        ('CVE-2026-162577 youtube-dl-rest subtitle locale command injection', 'POST', '/y2b/subtitle',
+         '{"locale":"en\'"}', {}, False),
+        ('CVE-2026-162577 youtube-dl-rest subtitle locale command injection', 'POST', '/y2b/subtitle',
+         '{"locale":"en","x":"\';id"}', {}, False),
+        ('CVE-2026-162577 youtube-dl-rest subtitle locale command injection', 'POST', '/y2b/subtitle',
+         '{"lang_locale":"en\';id"}', {}, False),
+        ('CVE-2026-162577 youtube-dl-rest subtitle locale command injection', 'POST', '/y2b/subtitle',
+         "locale=en';cat%20/etc/passwd", {}, False),
+        ('CVE-2026-162577 youtube-dl-rest subtitle locale command injection', 'GET',
+         '/y2b/subtitle?locale=en\';id', '', {}, False),
+        ('CVE-2026-162577 youtube-dl-rest subtitle locale command injection', 'POST', '/other/subtitle',
+         '{"locale":"en\';id"}', {}, False),
+    ]
+    bad = []
+    by_rule = {}
+    for rid, method, url, body, hdrs, expect in cases:
+        by_rule.setdefault(rid, []).append((method, url, body, hdrs, expect))
+        got = _eval_full(rules[rid], method, url, body, hdrs)
+        if got != expect:
+            bad.append((rid, method, url[:60], body[:50], expect, got))
+    for rid, rcases in by_rule.items():
+        print('%-4s %s (%d 例)' % ('PASS' if not any(
+            _eval_full(rules[rid], m, u, b, h) != e for m, u, b, h, e in rcases) else 'FAIL',
+            rid.split(' ')[1], len(rcases)))
+    for b in bad:
+        print('     bad:', b)
+    return len(bad)
+
+
 def main():
     rules = load_rules()
     passed = failed = 0
@@ -1013,6 +1074,7 @@ def main():
     failed += test_llm_20261228(rules)
     failed += test_pr16_20261229(rules)
     failed += test_pr17_20261229(rules)
+    failed += test_pr18_20261231(rules)
     print('----')
     print('pass=%d fail=%d' % (passed, failed))
     return 1 if failed else 0

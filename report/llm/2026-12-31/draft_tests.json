@@ -1,0 +1,92 @@
+[
+  {
+    "id": "CVE-2026-161356",
+    "cases": [
+      {
+        "attack": {
+          "method": "POST",
+          "url": "/login",
+          "body": "username=admin",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded"
+          }
+        },
+        "normal": {
+          "method": "POST",
+          "url": "/login",
+          "body": "username=admin&password=secret",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2026-162000",
+    "cases": [
+      {
+        "attack": {
+          "method": "GET",
+          "url": "/api/command-executor",
+          "body": null,
+          "headers": {}
+        },
+        "normal": {
+          "method": "GET",
+          "url": "/api/command-executor?x=1",
+          "body": null,
+          "headers": {
+            "Authorization": "Basic dXNlcjpwYXNz"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2026-162577",
+    "cases": [
+      {
+        "attack": {
+          "method": "POST",
+          "url": "/y2b/subtitle",
+          "body": "locale=en';cat%20/etc/passwd",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded"
+          }
+        },
+        "normal": {
+          "method": "POST",
+          "url": "/y2b/subtitle",
+          "body": "locale=en_US",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2026-160797",
+    "cases": [
+      {
+        "attack": {
+          "method": "POST",
+          "url": "/wp-json/scd/v1/settings",
+          "body": "{\"webmaster_cap_install_plugins\":true}",
+          "headers": {
+            "Content-Type": "application/json"
+          }
+        },
+        "normal": {
+          "method": "POST",
+          "url": "/wp-json/scd/v1/settings",
+          "body": "{\"site_title\":\"Example\"}",
+          "headers": {
+            "Content-Type": "application/json"
+          }
+        }
+      }
+    ]
+  }
+]
