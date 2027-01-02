@@ -162,5 +162,26 @@
         }
       }
     ]
+  },
+  {
+    "id": "CVE-2026-163802",
+    "cases": [
+      {
+        "attack": {
+          "method": "GET",
+          "url": "/cgi/common.cgi?Currenttime=2099-01-01%3Bcat%3C/etc_ro/build%3E/tmp/pwned%3B%23",
+          "body": null,
+          "headers": {
+            "Referer": "http://<host>/wizard.htm"
+          }
+        },
+        "normal": {
+          "method": "GET",
+          "url": "/cgi/common.cgi?Currenttime=2099-01-01",
+          "body": null,
+          "headers": {}
+        }
+      }
+    ]
   }
 ]

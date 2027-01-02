@@ -1,0 +1,58 @@
+{
+ "CVE-2026-160777": {
+  "at": "2027-01-01T22:59:52Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The CVE description explicitly states that setting _isimport and _importtype to 'slack' on the /api/Tickets endpoint triggers the authentication bypass. These are highly specific query-string paramete",
+  "result": "RULE"
+ },
+ "CVE-2026-162635": {
+  "at": "2027-01-01T22:59:52Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The vulnerability is a stack-based buffer overflow in the ADCS Power Control Telecommand Handler of upsat-ecss-services, a satellite embedded system. The PoC reference page content is truncated and do",
+  "result": "SKIP"
+ },
+ "CVE-2026-162739": {
+  "at": "2027-01-01T22:59:52Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "The CVE describes OS command injection via the ParameterArray argument in Lan1_SetIpv4StaticIp/Lan2_SetIpv4StaticIp functions of ICP DAS UA-2200. However, the provided materials do not reveal the actu",
+  "result": "SKIP"
+ },
+ "CVE-2026-162740": {
+  "at": "2027-01-01T22:59:52Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "The CVE description identifies the vulnerable endpoint (/app/Web/Server/ArmAngstromInstructionSet.js via _GetWebAllLink_ function) and the vulnerable parameter (ParameterArray), but the provided PoC e",
+  "result": "SKIP"
+ },
+ "CVE-2026-162750": {
+  "at": "2027-01-01T22:59:52Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "The CVE identifies command injection through the iface argument of tcpdump.cgi. The rule anchors to that endpoint and blocks iface values containing shell metacharacters or their common URL-encoded fo",
+  "result": "RULE"
+ },
+ "CVE-2026-162950": {
+  "at": "2027-01-01T22:59:52Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "The vulnerability is a buffer overflow in Tenda AC15 /goform/WifiExtraSet triggered by an oversized wpapsk_crypto value. The rule anchors the specific endpoint and detects an abnormally long wpapsk_cr",
+  "result": "RULE"
+ },
+ "CVE-2026-162960": {
+  "at": "2027-01-01T22:59:52Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "decision 非法: ''",
+  "result": "REJECT"
+ },
+ "CVE-2026-163802": {
+  "at": "2027-01-01T22:59:52Z",
+  "confidence": "-",
+  "model": "kilo-auto/free",
+  "reason": "LLM 调用失败 (第 1 次, 下轮重试): https://text.pollinations.ai/openai: HTTP Error 402: Payment Required | https://api.free.ai/v1: HTTP Error 429: Too Many Requests | https://ai-gateway.kilo.ai/api/v1: LLM 响应内容为空: {\"id\":\"01a2d37a-45ae-",
+  "result": "ERROR"
+ }
+}

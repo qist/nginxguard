@@ -279,6 +279,14 @@
 # CVE-2026-163465: Guaardvark <3.7.0 /api/plugins 控制路由缺失鉴权可启停/安装/改配置插件 (CRITICAL, 公开修复 commit): 人工收紧: 仅拦写方法 + 同时缺失 X-API-Key 头与 guaardvark_session_ cookie, 避免误伤已登录管理操作
 {"id":"CVE-2026-163465 guaardvark plugins missing auth","if":["AND",["OR",{"cond":"method","op":"eq","value":"POST"},{"cond":"method","op":"eq","value":"PUT"},{"cond":"method","op":"eq","value":"PATCH"}],{"cond":"uri","op":"prefix","value":"/api/plugins/"},["NOT",["OR",{"cond":"header","op":"contains","value":"X-API-Key:"},{"cond":"cookie","op":"contains","value":"guaardvark_session_"}]]],"action":"BLOCK"}
 
+# ===== 2027-01-01 PR#20 人工复核入库 (3 条: 162750/163802 草稿收紧 + 162960 人工补录; 160777/162950 已由 PR#16/PR#19 覆盖) =====
+# CVE-2026-162750: InHand IR302 <=3.5.119 /tcpdump.cgi iface 仅 strncmp 前 3 字节 any 后直接拼 shell 命令 (HIGH, 公开 PoC 原始请求): 锚定 /tcpdump.cgi + iface=any 后含 shell 元字符(字面/编码, 含 %26 编码 &); 人工修正: 草案仅 args 漏 POST body, 补 body/args 双载体并限定 iface 值范围
+{"id":"CVE-2026-162750 inhand ir302 tcpdump iface cmdi","if":["AND",{"cond":"uri","op":"re","value":"(?i)^/tcpdump\\.cgi$"},["OR",{"cond":"args","op":"re","value":"(?i)(?:^|&)iface=any[^&\\s]*(?:;|%3[bB]|\\||%7[cC]|%26|`|%60|\\$|%24|\\(|%28|\\)|%29|<|%3[cC]|>|%3[eE]|\\n|%0[aAdD])"},{"cond":"body","op":"re","value":"(?i)(?:^|&)iface=any[^&\\s]*(?:;|%3[bB]|\\||%7[cC]|%26|`|%60|\\$|%24|\\(|%28|\\)|%29|<|%3[cC]|>|%3[eE]|\\n|%0[aAdD])"}]],"action":"BLOCK"}
+# CVE-2026-162960: Linksys RE6700 v1.2.07.001 /goform/systemCommand 将 command/ping_times/ping_size 单引号拼接进 ping 命令, 两步 systemCommand 存储 + pingstart 执行 (CRITICAL, 公开 issue PoC): 锚定存储端点 + 参数值内单引号(字面/%27)后跟 shell 元字符; 正常 ping 参数无单引号不误伤
+{"id":"CVE-2026-162960 linksys re6700 systemcommand cmdi","if":["AND",{"cond":"uri","op":"re","value":"(?i)^/goform/systemcommand$"},{"cond":"body","op":"re","value":"(?i)(?:^|&)(?:command|ping_times|ping_size)=[^&\\s]*(?:'|%27)[^&\\s]*(?:;|%3[bB]|\\||%7[cC]|`|%60|\\$|%24|\\(|%28|\\)|%29|\\n|%0[aAdD])"}],"action":"BLOCK"}
+# CVE-2026-163802: D-Link DCS-932L v1.14.04 /cgi/common.cgi Currenttime 未转义拼入 date -s 命令 (CRITICAL, 公开 PoC 原始请求): 锚定端点 + Currenttime 值内 shell 元字符(分号/管道/反引号/$()/重定向/注释符, 字面与编码形态); 人工收紧: 草案 uri contains 改精确端点, 补参数名边界与 body 载体
+{"id":"CVE-2026-163802 dlink dcs-932l currenttime cmdi","if":["AND",{"cond":"uri","op":"re","value":"(?i)^/cgi/common\\.cgi$"},["OR",{"cond":"args","op":"re","value":"(?i)(?:^|&)Currenttime=[^&]*(?:;|%3[bB]|\\||%7[cC]|`|%60|\\$|%24|\\(|%28|\\)|%29|<|%3[cC]|>|%3[eE]|#|%23|\\n|%0[aAdD])"},{"cond":"body","op":"re","value":"(?i)(?:^|&)Currenttime=[^&\\s]*(?:;|%3[bB]|\\||%7[cC]|`|%60|\\$|%24|\\(|%28|\\)|%29|<|%3[cC]|>|%3[eE]|#|%23|\\n|%0[aAdD])"}]],"action":"BLOCK"}
+
 # ===== 组合规则示例 (默认注释, 取消注释即启用) =====
 # 示例 1: 扫描器 UA 命中且访问 /api/ 前缀 -> 拦截
 # {"id":"scanner-ua-on-api","if":["AND","user_agent",{"cond":"uri","op":"prefix","value":"/api/"}],"action":"BLOCK"}

@@ -1203,6 +1203,73 @@ def test_pr19_20261231(rules):
     return len(bad)
 
 
+def test_pr20_20270101(rules):
+    """2027-01-01 PR#20 人工复核入库 (3 条: 162750/163802 草稿收紧 + 162960 人工补录)。"""
+    cases = [
+        # CVE-2026-162750 InHand IR302 /tcpdump.cgi iface 命令注入
+        ('CVE-2026-162750 inhand ir302 tcpdump iface cmdi', 'POST', '/tcpdump.cgi',
+         'action=capture&iface=any;id&count=10&option=', {}, True),
+        ('CVE-2026-162750 inhand ir302 tcpdump iface cmdi', 'POST', '/tcpdump.cgi',
+         'action=capture&iface=any%3Bid&count=10', {}, True),
+        ('CVE-2026-162750 inhand ir302 tcpdump iface cmdi', 'POST', '/tcpdump.cgi',
+         'action=capture&iface=any%24%28id%29&count=10', {}, True),
+        ('CVE-2026-162750 inhand ir302 tcpdump iface cmdi', 'POST', '/tcpdump.cgi',
+         'action=capture&iface=any%26id&count=10', {}, True),
+        ('CVE-2026-162750 inhand ir302 tcpdump iface cmdi', 'POST', '/tcpdump.cgi',
+         'action=capture&iface=any&count=10', {}, False),
+        ('CVE-2026-162750 inhand ir302 tcpdump iface cmdi', 'POST', '/tcpdump.cgi',
+         'action=capture&iface=eth0&count=10', {}, False),
+        ('CVE-2026-162750 inhand ir302 tcpdump iface cmdi', 'GET',
+         '/tcpdump.cgi?action=capture&iface=any;id&count=10', None, {}, True),
+        ('CVE-2026-162750 inhand ir302 tcpdump iface cmdi', 'POST', '/other.cgi',
+         'action=capture&iface=any;id', {}, False),
+        # CVE-2026-162960 Linksys RE6700 /goform/systemCommand 命令注入
+        ('CVE-2026-162960 linksys re6700 systemcommand cmdi', 'POST', '/goform/systemCommand',
+         'command=127.0.0.1&ping_times=1%27%3B+id+%3E+%2Ftmp%2Fpwned%3B+%23&ping_size=56', {}, True),
+        ('CVE-2026-162960 linksys re6700 systemcommand cmdi', 'POST', '/goform/systemCommand',
+         "command=127.0.0.1';id;#&ping_times=1&ping_size=56", {}, True),
+        ('CVE-2026-162960 linksys re6700 systemcommand cmdi', 'POST', '/goform/systemCommand',
+         'command=127.0.0.1&ping_times=1%27%7Cid&ping_size=56', {}, True),
+        ('CVE-2026-162960 linksys re6700 systemcommand cmdi', 'POST', '/goform/systemCommand',
+         'command=127.0.0.1&ping_times=4&ping_size=56', {}, False),
+        ('CVE-2026-162960 linksys re6700 systemcommand cmdi', 'POST', '/goform/systemCommand',
+         'command=127.0.0.1&ping_times=1%27&ping_size=56', {}, False),
+        ('CVE-2026-162960 linksys re6700 systemcommand cmdi', 'POST', '/goform/pingstart',
+         'command=127.0.0.1&ping_times=1%27%3Bid&ping_size=56', {}, False),
+        ('CVE-2026-162960 linksys re6700 systemcommand cmdi', 'GET',
+         '/goform/systemCommand?ping_times=1%27%3Bid', None, {}, False),
+        # CVE-2026-163802 D-Link DCS-932L /cgi/common.cgi Currenttime 命令注入
+        ('CVE-2026-163802 dlink dcs-932l currenttime cmdi', 'GET',
+         '/cgi/common.cgi?Currenttime=2099-01-01%3Bcat%3C/etc_ro/build%3E/tmp/pwned%3B%23', None, {}, True),
+        ('CVE-2026-163802 dlink dcs-932l currenttime cmdi', 'GET',
+         '/cgi/common.cgi?Currenttime=2099-01-01;id;', None, {}, True),
+        ('CVE-2026-163802 dlink dcs-932l currenttime cmdi', 'POST', '/cgi/common.cgi',
+         'Currenttime=2099-01-01%3Bid%3B', {}, True),
+        ('CVE-2026-163802 dlink dcs-932l currenttime cmdi', 'GET',
+         '/cgi/common.cgi?Currenttime=2026-12-31', None, {}, False),
+        ('CVE-2026-163802 dlink dcs-932l currenttime cmdi', 'GET',
+         '/cgi/common.cgi?Currenttime=2099-01-01%2012:00:00', None, {}, False),
+        ('CVE-2026-163802 dlink dcs-932l currenttime cmdi', 'GET',
+         '/cgi/common.cgi?x=Currenttime=2099-01-01%3Bid', None, {}, False),
+        ('CVE-2026-163802 dlink dcs-932l currenttime cmdi', 'GET',
+         '/other/common.cgi?Currenttime=2099-01-01%3Bid', None, {}, False),
+    ]
+    bad = []
+    by_rule = {}
+    for rid, method, url, body, hdrs, expect in cases:
+        by_rule.setdefault(rid, []).append((method, url, body, hdrs, expect))
+        got = _eval_full(rules[rid], method, url, body, hdrs)
+        if got != expect:
+            bad.append((rid, method, url[:60], (body or '')[:50], expect, got))
+    for rid, rcases in by_rule.items():
+        print('%-4s %s (%d 例)' % ('PASS' if not any(
+            _eval_full(rules[rid], m, u, b, h) != e for m, u, b, h, e in rcases) else 'FAIL',
+            rid.split(' ')[1], len(rcases)))
+    for b in bad:
+        print('     bad:', b)
+    return len(bad)
+
+
 def main():
     rules = load_rules()
     passed = failed = 0
@@ -1239,6 +1306,7 @@ def main():
     failed += test_pr17_20261229(rules)
     failed += test_pr18_20261231(rules)
     failed += test_pr19_20261231(rules)
+    failed += test_pr20_20270101(rules)
     print('----')
     print('pass=%d fail=%d' % (passed, failed))
     return 1 if failed else 0

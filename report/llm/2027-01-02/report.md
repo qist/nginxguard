@@ -1,6 +1,6 @@
 # LLM 旁路转换报告 2027-01-02
 
-模型: `kilo-auto/free` | 本轮处理 93 条 | 当日累计 93 条 | 当日草稿 8 条 | 队列剩余 0 条
+模型: `openai-fast` | 本轮处理 1 条 | 当日累计 134 条 | 当日草稿 9 条 | 队列剩余 0 条
 
 | CVE | 结果 | 置信度 | 说明 |
 |---|---|---|---|
@@ -10,6 +10,7 @@
 | CVE-2026-135913 | SKIP | LOW | The advisory only describes missing brute-force protection and does not provide a request endpoint, payload, or other request-side fingerprint that can be anchored safely in a WAF rule. |
 | CVE-2026-139824 | SKIP | HIGH | The material only describes hard-coded credentials in an SSH management product and explicitly states no PoC was collected; it does not provide request-side features such as endpoint, URI, args, body, |
 | CVE-2026-154266 | SKIP | HIGH | The material only describes an rsyslog imdtls DTLS session/resource-exhaustion denial of service and states that no PoC was collected. It provides no HTTP request-side characteristics (specific endpoi |
+| CVE-2026-156503 | SKIP | LOW | 材料不足以确定请求侧特征。CVE 描述涉及 WordPress 插件 trp-ajax.php 的 'language' 参数敏感信息泄露, PoC 片段缺失, 仅凭描述无法提取出可用于构建 NginxGuard 规则的具体 URI、参数、正则指纹或请求结构。 |
 | CVE-2026-161288 | SKIP | HIGH | The CVE describes a library-level certificate chain verification flaw in node-forge, not an HTTP request endpoint or request-side payload fingerprint, so a WAF request rule cannot be safely anchored. |
 | CVE-2026-161290 | SKIP | HIGH | CVE-2026-161290 is a node-forge certificate-chain validation flaw involving trailing-dot name-constraint normalization. It is a library-level TLS/PKI issue with no identifiable HTTP request endpoint,  |
 | CVE-2026-162415 | SKIP | LOW | Only a high-level CVE description is available; it names the vulnerable function and argument but does not provide the HTTP endpoint, method, request format, or a concrete payload needed to build a sa |
@@ -95,7 +96,47 @@
 | CVE-2026-163686 | SKIP | HIGH | 材料仅描述服务端 safeJoin 仅做词法校验、沙箱内可通过符号链接读取宿主机/其他沙箱文件，未提供可锚定的 HTTP 端点、请求参数、payload 或请求侧特征，无法构造不误伤的 WAF 规则。 |
 | CVE-2026-163694 | REJECT | MEDIUM | The vulnerability is specifically exploitable with the hard-coded HTTP Basic credential kilo:kilo, whose standard Base64 form is a2lsbzpraWxv. Blocking requests carrying that exact Authorization crede / AND 至少需要 2 个子条件 |
 | CVE-2026-163695 | SKIP | HIGH | The material describes a binary Minecraft/Neo serverbound packet memory-exhaustion vulnerability but provides no collected PoC or HTTP request-side features such as an endpoint, method, headers, args, |
+| CVE-2026-163700 | SKIP | HIGH | The material describes a Minecraft Neo protocol InteractionMenuPacket/OPEN_BROWSER client-side issue and provides no HTTP request-side signature; PoC was not collected, so a NginxGuard WAF rule cannot |
+| CVE-2026-163738 | SKIP | LOW | 材料不足以确定请求侧特征。CVE-2026-163738 描述的是 SModelS 软件内部 eval 注入漏洞，涉及 SLHA/BLOCK QNUMBERS 行的解析与 Python eval() 调用。PoC 片段缺失，仅凭描述无法提取出可用于 WAF 规则的 HTTP 请求侧特征（如 URI、参数、Body、Header 模式）。 |
+| CVE-2026-163740 | SKIP | HIGH | No PoC or request-side evidence available. The vulnerability is an authentication bypass via empty password in LDAP bind logic. Without a PoC, it is impossible to determine the specific HTTP request c |
+| CVE-2026-163741 | SKIP | LOW | 材料不足以确定请求侧特征。CVE 描述为 missing authentication 漏洞，但未提供具体的请求路径、参数名、Body 结构或 URL 端点。仅知存在 setPassword() 动作，但缺失身份验证漏洞的具体触发条件（如 URI、参数、Body 字段）无从得知。 |
+| CVE-2026-163768 | SKIP | LOW | 材料不足以确定请求侧特征。CVE-2026-163768 描述了 WGDashboard 4.3.0 之前版本中重置 token 的验证不足问题，但未提供具体的请求路径、参数结构、Body 格式或 PoC 请求细节。仅凭 'brute-forcing six-digit reset tokens' 与 '/client/api/resetPassword' 端点的泛化描述不足以构建符合 Nginx |
+| CVE-2026-163799 | SKIP | LOW | 材料不足以确定请求侧特征。CVE 描述仅提及 'argument cmd' 导致 OS 命令注入，但未提供具体的 PoC、请求路径、参数名称或有效载荷格式。缺少攻击请求的关键细节（如 URI、参数名、有效载荷结构）使得无法构建精确锚定端点的 WAF 规则。 |
+| CVE-2026-163802 | RULE | HIGH | PoC shows a GET request to /cgi/common.cgi with the Currenttime parameter containing URL-encoded OS command injection payloads: %3B (;), %3C (<), %3E (>), %23 (#). The regex covers both encoded and li |
+| CVE-2026-163885 | SKIP | LOW | 材料不足以确定请求侧特征。CVE 描述仅说明存在 SSRF 漏洞，攻击者可通过 POST /api/ml/ 提交内部 URL 并通过 GET /api/ml/{id} 读取响应，但未提供具体的请求参数名、正则特征、攻击载荷格式或正常请求对比数据。依据规则 1，材料不足以确定请求侧特征时必须输出 SKIP。 |
+| CVE-2026-163887 | SKIP | LOW | The provided material describes a client-side insecure deserialization issue in huggingface_hub._load_sharded_checkpoint() triggered by a model repository index shard named exactly .safetensors. No HT |
+| CVE-2026-163888 | SKIP | LOW | The provided material describes the vulnerability and affected calibre components but does not include a PoC or concrete HTTP request-side features such as endpoint, parameters, or payload fingerprint |
+| CVE-2026-163890 | SKIP | LOW | 材料不足以确定请求侧特征。CVE-2026-163890 描述为 disabled users retaining access via session reuse or authHTTP_get(), 但未提供具体的请求路径、参数、Body 结构或 payload 格式。仅凭描述无法锚定具体端点或构造高特异正则。 |
+| CVE-2026-163904 | SKIP | LOW | 材料不足以确定请求侧特征。CVE-2026-163904 描述的是 PostGIS 数据库层面的存储型 SQL 注入漏洞，涉及通过修改 topology.topology 表中的名称注入双引号，当调用 GetNodeByPoint() 等函数时 SQL 将在超级用户权限下执行。但提供的材料仅包含 NVD 描述和代码链接引用，未提供任何 HTTP 请求侧的攻击载荷、端点路径、查询参数或请求体结构。W |
+| CVE-2026-163905 | SKIP | LOW | 仅描述指出可通过 targetCollection 或 values.__collection 覆盖访问未授权集合，并提到 uiSchemaTemplates:get，但未提供 PoC 或请求格式，无法确定 HTTP 方法、路径、参数位置及编码方式，按要求不猜测。 |
+| CVE-2026-163919 | SKIP | LOW | The description identifies the vulnerable endpoints and the general path-traversal-via-chunked-upload-identifier issue, but no PoC or request parameter names/payload fingerprints are provided, so a pr |
+| CVE-2026-163920 | SKIP | LOW | 材料不足以确定请求侧特征。CVE 描述仅提及 'upload-markdown-link-image 端点' 和 'client-supplied URLs'，但未提供具体的请求路径、参数名称、HTTP 方法、请求体结构或 PoC 细节。缺少这些信息，无法构建锚定具体端点或高特异 payload 指纹的 WAF 规则，也无法编写命中攻击流量而不拦截合法流量的正则表达式。 |
+| CVE-2026-163922 | SKIP | LOW | 材料不足以确定请求侧特征。PoC/证据片段标记为空，仅凭CVE描述无法确定具体的 URI、参数、Body 或 Header 格式。 |
+| CVE-2026-163923 | SKIP | LOW | 材料不足以确定请求侧特征。CVE 描述仅提及存在 mass assignment 漏洞，但未提供具体的请求参数名、payload 结构、受影响的字段或 PoC 细节。仅凭 'PUT /api/user/update' 与 'ConsumerDTO' 无法构建符合 NginxGuard 规则格式的检测条件，特别是缺少具体的参数名、字段值及其编码方式。 |
+| CVE-2026-163924 | SKIP | LOW | 材料不足以确定请求侧特征。CVE 描述仅提及 'OssController presign endpoints' 缺少权限注解和对象所有权检查，但未提供具体的请求路径、参数名称、Body 结构或示例 payload。PoC 片段缺失，无法锚定具体端点或高特异指纹。 |
+| CVE-2026-163930 | SKIP | LOW | 材料不足以确定请求侧特征。CVE 描述仅提及 'files JSON array containing ../ sequences' 与 'DELETE request bodies'，但未提供具体的请求路径、参数名称、Body 结构或目标端点路径。PoC 片段缺失，无法锚定具体特征。 |
+| CVE-2026-163935 | SKIP | LOW | 材料不足以确定请求侧特征。CVE 描述仅提及 'socket.io copy, move, remove, pack and extract operations' 和 '../ sequences in from and to paths', 但未提供具体的 HTTP 请求结构、socket.io 命名空间、事件名称或 payload 格式。PoC 片段缺失，无法确定 args/body/uri |
+| CVE-2026-163937 | SKIP | LOW | 材料不足以确定请求侧特征。CVE 描述提及 X-Forwarded-For 头部轮换和 socket.io Basic 凭据，但未提供具体的 URI、参数、Body 或 Header 正则模式。缺少可供规则锚定的具体端点或高特异 payload 指纹。 |
+| CVE-2026-163951 | SKIP | LOW | The provided material describes the vulnerability and affected component but does not identify the HTTP endpoint, request method, parameter name, or concrete request-side payload shape needed to ancho |
+| CVE-2026-163952 | SKIP | LOW | 材料不足以确定请求侧特征。CVE-2026-163952 描述的是 Sozoro Bridge 应用内部的命令执行漏洞，涉及 .gtrconfig 钩子在 createWorktree/removeWorktree 操作中的执行。但提供的 PoC 片段标记为“未采集到”，仅有描述而没有具体的攻击请求结构（如 URL 路径、查询参数、Body 内容、Header 信息或触发端点）。根据规则 1，必须 |
+| CVE-2026-163953 | SKIP | LOW | 材料不足以确定请求侧特征。CVE-2026-163953 描述的是 Sozoro Bridge 1.58.0 存在的 missing authentication 漏洞，允许本地用户通过 WebSocket 连接访问未认证的 loopback 代码 app-server。漏洞利用链涉及本地端口连接和命令执行，但提供的材料中未包含具体的 HTTP 请求特征、URI 路径、查询参数、Header 结构 |
+| CVE-2026-163955 | SKIP | LOW | 材料不足以确定请求侧特征。CVE 描述仅提及 GET /api/gallery 端点和 symlink 文件下载, 未提供具体的请求参数、攻击 payload 结构或正则特征。缺少 PoC 片段和详细的请求特征, 无法构建符合 NginxGuard 规则格式的检测规则。 |
+| CVE-2026-163957 | SKIP | LOW | 材料不足以确定请求侧特征。CVE-2026-163957 描述的是 rumdl 工具的本地命令执行漏洞，涉及代码块工具功能和 .rumdl.toml 配置文件，但未提供任何 Web 请求相关的证据（如 URI、参数、Header、Body 结构等）。PoC 片段缺失，无法确定攻击者通过何种 HTTP 请求触发该漏洞，也无法提取可用于 WAF 规则的具体端点或 payload 指纹。 |
+| CVE-2026-163960 | SKIP | LOW | 材料不足以确定请求侧特征。CVE-2026-163960 描述了 MonitoRSS 中 SSRF 漏洞，涉及 feed-connections 接口和 article 链接预览，但未提供具体的 HTTP 请求结构（如 URI 路径、查询参数、Body 内容、Header 名称或 Cookie 值）。PoC 片段标记为空，仅凭描述无法锚定具体端点或高特异 payload 指纹。 |
+| CVE-2026-163973 | SKIP | LOW | Only a high-level CVE description is provided; no PoC or request schema/body fields are available to determine a specific request-side fingerprint for POST /api/mcp/servers, so a rule cannot be safely |
+| CVE-2026-163975 | SKIP | LOW | 材料不足以确定请求侧特征。CVE 描述仅提及 wallet_login() 处理器中 verify_wallet_signature() 为返回 True 的 stub, 但未提供 PoC 片段、具体端点路径、请求方法、参数结构或 payload 格式。仅凭描述无法确定 args/body/uri/condition 的具体特征, 无法构造符合 NginxGuard 规则格式的精准检测条件。 |
 | CVE-2026-4761 | SKIP | HIGH | The CVE describes a local Windows certificate-store permission issue in a Network and Security tool, not an HTTP request vulnerability. No endpoint, payload, or request-side feature can be determined  |
 | CVE-2027-21410 | SKIP | HIGH | Only the NVD description is available; no PoC or request examples were collected. The exact malicious mailDomain/openBasedir values, encoding, and request body/parameter format are unknown, so a high- |
+| CVE-2027-26730 | SKIP | LOW | The description identifies the vulnerable endpoint and a path parameter, but no PoC or request-format details are available to distinguish malicious file-read/delete requests from legitimate image req |
+| CVE-2027-26732 | SKIP | LOW | 材料不足以确定请求侧特征。CVE-2027-26732 描述的是 DVC 软件中的 symlink 路径遍历漏洞，涉及 git 仓库操作和文件系统交互，而非 Web 请求特征。无法提取可用于 WAF 规则的 HTTP 请求特征 (如 URI、参数、Body、Header)。 |
+| CVE-2027-26734 | SKIP | LOW | 材料不足以确定请求侧特征。CVE-2027-26734 描述的是 Python 端的 pickle 反序列化漏洞，攻击者通过文件路径上传触发。未提供 Nginx WAF 可观测的请求侧特征 (如 URI、参数、Body、Header 模式)，无法构造符合规则要求的锚定端点或 payload 指纹。 |
+| CVE-2027-26735 | SKIP | LOW | CVE-2027-26735 描述的是 Sniffles 生物信息学软件中的 Python pickle 反序列化漏洞，涉及 .snf 文件解析。该漏洞属于客户端文件处理安全问题，攻击者需诱导用户加载恶意 .snf 文件。该漏洞与 Web 服务器/网络请求无关，不存在可供 WAF 规则锚定的 HTTP 请求侧特征（如 URI、参数、Header、Body 模式）。材料不足以确定请求侧特征。 |
+| CVE-2027-26736 | SKIP | LOW | CVE-2027-26736 描述的是 DeepKE 库中的 Python pickle 反序列化漏洞，属于服务端代码逻辑安全问题。该漏洞涉及文件上传或路径操控，但提供的材料中未包含任何请求侧特征（如 URL 路径、参数、Header 结构、Body 内容等），仅有库函数内部的调用链。依据规则要求，材料不足以确定请求侧特征时必须输出 SKIP。 |
+| CVE-2027-26737 | SKIP | LOW | CVE-2027-26737 描述的是 Python 序列化漏洞，涉及文件加载路径劫持和 pickle.loads() 调用。材料中未提供任何 HTTP 请求侧特征（如 URI、参数、Header、Body 格式），仅有库内部代码路径。依据规则 1，材料不足以确定请求侧特征时必须输出 SKIP。 |
+| CVE-2027-26738 | REJECT | LOW | decision 非法: '' |
+| CVE-2027-26739 | SKIP | LOW | 材料不足以确定请求侧特征。CVE-2027-26739 描述的是 DeskDuet 软件内部认证绕过漏洞，涉及 loopback health-check listener 和 token 权限滥用，但未提供任何 HTTP 请求相关的特征（如 URI、参数、Body、Header 等），也未提供 PoC 请求片段。依据规则 1，必须输出 SKIP。 |
+| CVE-2027-26756 | SKIP | MEDIUM | 仅描述了受影响端点与攻击链，未提供请求体格式、参数编码、/slider 读取的具体请求特征或正常配置请求样例，无法可靠构造不误伤正常配置操作的 WAF 规则。 |
+| CVE-2027-26759 | SKIP | LOW | 材料不足以确定请求侧特征。CVE 描述仅提及 'POST /init/hx-init 设置端点' 缺乏身份验证，但未提供具体的请求参数、载荷结构、目标参数名称或正则模式。PoC 片段缺失，无法锚定具体端点或高特异指纹。 |
+| CVE-2027-26760 | SKIP | HIGH | The provided material describes the vulnerability and affected routes conceptually but does not include a PoC or exact request paths, methods, parameters, or payload fingerprints needed to build a saf |
 
 > 草稿仅写入 report/llm/2027-01-02/, 需人工审核后转入 rule-config/combo.jsonl; 本工具不直接改检测规则。

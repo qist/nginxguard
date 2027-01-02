@@ -1,0 +1,3 @@
+{"id": "CVE-2026-160777 (llm draft)", "if": ["AND", {"cond": "uri", "op": "prefix", "value": "/api/Tickets"}, {"cond": "args", "op": "re", "value": "(?i)_isimport=.*slack"}, {"cond": "args", "op": "re", "value": "(?i)_importtype=.*slack"}], "action": "BLOCK"}
+{"id": "CVE-2026-162750 (llm draft)", "if": ["AND", {"cond": "uri", "op": "contains", "value": "/tcpdump.cgi"}, {"cond": "args", "op": "re", "value": "iface=[^&]*(?:;|%3b|\\||%7c|%26|%60|%24|%28|%29|%0a|%0d)"}], "action": "BLOCK"}
+{"id": "CVE-2026-162950 (llm draft)", "if": ["AND", {"cond": "uri", "op": "contains", "value": "/goform/WifiExtraSet"}, ["OR", {"cond": "body", "op": "re", "value": "wpapsk_crypto=[^&\\s]{64,}"}, {"cond": "args", "op": "re", "value": "wpapsk_crypto=[^&\\s]{64,}"}]], "action": "BLOCK"}
