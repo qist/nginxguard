@@ -1040,6 +1040,169 @@ def test_pr18_20261231(rules):
     return len(bad)
 
 
+def test_pr19_20261231(rules):
+    """2026-12-31 PR#19 人工复核入库 (11 条: 162879/162950 CI 草稿收紧, 162739/162740/162941 人工补录, 162899/163495/163641/163644/163464/163465 队列消化收紧)。"""
+    cases = [
+        # CVE-2026-162879 Magic download-pdf/download-txt file 路径穿越
+        ('CVE-2026-162879 magic openai download path traversal', 'GET',
+         '/magic/system/openai/download-txt?file=../../../../config/appsettings.json', None, {}, True),
+        ('CVE-2026-162879 magic openai download path traversal', 'GET',
+         '/system/openai/download-pdf?file=..%2f..%2fconfig/appsettings.json', None, {}, True),
+        ('CVE-2026-162879 magic openai download path traversal', 'GET',
+         '/magic/system/openai/download-pdf?file=..%5c..%5cconfig', None, {}, True),
+        ('CVE-2026-162879 magic openai download path traversal', 'GET',
+         '/magic/system/openai/download-txt?file=%2e%2e%2fconfig', None, {}, True),
+        ('CVE-2026-162879 magic openai download path traversal', 'GET',
+         '/magic/system/openai/download-txt?file=report.pdf', None, {}, False),
+        ('CVE-2026-162879 magic openai download path traversal', 'GET',
+         '/magic/system/openai/download-txt?file=..report.pdf', None, {}, False),
+        ('CVE-2026-162879 magic openai download path traversal', 'GET',
+         '/magic/system/openai/download-other?file=../../x', None, {}, False),
+        ('CVE-2026-162879 magic openai download path traversal', 'GET',
+         '/magic/system/openai/download-pdf', '{"file":"../../config/appsettings.json"}',
+         {'Content-Type': 'application/json'}, True),
+        ('CVE-2026-162879 magic openai download path traversal', 'GET',
+         '/magic/system/openai/download-pdf', '{"file":"report.pdf"}',
+         {'Content-Type': 'application/json'}, False),
+        # CVE-2026-162950 Tenda AC15 WifiExtraSet wpapsk_crypto 超长溢出
+        ('CVE-2026-162950 tenda ac15 wifi_extraset wpapsk_crypto overflow', 'POST',
+         '/goform/WifiExtraSet', 'wpapsk_crypto=' + 'A' * 1500, {}, True),
+        ('CVE-2026-162950 tenda ac15 wifi_extraset wpapsk_crypto overflow', 'POST',
+         '/goform/WifiExtraSet', 'wl_mode=apclient&wpapsk_crypto=' + 'A' * 64, {}, True),
+        ('CVE-2026-162950 tenda ac15 wifi_extraset wpapsk_crypto overflow', 'POST',
+         '/goform/WifiExtraSet', 'wpapsk_crypto=' + 'A' * 32, {}, False),
+        ('CVE-2026-162950 tenda ac15 wifi_extraset wpapsk_crypto overflow', 'POST',
+         '/goform/WifiExtraSet', 'wl_mode=apclient&wpapsk_crypto=tkip%26aes', {}, False),
+        ('CVE-2026-162950 tenda ac15 wifi_extraset wpapsk_crypto overflow', 'POST',
+         '/goform/WifiExtraSet', 'ssid=test&wpapsk_key=12345678', {}, False),
+        ('CVE-2026-162950 tenda ac15 wifi_extraset wpapsk_crypto overflow', 'POST',
+         '/goform/OtherSet', 'wpapsk_crypto=' + 'A' * 1500, {}, False),
+        ('CVE-2026-162950 tenda ac15 wifi_extraset wpapsk_crypto overflow', 'GET',
+         '/goform/WifiExtraSet?wpapsk_crypto=' + 'A' * 1500, None, {}, True),
+        # CVE-2026-162739 ICP DAS UA-2200 Lan1/Lan2_SetIpv4StaticIp ParameterArray cmdi
+        ('CVE-2026-162739 icp das ua-2200 lan static ip cmdi', 'GET',
+         '/CGI?RestApi=Lan1_SetIpv4StaticIp&ParameterArray=192.168.1.10;id>/dev/shm/inj.txt;#$255.255.255.0$192.168.1.1', None, {}, True),
+        ('CVE-2026-162739 icp das ua-2200 lan static ip cmdi', 'GET',
+         '/CGI?RestApi=Lan2_SetIpv4StaticIp&ParameterArray=192.168.2.10%3Bid%3B%23255.255.255.0$192.168.2.1', None, {}, True),
+        ('CVE-2026-162739 icp das ua-2200 lan static ip cmdi', 'GET',
+         '/CGI?RestApi=Lan1_SetIpv4StaticIp&ParameterArray=192.168.1.10%60id%60%23255.255.255.0', None, {}, True),
+        ('CVE-2026-162739 icp das ua-2200 lan static ip cmdi', 'GET',
+         '/CGI?RestApi=Lan1_SetIpv4StaticIp&ParameterArray=192.168.1.10$255.255.255.0$192.168.1.1', None, {}, False),
+        ('CVE-2026-162739 icp das ua-2200 lan static ip cmdi', 'GET',
+         '/CGI?RestApi=Other&ParameterArray=192.168.1.10;id', None, {}, False),
+        ('CVE-2026-162739 icp das ua-2200 lan static ip cmdi', 'GET',
+         '/other?RestApi=Lan1_SetIpv4StaticIp&ParameterArray=192.168.1.10;id', None, {}, False),
+        # CVE-2026-162740 ICP DAS UA-5200 GetWebAllLink ParameterArray cmdi
+        ('CVE-2026-162740 icp das ua-5200 getweballlink cmdi', 'GET',
+         '/CGI?RestApi=GetWebAllLink&ParameterArray=Third_Party_css%3Bid%3B', None, {}, True),
+        ('CVE-2026-162740 icp das ua-5200 getweballlink cmdi', 'GET',
+         '/CGI?RestApi=GetWebAllLink&ParameterArray=Third_Party_css;id;', None, {}, True),
+        ('CVE-2026-162740 icp das ua-5200 getweballlink cmdi', 'GET',
+         '/CGI?RestApi=GetWebAllLink&ParameterArray=Third_Party_css', None, {}, False),
+        ('CVE-2026-162740 icp das ua-5200 getweballlink cmdi', 'GET',
+         '/CGI?RestApi=Other&ParameterArray=Third_Party_css;id', None, {}, False),
+        # CVE-2026-162899 Streama PUT /profile/update.json 嵌套 user.password
+        ('CVE-2026-162899 streama profile update mass assignment', 'PUT', '/profile/update.json',
+         '{"id":2,"profileName":"x","user":{"id":1,"password":"newpass"}}', {}, True),
+        ('CVE-2026-162899 streama profile update mass assignment', 'PUT', '/streama/profile/update.json',
+         '{"id":2,"user":{"password":"x"}}', {}, True),
+        ('CVE-2026-162899 streama profile update mass assignment', 'PUT', '/profile/update.json',
+         'id=2&user.password=newpass', {}, True),
+        ('CVE-2026-162899 streama profile update mass assignment', 'PUT', '/profile/update.json',
+         'id=2&user%5Bpassword%5D=newpass', {}, True),
+        ('CVE-2026-162899 streama profile update mass assignment', 'PUT', '/profile/update.json',
+         '{"id":1,"profileName":"Main","profileLanguage":"en","isChild":false,"user":{"id":1}}', {}, False),
+        ('CVE-2026-162899 streama profile update mass assignment', 'PUT', '/profile/update.json',
+         '{"id":1,"profileName":"Main"}', {}, False),
+        ('CVE-2026-162899 streama profile update mass assignment', 'POST', '/profile/update.json',
+         '{"user":{"id":1,"password":"x"}}', {}, False),
+        # CVE-2026-162941 mall JWT alg:none 空签名令牌
+        ('CVE-2026-162941 mall jwt alg none unsigned token', 'GET', '/admin/info', None,
+         {'Authorization': 'Bearer eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJhZG1pbiJ9.'}, True),
+        ('CVE-2026-162941 mall jwt alg none unsigned token', 'GET', '/admin/info', None,
+         {'Authorization': 'Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJub25lIn0.eyJzdWIiOiJhZG1pbiJ9.'}, True),
+        ('CVE-2026-162941 mall jwt alg none unsigned token', 'GET', '/admin/info', None,
+         {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiJ9.abc123'}, False),
+        ('CVE-2026-162941 mall jwt alg none unsigned token', 'GET', '/admin/info', None,
+         {'Authorization': 'Bearer eyJhbGciOiJub25lIn0.eyJzdWIiOiJhZG1pbiJ9.sig'}, False),
+        ('CVE-2026-162941 mall jwt alg none unsigned token', 'GET', '/admin/info', None, {}, False),
+        # CVE-2026-163495 ComfyUI-Login /userdata/ 与 /api/userdata/ 静态后缀绕过
+        ('CVE-2026-163495 comfyui-login userdata suffix auth bypass', 'GET', '/userdata/leak.js', None, {}, True),
+        ('CVE-2026-163495 comfyui-login userdata suffix auth bypass', 'POST',
+         '/api/userdata/workflows%2Fprivate.json/move/leak.js', '', {}, True),
+        ('CVE-2026-163495 comfyui-login userdata suffix auth bypass', 'GET', '/api/userdata/leak.css', None, {}, True),
+        ('CVE-2026-163495 comfyui-login userdata suffix auth bypass', 'GET', '/userdata/leak.css.map', None, {}, True),
+        ('CVE-2026-163495 comfyui-login userdata suffix auth bypass', 'GET', '/api/userdata/leak.ico', None, {}, True),
+        ('CVE-2026-163495 comfyui-login userdata suffix auth bypass', 'GET', '/api/userdata/workflows/private.json', None, {}, False),
+        ('CVE-2026-163495 comfyui-login userdata suffix auth bypass', 'GET', '/userdata/comfy.settings.json', None, {}, False),
+        ('CVE-2026-163495 comfyui-login userdata suffix auth bypass', 'GET', '/assets/app.js', None, {}, False),
+        ('CVE-2026-163495 comfyui-login userdata suffix auth bypass', 'GET', '/userdata/leak.js/', None, {}, False),
+        # CVE-2026-163641 bark-server /push 批量推送 group 非字符串
+        ('CVE-2026-163641 bark-server push group type confusion', 'POST', '/push',
+         '{"device_keys":"k1,k2","group":123,"body":"hi"}', {'Content-Type': 'application/json'}, True),
+        ('CVE-2026-163641 bark-server push group type confusion', 'POST', '/push',
+         '{"device_keys":["k1","k2"],"group":true,"body":"hi"}', {'Content-Type': 'application/json'}, True),
+        ('CVE-2026-163641 bark-server push group type confusion', 'POST', '/push',
+         '{"device_keys":"k1,k2","group":null}', {'Content-Type': 'application/json'}, True),
+        ('CVE-2026-163641 bark-server push group type confusion', 'POST', '/push',
+         '{"device_keys":"k1,k2","group":"team","body":"hi"}', {'Content-Type': 'application/json'}, False),
+        ('CVE-2026-163641 bark-server push group type confusion', 'POST', '/push',
+         '{"device_key":"k1","group":123,"body":"hi"}', {'Content-Type': 'application/json'}, False),
+        ('CVE-2026-163641 bark-server push group type confusion', 'POST', '/push',
+         '{"device_keys":"k1,k2","body":"hi"}', {'Content-Type': 'application/json'}, False),
+        ('CVE-2026-163641 bark-server push group type confusion', 'POST', '/push/extra',
+         '{"device_keys":"k1","group":123}', {'Content-Type': 'application/json'}, False),
+        # CVE-2026-163644 AnQiCMS /api/retailer/info retailer_id 越权
+        ('CVE-2026-163644 anqicms retailer info auth bypass', 'GET',
+         '/api/retailer/info?retailer_id=1', None, {}, True),
+        ('CVE-2026-163644 anqicms retailer info auth bypass', 'GET',
+         '/api/retailer/info?x=1&retailer_id=123', None, {}, True),
+        ('CVE-2026-163644 anqicms retailer info auth bypass', 'GET', '/api/retailer/info', None, {}, False),
+        ('CVE-2026-163644 anqicms retailer info auth bypass', 'GET',
+         '/api/retailer/info?retailer_id=0', None, {}, False),
+        ('CVE-2026-163644 anqicms retailer info auth bypass', 'GET',
+         '/api/retailer/info?retailer_id=abc', None, {}, False),
+        ('CVE-2026-163644 anqicms retailer info auth bypass', 'POST',
+         '/api/retailer/info?retailer_id=1', None, {}, False),
+        ('CVE-2026-163644 anqicms retailer info auth bypass', 'GET',
+         '/api/retailer/statistics?retailer_id=1', None, {}, False),
+        # CVE-2026-163464 Guaardvark POST /api/swarm/launch 缺失鉴权 (带认证头/会话不拦)
+        ('CVE-2026-163464 guaardvark swarm launch missing auth', 'POST',
+         '/api/swarm/launch', '{"plan":"x"}', {}, True),
+        ('CVE-2026-163464 guaardvark swarm launch missing auth', 'POST',
+         '/api/swarm/launch', '{"plan":"x"}', {'X-API-Key': 'dummy'}, False),
+        ('CVE-2026-163464 guaardvark swarm launch missing auth', 'POST',
+         '/api/swarm/launch', '{"plan":"x"}', {'Cookie': 'guaardvark_session_abc=1'}, False),
+        ('CVE-2026-163464 guaardvark swarm launch missing auth', 'GET', '/api/swarm/launch', None, {}, False),
+        ('CVE-2026-163464 guaardvark swarm launch missing auth', 'POST',
+         '/api/swarm/status', '{"plan":"x"}', {}, False),
+        # CVE-2026-163465 Guaardvark /api/plugins/ 写方法缺失鉴权 (带认证头/会话不拦)
+        ('CVE-2026-163465 guaardvark plugins missing auth', 'POST', '/api/plugins/foo/start', '', {}, True),
+        ('CVE-2026-163465 guaardvark plugins missing auth', 'PUT', '/api/plugins/foo/config', '{}', {}, True),
+        ('CVE-2026-163465 guaardvark plugins missing auth', 'PATCH', '/api/plugins/foo/config', '{}', {}, True),
+        ('CVE-2026-163465 guaardvark plugins missing auth', 'POST',
+         '/api/plugins/foo/start', '', {'X-API-Key': 'dummy'}, False),
+        ('CVE-2026-163465 guaardvark plugins missing auth', 'POST',
+         '/api/plugins/foo/start', '', {'Cookie': 'guaardvark_session_abc=1'}, False),
+        ('CVE-2026-163465 guaardvark plugins missing auth', 'GET', '/api/plugins/foo', None, {}, False),
+        ('CVE-2026-163465 guaardvark plugins missing auth', 'POST', '/api/pluginsx/foo', '', {}, False),
+    ]
+    bad = []
+    by_rule = {}
+    for rid, method, url, body, hdrs, expect in cases:
+        by_rule.setdefault(rid, []).append((method, url, body, hdrs, expect))
+        got = _eval_full(rules[rid], method, url, body, hdrs)
+        if got != expect:
+            bad.append((rid, method, url[:60], (body or '')[:50], expect, got))
+    for rid, rcases in by_rule.items():
+        print('%-4s %s (%d 例)' % ('PASS' if not any(
+            _eval_full(rules[rid], m, u, b, h) != e for m, u, b, h, e in rcases) else 'FAIL',
+            rid.split(' ')[1], len(rcases)))
+    for b in bad:
+        print('     bad:', b)
+    return len(bad)
+
+
 def main():
     rules = load_rules()
     passed = failed = 0
@@ -1075,6 +1238,7 @@ def main():
     failed += test_pr16_20261229(rules)
     failed += test_pr17_20261229(rules)
     failed += test_pr18_20261231(rules)
+    failed += test_pr19_20261231(rules)
     print('----')
     print('pass=%d fail=%d' % (passed, failed))
     return 1 if failed else 0

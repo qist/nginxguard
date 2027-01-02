@@ -1,0 +1,166 @@
+[
+  {
+    "id": "CVE-2026-163464",
+    "cases": [
+      {
+        "attack": {
+          "method": "POST",
+          "url": "/api/swarm/launch",
+          "body": "{\"plan\":\"rm -rf /\"}",
+          "headers": {
+            "Content-Type": "application/json"
+          }
+        },
+        "normal": {
+          "method": "GET",
+          "url": "/api/swarm/status",
+          "body": null,
+          "headers": {}
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2026-163473",
+    "cases": [
+      {
+        "attack": {
+          "method": "GET",
+          "url": "/admin/git/github/callback?code=fake_code&state=fake_state",
+          "body": null,
+          "headers": {}
+        },
+        "normal": {
+          "method": "GET",
+          "url": "/admin/git/github/status",
+          "body": null,
+          "headers": {}
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2026-163495",
+    "cases": [
+      {
+        "attack": {
+          "method": "GET",
+          "url": "/userdata/comfy.settings.json.js",
+          "body": null,
+          "headers": {}
+        },
+        "normal": {
+          "method": "GET",
+          "url": "/userdata/workflow1.json",
+          "body": null,
+          "headers": {}
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2026-162899",
+    "cases": [
+      {
+        "attack": {
+          "method": "PUT",
+          "url": "/profile/update.json",
+          "body": "{\"id\":2,\"user\":{\"password\":\"Pwned123!\"}}",
+          "headers": {
+            "Content-Type": "application/json"
+          }
+        },
+        "normal": {
+          "method": "PUT",
+          "url": "/profile/update.json",
+          "body": "{\"id\":1,\"name\":\"My Profile\"}",
+          "headers": {
+            "Content-Type": "application/json"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2026-163463",
+    "cases": [
+      {
+        "attack": {
+          "method": "GET",
+          "url": "/opds/books",
+          "body": null,
+          "headers": {}
+        },
+        "normal": {
+          "method": "GET",
+          "url": "/api/books?x=1",
+          "body": null,
+          "headers": {}
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2026-163641",
+    "cases": [
+      {
+        "attack": {
+          "method": "POST",
+          "url": "/push",
+          "body": "{\"device_keys\":[\"testkey\"],\"title\":\"t\",\"body\":\"b\",\"group\":123}",
+          "headers": {
+            "Content-Type": "application/json"
+          }
+        },
+        "normal": {
+          "method": "POST",
+          "url": "/push?x=1",
+          "body": "{\"device_keys\":[\"testkey\"],\"title\":\"t\",\"body\":\"b\",\"group\":\"normal\"}",
+          "headers": {
+            "Content-Type": "application/json"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2026-163644",
+    "cases": [
+      {
+        "attack": {
+          "method": "GET",
+          "url": "/api/retailer/info?retailer_id=1",
+          "body": null,
+          "headers": {}
+        },
+        "normal": {
+          "method": "GET",
+          "url": "/api/retailer/info?x=1",
+          "body": null,
+          "headers": {}
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2026-162892",
+    "cases": [
+      {
+        "attack": {
+          "method": "POST",
+          "url": "/api/auth/sign-in/email",
+          "body": "{\"email\":\"admin@example.com\",\"password\":\"password\"}",
+          "headers": {
+            "X-Forwarded-For": "192.0.2.1"
+          }
+        },
+        "normal": {
+          "method": "POST",
+          "url": "/api/auth/sign-in/email",
+          "body": "{\"email\":\"admin@example.com\",\"password\":\"password\"}",
+          "headers": {}
+        }
+      }
+    ]
+  }
+]
