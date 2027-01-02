@@ -1,0 +1,653 @@
+{
+ "CVE-2022-51038": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "CVE-2022-51038 is a JWT authentication bypass via a hard-coded signing key (virtocommerce.pfx). The attack occurs at the JWT validation layer, not through a specific request-side payload pattern. The ",
+  "result": "SKIP"
+ },
+ "CVE-2026-130643": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "The CVE description only states a missing authorization / ACL bypass without identifying any endpoint, method, parameter, or request-side fingerprint, so a safe WAF rule cannot be anchored.",
+  "result": "SKIP"
+ },
+ "CVE-2026-132120": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "The CVE description only states a missing authorization / ACL bypass in Logo Pera and provides no affected endpoint, HTTP method, parameter, or request payload that can be anchored in a WAF rule.",
+  "result": "SKIP"
+ },
+ "CVE-2026-135913": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "The advisory only describes missing brute-force protection and does not provide a request endpoint, payload, or other request-side fingerprint that can be anchored safely in a WAF rule.",
+  "result": "SKIP"
+ },
+ "CVE-2026-139824": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The material only describes hard-coded credentials in an SSH management product and explicitly states no PoC was collected; it does not provide request-side features such as endpoint, URI, args, body,",
+  "result": "SKIP"
+ },
+ "CVE-2026-154266": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The material only describes an rsyslog imdtls DTLS session/resource-exhaustion denial of service and states that no PoC was collected. It provides no HTTP request-side characteristics (specific endpoi",
+  "result": "SKIP"
+ },
+ "CVE-2026-161288": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The CVE describes a library-level certificate chain verification flaw in node-forge, not an HTTP request endpoint or request-side payload fingerprint, so a WAF request rule cannot be safely anchored.",
+  "result": "SKIP"
+ },
+ "CVE-2026-161290": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "CVE-2026-161290 is a node-forge certificate-chain validation flaw involving trailing-dot name-constraint normalization. It is a library-level TLS/PKI issue with no identifiable HTTP request endpoint, ",
+  "result": "SKIP"
+ },
+ "CVE-2026-162415": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "Only a high-level CVE description is available; it names the vulnerable function and argument but does not provide the HTTP endpoint, method, request format, or a concrete payload needed to build a sa",
+  "result": "SKIP"
+ },
+ "CVE-2026-162416": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The material only describes a stack-based buffer overflow in setWiFiRepeaterConfig via the apcliKey argument and explicitly states that no PoC was collected. It does not provide the HTTP endpoint, met",
+  "result": "SKIP"
+ },
+ "CVE-2026-162554": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "No PoC or request-side details are available; the affected endpoint, HTTP method, parameter encoding, and payload fingerprint cannot be determined from the description alone.",
+  "result": "SKIP"
+ },
+ "CVE-2026-162555": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "仅描述了组件 httpd 中 formGetSysToolDDNS 函数及参数 adv.ddns1.pwd 的栈溢出，未提供请求路径、HTTP 方法、参数位置、编码方式或可锚定的 payload 指纹，无法构造可靠 WAF 规则。",
+  "result": "SKIP"
+ },
+ "CVE-2026-162556": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "Only the vulnerable function and argument are described; no request path, method, parameter encoding, or payload fingerprint is provided, so a request-side WAF rule cannot be safely anchored.",
+  "result": "SKIP"
+ },
+ "CVE-2026-162560": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "The provided material only states an unrestricted upload issue in DoraCMS routes/system.js without identifying the concrete endpoint, request method, parameter, filename, or payload fingerprint needed",
+  "result": "SKIP"
+ },
+ "CVE-2026-162639": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "The provided material only identifies the vulnerable component and argument name (taxfilter) but does not specify the request endpoint, HTTP method, parameter location, encoding, or a concrete malicio",
+  "result": "SKIP"
+ },
+ "CVE-2026-162641": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "Only a CVE description is available; no endpoint, HTTP method, parameter location, or request-side payload fingerprint is provided, so a safe anchored WAF rule cannot be derived.",
+  "result": "SKIP"
+ },
+ "CVE-2026-162643": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The vulnerability is a local privilege escalation in the DVDFAB.SYS driver via an exposed ioctl with insufficient access control; it is not an HTTP request-side issue and no web endpoint or request fi",
+  "result": "SKIP"
+ },
+ "CVE-2026-162669": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "No PoC or request-side evidence was collected; the description only identifies a server-side RFB scaling vulnerability and does not provide enough specific request features (endpoint, encoded payload,",
+  "result": "SKIP"
+ },
+ "CVE-2026-162752": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The vulnerability is in an RT-Thread TFTP server (UDP TFTP protocol), not an HTTP endpoint, and no HTTP request-side path, method, body, or payload fingerprint is provided. NginxGuard rules only match",
+  "result": "SKIP"
+ },
+ "CVE-2026-162755": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "CVE 描述仅指出 BasicAuth 组件中 Authorization 参数导致不当授权，未提供具体端点、请求方法、路径或 payload 指纹，无法构造高特异性的 WAF 规则。",
+  "result": "SKIP"
+ },
+ "CVE-2026-162757": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "The provided material only states that manipulating grant_type in Admin API Authentication can lead to improper authentication, but it does not identify a concrete endpoint, request method, parameter ",
+  "result": "SKIP"
+ },
+ "CVE-2026-162759": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "Only the affected file (loginpage.php) and argument name (Username) are known; no request method, encoding, payload, or SQL injection fingerprint is provided, so a rule cannot distinguish malicious re",
+  "result": "SKIP"
+ },
+ "CVE-2026-162764": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "仅描述配置文件中 gateway_hmac_secret 硬编码凭据，未提供可锚定的请求端点、参数或 payload 指纹，无法构造 WAF 请求侧规则。",
+  "result": "SKIP"
+ },
+ "CVE-2026-162766": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "仅凭描述无法确定受影响端点、HTTP 方法、参数位置或请求侧 payload 指纹；缺少 PoC/请求样本，不能安全构造 WAF 规则。",
+  "result": "SKIP"
+ },
+ "CVE-2026-162806": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "The provided material describes a symlink-based sandbox escape in ask_operator but does not identify any HTTP endpoint, request parameter, body field, or other request-side fingerprint that can be saf",
+  "result": "SKIP"
+ },
+ "CVE-2026-162808": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "This is a server-side rate-limit keying flaw (full IPv6 address instead of /64), not a request-payload vulnerability. NginxGuard has no client-IP condition and no request-side fingerprint to distingui",
+  "result": "SKIP"
+ },
+ "CVE-2026-162819": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "The advisory describes an agent-side sandbox escape through prompt injection into Playwright MCP tool calls, but no concrete HTTP endpoint, request method, path, or payload fingerprint is provided. A ",
+  "result": "SKIP"
+ },
+ "CVE-2026-162821": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "The provided material describes a server-side SafeText masking bypass in serialized JSON tool input, but it does not identify any HTTP endpoint, request parameter, or request-side payload fingerprint ",
+  "result": "SKIP"
+ },
+ "CVE-2026-162826": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "The advisory describes a logic bypass in sandboxCheckBrowserInput for shared-browser MCP tools, but no request endpoint, parameter names, or payload format are provided, so request-side WAF features c",
+  "result": "SKIP"
+ },
+ "CVE-2026-162838": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "The advisory describes an agent/tool-level egress bypass via browser_evaluate and String.fromCharCode, but provides no HTTP endpoint, request method, path, or concrete request payload that a WAF can r",
+  "result": "SKIP"
+ },
+ "CVE-2026-162875": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "No PoC or request-side details are provided; only the vulnerable cloud function and parameter are described, so a safe anchored WAF rule cannot be derived without guessing endpoint, authentication, or",
+  "result": "SKIP"
+ },
+ "CVE-2026-162880": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The vulnerability is a local sandbox privilege-management issue in pullfrog's Codex harness, not an identifiable HTTP request pattern or endpoint. No request-side feature, payload, or route is provide",
+  "result": "SKIP"
+ },
+ "CVE-2026-162881": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "The advisory identifies the vulnerable endpoint and account-matching behavior, but provides no request body schema, parameter names, or payload fingerprint needed to distinguish a malicious DingTalk l",
+  "result": "SKIP"
+ },
+ "CVE-2026-162883": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "The vulnerability is triggered by a crafted RTP AV1 packet with the Z bit set and no started OBU, not by an identifiable HTTP request feature. No PoC or HTTP-side fingerprint is provided, so a safe Ng",
+  "result": "SKIP"
+ },
+ "CVE-2026-162884": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The provided material describes an MPEG-TS packet trigger on PID 0x11 with section_length 0 for ts_demuxer_input(), but does not identify an HTTP endpoint or request-side feature that NginxGuard can r",
+  "result": "SKIP"
+ },
+ "CVE-2026-162887": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The material describes a UDP IAX2 protocol vulnerability involving NEW/TXREQ frames to UDP port 4569 and oversized IAX_IE_APPARENT_ADDR elements, but no PoC or concrete request-side fingerprint is pro",
+  "result": "SKIP"
+ },
+ "CVE-2026-162891": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "仅提供 CVE 描述，未提供可锚定的 HTTP 请求路径、参数、回调端点或 payload 指纹；无法在 WAF 层可靠区分攻击与正常 Discord/OpenID 登录请求，避免猜测。",
+  "result": "SKIP"
+ },
+ "CVE-2026-162892": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "The advisory identifies the vulnerable endpoint as POST /api/auth/sign-in/email and the bypass vector as a client-supplied X-Forwarded-For header used to key rate limits. Blocking requests to that end",
+  "result": "RULE"
+ },
+ "CVE-2026-162896": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "The description explains the bypass mechanism but does not provide a concrete protected endpoint, skip-auth route/regex, or sufficiently specific request-side payload fingerprint to anchor a safe WAF ",
+  "result": "SKIP"
+ },
+ "CVE-2026-162899": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "The advisory identifies a specific endpoint and malicious payload shape: PUT /profile/update.json with a nested user object containing a new password. The rule anchors on that endpoint and the nested ",
+  "result": "RULE"
+ },
+ "CVE-2026-162901": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "No PoC or concrete request-side fingerprint is available; the description does not define the exact callback parameters, state encoding, or scope representation needed to distinguish an attack from a ",
+  "result": "SKIP"
+ },
+ "CVE-2026-162910": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "The vulnerability is a stored XSS injected through a SIP device User-Agent header, not an identifiable HTTP request feature available to NginxGuard. No PoC or HTTP endpoint/payload fingerprint is prov",
+  "result": "SKIP"
+ },
+ "CVE-2026-162911": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The vulnerability is a SIP signaling-level dialplan injection. The malicious payload is embedded in the SIP INVITE caller number field, which is transmitted over the SIP protocol (UDP/TCP port 5060), ",
+  "result": "SKIP"
+ },
+ "CVE-2026-162937": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "Only the CVE description is available; no PoC or request-side evidence was collected, so the exact request features for /goform/setcfm and adv.ddns1.pwd cannot be determined.",
+  "result": "SKIP"
+ },
+ "CVE-2026-162938": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "The provided material only identifies the affected function and argument, but does not specify the HTTP endpoint, method, parameter encoding, or request-side payload needed to build a safe anchored WA",
+  "result": "SKIP"
+ },
+ "CVE-2026-162939": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "仅描述了受影响端点 /cgi-bin/cstecgi.cgi 和参数 aptopicurl，但未提供 PoC 或请求侧细节，无法确定请求方法、参数位置（query/body/header）、编码形态或触发 payload，因此不生成猜测性规则。",
+  "result": "SKIP"
+ },
+ "CVE-2026-162941": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "The advisory title/path identifies this as a JWT alg=none authentication bypass, so a request carrying a Bearer JWT whose base64url header encodes alg none is a high-specificity attack fingerprint. | AND 至少需要 2 个子条件",
+  "result": "REJECT"
+ },
+ "CVE-2026-162952": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "Only the CVE description is available; it identifies the vulnerable function and argument but does not provide the HTTP method, endpoint, request encoding, or concrete payload needed to build a reliab",
+  "result": "SKIP"
+ },
+ "CVE-2026-163044": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The CVE concerns macOS OpenSSL TLS trust-store handling in glib-networking, not an HTTP request-side vulnerability with a identifiable endpoint or payload fingerprint.",
+  "result": "SKIP"
+ },
+ "CVE-2026-163457": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "The CVE describes a parser complexity issue triggered by HTML with many unclosed nested math elements, but no affected HTTP endpoint, parameter, or exact request-side payload/encoding is provided, so ",
+  "result": "SKIP"
+ },
+ "CVE-2026-163463": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "The advisory identifies concrete unauthenticated OPDS endpoints: /opds/books, /opds/search, and /opds/download/{id}. A path-anchored rule blocks those vulnerable routes without relying on generic path",
+  "result": "RULE"
+ },
+ "CVE-2026-163464": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "CVE描述明确指出未认证攻击者可通过POST /api/swarm/launch提交恶意plan实现RCE。端点路径和HTTP方法明确，属于缺失认证漏洞，任何到达该端点的请求即为攻击。",
+  "result": "RULE"
+ },
+ "CVE-2026-163465": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "CVE描述明确指出缺失认证的路径为 /api/plugins 前缀下的插件控制路由(start/stop/install/reconfigure)。该路径具有足够特异性,可作为WAF拦截锚点。虽然无法确定具体HTTP方法和请求体结构,但拦截所有对 /api/plugins 前缀的访问已足以阻止未认证攻击者利用此漏洞。 | AND 至少需要 2 个子条件",
+  "result": "REJECT"
+ },
+ "CVE-2026-163466": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "The provided material describes the authorization bypass and affected file, but does not include a PoC or exact HTTP route, method, path parameter placement, or request payload needed to anchor a WAF ",
+  "result": "SKIP"
+ },
+ "CVE-2026-163473": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "CVE描述明确指出漏洞端点为 GET /admin/git/github/callback，路径特征具体且唯一，可直接作为规则锚定条件。",
+  "result": "RULE"
+ },
+ "CVE-2026-163474": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "No PoC or request-level evidence available. The CVE description mentions handlerInboundWebhooks() and GitHub webhooks but does not reveal the specific URL path, HTTP method, headers, or body structure",
+  "result": "SKIP"
+ },
+ "CVE-2026-163490": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "The provided material describes a stack-based buffer overflow in NASA Trick's local .trk log parsing path, not an HTTP request vector or identifiable web endpoint/payload fingerprint, so no NginxGuard",
+  "result": "SKIP"
+ },
+ "CVE-2026-163492": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "The vulnerability is in local VCML model file processing (field_data_refs / sympy parse_expr eval), and no HTTP request endpoint, method, path, or request-side payload fingerprint is provided.",
+  "result": "SKIP"
+ },
+ "CVE-2026-163494": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "The vulnerability is in the local Python Minari library's dataset loading path, not an identifiable HTTP endpoint or request payload; no request-side feature can be safely anchored for a WAF rule.",
+  "result": "SKIP"
+ },
+ "CVE-2026-163495": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "CVE描述明确给出利用方式: 在 /userdata/{file} 路径后附加 .js/.css/.css.map/.ico 后缀即可绕过认证中间件。URI 条件可精确锚定 /userdata/ 端点并匹配静态文件后缀, 特异性高, 不会误拦正常请求。",
+  "result": "RULE"
+ },
+ "CVE-2026-163496": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The vulnerability is in the pyclibrary Python library's CParser.eval() while parsing crafted C headers; the provided material does not identify any HTTP endpoint, request parameter, or web-facing payl",
+  "result": "SKIP"
+ },
+ "CVE-2026-163498": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The CVE describes code injection in sos-julia's _julia_repr() during SoS notebook variable transfer via %get, triggered by attacker-controlled CSV/JSON field content. No HTTP endpoint, request path, q",
+  "result": "SKIP"
+ },
+ "CVE-2026-163500": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "No HTTP request endpoint or payload fingerprint is provided; the issue is code execution during model loading via trust_remote_code=True, not a directly identifiable web request.",
+  "result": "SKIP"
+ },
+ "CVE-2026-163502": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "CVE describes a Python library unsafe deserialization in Janome's CompiledUserDictionary.load_dict() via a crafted compiled user dictionary passed to Tokenizer(udic=<dir>). No HTTP endpoint, request p",
+  "result": "SKIP"
+ },
+ "CVE-2026-163504": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "The provided material describes a local OS command injection in sos-bash variable transfer (%get/%put/%use/%with -i), but no HTTP request endpoint, payload encoding, or request-side fingerprint is ava",
+  "result": "SKIP"
+ },
+ "CVE-2026-163506": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "The described vulnerability is in sos-scilab's Scilab kernel variable transfer path (_scilab_repr/get_vars), not an identifiable HTTP request endpoint or payload fingerprint. No request-side feature c",
+  "result": "SKIP"
+ },
+ "CVE-2026-163508": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The provided material describes a code-injection flaw in sos-matlab's _Matlab_repr()/get_vars() path, but it does not identify any HTTP endpoint, request parameter, header, body, or other request-side",
+  "result": "SKIP"
+ },
+ "CVE-2026-163510": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "The vulnerability is in a local Python library function nappy.io.read_cube() triggered by parsing a crafted Gaussian cube file; the provided material does not identify any HTTP endpoint, request param",
+  "result": "SKIP"
+ },
+ "CVE-2026-163514": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The vulnerability is a local Python library deserialization issue in TensorWaves YAMLSummary.load_latest_parameters(); no HTTP endpoint, request parameter, or web-facing payload fingerprint is describ",
+  "result": "SKIP"
+ },
+ "CVE-2026-163518": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "The provided material only describes the server-side case-insensitivity/Unicode look-alike email matching issue and does not specify a concrete request endpoint, method, parameter, or payload fingerpr",
+  "result": "SKIP"
+ },
+ "CVE-2026-163519": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "The description identifies the endpoint and general attack shape, but does not provide exact form field names, repeated-key fingerprint, cookie format, or a PoC, so a precise request-side WAF rule can",
+  "result": "SKIP"
+ },
+ "CVE-2026-163527": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "The provided material describes an insecure default bind address and disabled authentication, but it does not identify concrete HTTP endpoints, request parameters, or payload fingerprints that a WAF r",
+  "result": "SKIP"
+ },
+ "CVE-2026-163532": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "材料不足以确定请求侧特征。CVE 描述仅说明存在未授权下载漏洞，但未提供具体的攻击载荷、查询参数、请求体结构或目标端点路径细节。仅凭 'GET /datastore/dataset' 这一路径片段不足以构建符合 NginxGuard 规则要求的精确检测规则，特别是关于 args/body 编码和高特异指纹的要求。",
+  "result": "SKIP"
+ },
+ "CVE-2026-163626": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "Only endpoint names are provided; no request parameter names, path formats, payload fingerprints, or authentication indicators are available to distinguish exploit requests from legitimate traffic wit",
+  "result": "SKIP"
+ },
+ "CVE-2026-163630": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "Only a CVE description is provided; no PoC or request-side details (endpoint, method, headers/cookies/body, token placement) are available. A forged HS256 token using a default jwt_secret cannot be an",
+  "result": "SKIP"
+ },
+ "CVE-2026-163631": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "No PoC or request-side payload was provided. The description identifies the vulnerable endpoint and the general ImageMagick format-prefix technique, but it does not specify the request body schema, fi",
+  "result": "SKIP"
+ },
+ "CVE-2026-163641": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "The advisory identifies a batch push request containing device_keys and a non-string (numeric) group value as the trigger. The rule anchors on the push endpoint and requires both the batch-push finger",
+  "result": "RULE"
+ },
+ "CVE-2026-163642": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "材料不足以确定请求侧特征。CVE 描述仅提及 'POST /system/api/website/login' 与 'site_id 1'，但未提供 PoC 请求细节（如参数名、body 结构、header）或具体 payload 格式。缺少这些特征，无法锚定高特异规则或构造命中/未命中的测试请求。",
+  "result": "SKIP"
+ },
+ "CVE-2026-163643": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "仅凭 CVE 描述无法确定 package 字段的传输位置（query/body/form/multipart）、编码形态与精确请求体结构，无法构造可靠且不误报的 WAF 条件。",
+  "result": "SKIP"
+ },
+ "CVE-2026-163644": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "The advisory identifies a specific unauthenticated endpoint and parameter: GET /api/retailer/info with retailer_id. Blocking requests to that endpoint carrying a numeric retailer_id targets the disclo",
+  "result": "RULE"
+ },
+ "CVE-2026-163645": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The provided material only describes an SDK-side template injection and does not identify an HTTP endpoint, request parameter, or concrete request-side payload fingerprint that a WAF rule can safely a",
+  "result": "SKIP"
+ },
+ "CVE-2026-163652": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "The vulnerability is a build-time Dockerfile configuration issue (disabled TLS verification, insecure curl, disabled RPM GPG checks) with no identifiable HTTP request-side feature to match in a WAF ru",
+  "result": "SKIP"
+ },
+ "CVE-2026-163655": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The vulnerability is a local Unix-domain socket permission issue in JiuwenBox, not an HTTP request-side condition that an Nginx WAF rule can reliably identify. No concrete HTTP endpoint, method, paylo",
+  "result": "SKIP"
+ },
+ "CVE-2026-163658": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The vulnerability is in aioquic's QUIC stream receiver handling out-of-order CRYPTO/STREAM frames, not an HTTP request feature that NginxGuard can inspect. No HTTP endpoint, path, header, body, or que",
+  "result": "SKIP"
+ },
+ "CVE-2026-163680": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The provided material describes a compiler/package authorization bypass in Blood and explicitly states no PoC was collected; it gives no HTTP request-side characteristics such as endpoint, method, hea",
+  "result": "SKIP"
+ },
+ "CVE-2026-163681": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "LOW",
+  "model": "kilo-auto/free",
+  "reason": "The advisory describes a generic protobuf/gRPC map-decoding complexity issue but provides no concrete endpoint, content-type fingerprint, or request-side payload pattern that can be safely anchored in",
+  "result": "SKIP"
+ },
+ "CVE-2026-163684": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "No PoC or concrete HTTP request format is available; the description identifies the vulnerable git.fetch/git.push remote argument but not the relay endpoint, request schema, or encoding needed for a r",
+  "result": "SKIP"
+ },
+ "CVE-2026-163685": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "CVE affects bincode-next Rust deserialization internals (HashMap/HashSet Decode/BorrowDecode) and has no identifiable HTTP endpoint, request parameter, or stable request-side payload fingerprint in th",
+  "result": "SKIP"
+ },
+ "CVE-2026-163686": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "材料仅描述服务端 safeJoin 仅做词法校验、沙箱内可通过符号链接读取宿主机/其他沙箱文件，未提供可锚定的 HTTP 端点、请求参数、payload 或请求侧特征，无法构造不误伤的 WAF 规则。",
+  "result": "SKIP"
+ },
+ "CVE-2026-163694": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "MEDIUM",
+  "model": "kilo-auto/free",
+  "reason": "The vulnerability is specifically exploitable with the hard-coded HTTP Basic credential kilo:kilo, whose standard Base64 form is a2lsbzpraWxv. Blocking requests carrying that exact Authorization crede | AND 至少需要 2 个子条件",
+  "result": "REJECT"
+ },
+ "CVE-2026-163695": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The material describes a binary Minecraft/Neo serverbound packet memory-exhaustion vulnerability but provides no collected PoC or HTTP request-side features such as an endpoint, method, headers, args,",
+  "result": "SKIP"
+ },
+ "CVE-2026-4761": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "The CVE describes a local Windows certificate-store permission issue in a Network and Security tool, not an HTTP request vulnerability. No endpoint, payload, or request-side feature can be determined ",
+  "result": "SKIP"
+ },
+ "CVE-2027-21410": {
+  "at": "2027-01-02T11:12:19Z",
+  "confidence": "HIGH",
+  "model": "kilo-auto/free",
+  "reason": "Only the NVD description is available; no PoC or request examples were collected. The exact malicious mailDomain/openBasedir values, encoding, and request body/parameter format are unknown, so a high-",
+  "result": "SKIP"
+ }
+}

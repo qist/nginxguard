@@ -88,5 +88,66 @@
         }
       }
     ]
+  },
+  {
+    "id": "CVE-2026-160777",
+    "cases": [
+      {
+        "attack": {
+          "method": "POST",
+          "url": "/api/Tickets?_isimport=1&_importtype=slack",
+          "body": "{\"extra_actions\":[{\"asset\":{\"custom_fields\":[{\"sqllookup\":\"EXEC sp_executesql N'CREATE USER hack'\"}]}}]}",
+          "headers": {
+            "Content-Type": "application/json"
+          }
+        },
+        "normal": {
+          "method": "POST",
+          "url": "/api/Tickets",
+          "body": "{\"title\":\"Normal ticket\",\"status\":\"Open\"}",
+          "headers": {
+            "Content-Type": "application/json"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2026-162950",
+    "cases": [
+      {
+        "attack": {
+          "method": "GET",
+          "url": "/goform/WifiExtraSet?wpapsk_crypto=test",
+          "body": null,
+          "headers": {}
+        },
+        "normal": {
+          "method": "GET",
+          "url": "/goform/WifiExtraSet?ssid=test",
+          "body": null,
+          "headers": {}
+        }
+      }
+    ]
+  },
+  {
+    "id": "CVE-2026-162879",
+    "cases": [
+      {
+        "attack": {
+          "method": "GET",
+          "url": "/system/openai/download-pdf?file=../../files/config/appsettings.json",
+          "body": null,
+          "headers": {}
+        },
+        "normal": {
+          "method": "GET",
+          "url": "/system/openai/download-pdf?file=report.pdf",
+          "body": null,
+          "headers": {}
+        }
+      }
+    ]
   }
 ]
